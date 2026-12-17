@@ -2,7 +2,11 @@
 
 VHENG is a C++20 codec for Windows x64 that stores decoded video samples and grayscale image sequences losslessly. It supports 8-bit planar video, 10-bit 4:2:0 video and 16-bit grayscale data. Applications under evaluation include studio master archiving, depth video and medical image compression.
 
-**Format 50 RC4** is a pre-release for technical review.
+**Format 50 RC4** is a pre-release for technical review -- incompatibilities, inefficiencies, and administrative/UI issues are expected in current build.
+
+Codec is already competitive with FFV1, H.264, and JPEG XL, surpassing all in all test cases for highest compression ratio.
+
+Discussions and planning began August 2026 -- actual work began November 2026.
 
 [Download for Windows x64](https://github.com/djwolfloup/VHENG/releases/download/format50-rc4/VHENG-Format50-RC4-windows-x64.zip) · [Source with dependencies](https://github.com/djwolfloup/VHENG/releases/download/format50-rc4/VHENG-Format50-RC4-source.zip) · [Offline manuals](https://github.com/djwolfloup/VHENG/releases/download/format50-rc4/VHENG-Format50-RC4-docs.zip) · [Checksums](https://github.com/djwolfloup/VHENG/releases/download/format50-rc4/SHA256SUMS.txt)
 
