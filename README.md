@@ -8,6 +8,10 @@ Codec is already competitive with FFV1, H.264, and JPEG XL, surpassing all in al
 
 Discussions and planning began August 2026 -- actual work began November 2026.
 
+Audio, Subtitles, and similar video metadata not currently supported.
+
+Expect audio support to be implemented once a planned Free Lossless Audio Codec (different from FLAC) is produced by same author.
+
 [Download for Windows x64](https://github.com/djwolfloup/VHENG/releases/download/format50-rc4/VHENG-Format50-RC4-windows-x64.zip) · [Source with dependencies](https://github.com/djwolfloup/VHENG/releases/download/format50-rc4/VHENG-Format50-RC4-source.zip) · [Offline manuals](https://github.com/djwolfloup/VHENG/releases/download/format50-rc4/VHENG-Format50-RC4-docs.zip) · [Checksums](https://github.com/djwolfloup/VHENG/releases/download/format50-rc4/SHA256SUMS.txt)
 
 ## Run the included test
