@@ -1,4 +1,4 @@
-# VHENG — Lossless Video Codec
+# VHENG — A Free Lossless Video Codec
 
 VHENG is a C++20 codec for Windows x64 that stores decoded video samples and grayscale image sequences losslessly. It supports 8-bit planar video, 10-bit 4:2:0 video and 16-bit grayscale data. Applications under evaluation include studio master archiving, depth video and medical image compression.
 
