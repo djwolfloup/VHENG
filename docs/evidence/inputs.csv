@@ -1,0 +1,36 @@
+﻿input,title,origin,url,doi,container_sha256,frames,dimensions,format,raw_sha256
+TV1,Test Video 1,"VHENG Test Video 1, original orientation, decoded raw video",,,,398,1920x1080,yuv420p,8c09891fb4c9719ca97a2a99ac03a192dbd28ffda8aa67b793be2b8da896ee9a
+Badminton420,Badminton 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,f6047ef4dcc8fd382e8bbdf4d7d84803be3cf35c2657a11aea59d69e3e0d85d7
+BasketballDrill420,BasketballDrill 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,c340125a6525755be9a4867fff045532d5cc0a08aa8a16945dd364b3c70ac4fb
+BasketballPass420,BasketballPass 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,2abc0876b450293fb9cac08b06a8db9eb1eb2bdded2f995b4006747f38e315b1
+BicycleDriving420,BicycleDriving 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,0178da929b773922624bd592ef34f7671ddad2667ccc718854e06a7c516c04f4
+Dancing420,Dancing 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,5c6fd966b88dc7e3e7f1d09d153add318f24af846bd3f9e5769b64d705c469bf
+FourPeople420,FourPeople 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,c89ef232aa05700028d1f0fb1c5ad1eb3e6de7ba8e1ea0403bc127c224d6253d
+ParkWalking420,ParkWalking 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,6ff8f93c50438a97f9fa41e56036499de402f339e08c027d20b1113bbf699a1d
+Running420,Running 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,a071da36e7523edbf2bf786907d75ac22b7402d11eaca5742a2540cc16fdd1e6
+ShakingHands420,ShakingHands 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,3c77df6ef9e6df925c723da1563eece0967efedb0c800ffc91a80e325726e9d4
+Snooker420,Snooker 4:2:0,USTC planar raw test sequence,,,,96,1920x1080,yuv420p,0d99e6fd3c872360bce00fe1cd6baac0644e8a54ef0f2a5ee0d32c98b1429ceb
+Badminton444,Badminton 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,e2c1838caa81e626161a2c4b41c338c79306eedfe93fa290af2202c447bab70e
+BasketballDrill444,BasketballDrill 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,d55a535ac3bc45d2a8fbc3af4abc78224ff10f9de7ee9068bcfb9e77fb2852ac
+BasketballPass444,BasketballPass 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,a414d9d88fe7318b6b1f566da0fa7d1f4c86bcec176d4bfaa2c7fc65dbc44464
+BicycleDriving444,BicycleDriving 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,2a04d91873bc005f3af627928eb597ed830944d4c80b5eed7127fe90415b57cc
+Dancing444,Dancing 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,587db674a057223231001ca6760a0dadbf6040d463b634389c8713b068ddfb15
+FourPeople444,FourPeople 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,15ea92a50e2130f17b0beb7f9a6e83f4e49e24c949ccc63e23c0d9d1eaff0034
+ParkWalking444,ParkWalking 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,d160cb62a395a35bada2957bafdf38bf2d117ff8c521af3acd68fd75f5dc34cd
+Running444,Running 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,8f205b131f9b6aa4b9a609ac85d2436bf308a85caa7234121fcfe2b94cea8031
+ShakingHands444,ShakingHands 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,5d7d38c2bff2bb46d3fd84b048c0046d7caa3e0e13caf9399dc00302ec10c488
+Snooker444,Snooker 4:4:4,USTC planar raw test sequence,,,,96,1920x1080,yuv444p,73c4e89eeb59690f59fcf3ee35e8cc4527dee688e6fced1fc788ae7558549787
+DrivingPOV,DrivingPOV,"AOM CTC Y4M, first 130 frames",https://media.xiph.org/video/aomctc/test_set/a3_720p/DrivingPOV_1280x720p_5994_10bit_420.y4m,,4ac81b4d36f7e20c2f3796114824b8009d18aa39e16c0dbedcd4b19532905a7e,130,1280x720,yuv420p10le,ea63018ef9fc18796d25c8811c3c7b707cdc598fa5f6da464174a7c47459d112
+RollerCoaster,RollerCoaster,"AOM CTC Y4M, first 130 frames",https://media.xiph.org/video/aomctc/test_set/a3_720p/RollerCoaster_1280x720p_5994_10bit_420.y4m,,973f3e64e58f3beb6c1f206307fcbc1956ffbd65bd941c60da7ba60c37e6b98b,130,1280x720,yuv420p10le,8792ff4f741b1232c160c1293e45c7b50ef255bc56865d931685bebb51c74ac4
+MeridianShore,MeridianShore,"AOM CTC Y4M, first 49 frames",https://media.xiph.org/video/aomctc/test_set/hdr2_2k/MeridianShore_1920x1080_5994_hdr10.y4m,,edfebd791cf22bc272af5003697dadc8a45dacf3c7d9727c35623ecb5ea66ef5,49,1920x1080,yuv420p10le,5d891669648d9c90af80a1849ed5f2f518c8b22c78c78757720ec7f4882981a9
+Bear,Bear,Chromium HEVC,https://chromium.googlesource.com/chromium/src/+/main/media/test/data/bear-1280x720-hevc-10bit-no-audio.mp4,,eb847d0b88b0cb804ac7ce53bf3843c70538335a1521187e00f3fa92b7e98657,82,1280x720,yuv420p10le,1d98dcdb110e2a8866a3a61f1bc51e363a294f61440b9b094b22041a83038968
+WP,WP,FFmpeg FATE HEVC conformance,https://fate-suite.ffmpeg.org/hevc-conformance/WP_A_MAIN10_Toshiba_3.bit,,3be359e9c70f56e478bb0c0710dcea112252541570f81856cc9f3dba3d988263,256,416x240,yuv420p10le,579e63aa4f3a980943cccb2cc3b971172e7d9826f9b76f760e5025cd16cd8404
+WPP,WPP,FFmpeg FATE HEVC conformance,https://fate-suite.ffmpeg.org/hevc-conformance/WPP_A_ericsson_MAIN10_2.bit,,3b0d7323bf81d64d3c1443c9cebb8df6a42e0719ed422e64125e03971999b956,48,416x240,yuv420p10le,6e01c1f489d9361877cb9502c9364d49e9e2229307c316001d7d49ed940db8cc
+DBLK,DBLK,FFmpeg FATE HEVC conformance,https://fate-suite.ffmpeg.org/hevc-conformance/DBLK_A_MAIN10_VIXS_3.bit,,96c4f1a6b824cc51433d87ebc11bffcc6c2fe3de3ed18339316803e8bbc9be17,8,176x144,yuv420p10le,590ef63f946dd9ea01941a348215fab95bb74e08e7544b66542fae6d6d68e8e6
+CThead,CT Head,"Stanford volume data, stored samples serialized as little-endian words",https://graphics.stanford.edu/data/voldata/,,,113,256x256,gray16le,8a378356d37fc55a977032375b1bd34298c0b137167dd0f05e025d66e0ae5d94
+MRbrain,MR Brain,"Stanford volume data, stored samples serialized as little-endian words",https://graphics.stanford.edu/data/voldata/,,,109,256x256,gray16le,8f5d5076c0b568ff604397805bb9dd434c7f2bcb814a813245c96b7dd9f6780b
+Freiburg,Freiburg Desk,"TUM RGB-D freiburg1_desk, 595 depth frames in timestamp order",https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download,,,595,640x480,gray16le,330b4330a774b8dc3b1743c857ad11992cb184c23a30ad2fd1edddcacece1ee5
+CT-Lung,Chest CT,"DICOM ascending InstanceNumber, single series, checked against slice positions",https://dicomto3d-samples-783822510050.s3.eu-central-1.amazonaws.com/samples/lung-nodules-lidc-idri-0826.zip,10.7937/K9/TCIA.2015.LO9QL9SX,5df759c0dcb1f58b82de407003d29b2e8614564af949a7beb45eadc06ad8c3b3,493,512x512,gray16le,fc32e9fd19467df90fd675a58d6440a881f566221045e6ed6868c84f0a40d867
+CT-Colon,CT colonography,"DICOM ascending InstanceNumber, single series, checked against slice positions",https://idc-open-data.s3.amazonaws.com/?list-type=2&prefix=79b46c0e-0d47-4e93-b65b-220f1425a757/,10.7937/K9/TCIA.2015.NWTESAY1,,432,512x512,gray16le,0979f52694d02b8d48edb6d6b3e0a751eae398bba074e8b3cab13fad015149d2
+MR-Brain,Brain MRI,"NIfTI dimension 3, stored order",https://s3.amazonaws.com/openneuro.org/ds003563/sub-yv98/ses-4088/anat/sub-yv98_ses-4088_QSM_magn.nii.gz,10.18112/openneuro.ds003563.v1.0.1,7db228d3f3e427381906f892a13a3dfbeeb017293811532c0fd09b73c52aaae8,448,504x608,gray16le,7fe5ed0013767cc9bcc923231f45896d4644ab116ced02cfa393fdc39584c4c0
+MR-Breast,Breast MRI,"DICOM ascending InstanceNumber, single series, checked against slice positions",https://idc-open-data.s3.amazonaws.com/?list-type=2&prefix=efbb5566-625e-4202-916e-dd0c5dfb0fd9/,10.7937/2BAS-HR33,,390,448x448,gray16le,9668da666d2f22a51a467373dca15fb70f0b2c51451806f389b10106c2541246

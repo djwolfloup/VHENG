@@ -1,0 +1,25 @@
+{
+ "shared": {
+  "ranks_sha256": "7c2914b39b0f24534c57fbc6f0ca68da33e05fe10c0dfd835cc876d799cc9273",
+  "native_sha256": "330b4330a774b8dc3b1743c857ad11992cb184c23a30ad2fd1edddcacece1ee5",
+  "table_bytes": 6539,
+  "table_sha256": "83f1d603722186c7ce800a401d58896ecc70aa609bc5e271249093617db87a41",
+  "pack": 0.36738749989308417
+ },
+ "FFV1_10": {
+  "bytes": 24847470,
+  "codec_bytes": 24840901,
+  "overhead": 6569,
+  "encode": 0.8641144998837262,
+  "decode": 0.7935394998639822,
+  "verified": true
+ },
+ "JXL_9": {
+  "bytes": 18780975,
+  "codec_bytes": 18772026,
+  "overhead": 8949,
+  "encode": 140.4278962998651,
+  "decode": 4.149426799966022,
+  "verified": true
+ }
+}
