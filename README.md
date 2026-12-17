@@ -6,7 +6,7 @@ VHENG is a C++20 codec for Windows x64 that stores decoded video samples and gra
 
 Codec is already competitive with FFV1, H.264, and JPEG XL, surpassing all in all of the author's test cases for highest compression ratio.
 
-Discussions and planning began August 2026 -- actual work began November 2026.
+Discussions and planning began August 2026 -- actual work began November 2026. The code has been written by GPT Astra 6.2 and 6.3 & has NOT been full vetted and cleared of slop as of yet.
 
 Audio, Subtitles, and similar video metadata not currently supported.
 
