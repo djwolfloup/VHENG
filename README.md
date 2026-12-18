@@ -42,6 +42,8 @@ For a video file or a raw 10-bit sequence, supply a fresh output path.
 
 ## Benchmark results
 
+**[8K addendum](https://djwolfloup.github.io/VHENG/8K.html)** · Test Videos 2 and 3, three trials per codec. Across 5,742 frames, VHENG produced 61,303,267,617 bytes. Its combined size was 10.79% smaller than FFV1 and 5.94% smaller than lossless x264. All 18 reconstructions matched. The original 55-input totals below are unchanged.
+
 The suite contains **55 inputs and 10,545 frames or slices**. All 495 timed runs matched the input byte count and SHA-256 after decoding. Each input was measured three times with VHENG, FFV1 and one additional codec. Some titles appear in multiple layouts.
 
 | Matched reference | Smaller VHENG archives | VHENG bytes | Reference bytes | Fewer bytes |
