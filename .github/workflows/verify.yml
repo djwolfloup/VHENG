@@ -19,12 +19,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install UCRT64 GCC and zlib
+      - name: Install UCRT64 GCC, zlib and JSON headers
         id: toolchain
         uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
         with:
           msystem: UCRT64
-          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-zlib
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-nlohmann-json
 
       - name: Restore only the FFmpeg dependencies from RC5
         shell: pwsh
