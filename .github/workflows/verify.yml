@@ -1,0 +1,60 @@
+name: VHENG verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Windows x64 build and exact reconstruction
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install UCRT64 GCC and zlib
+        id: toolchain
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-zlib
+
+      - name: Restore only the FFmpeg dependencies from RC5
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'vheng-sdk.zip'
+          $sdk = Join-Path $env:RUNNER_TEMP 'vheng-sdk'
+          $url = 'https://github.com/djwolfloup/VHENG/releases/download/format50-rc5/VHENG-Format50-RC5-source.zip'
+          curl.exe --fail --location --retry 3 --silent --show-error $url --output $zip
+          if ($LASTEXITCODE) { throw 'SDK download failed' }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '9920c0142b28d5e1cc9e7b47bc7bd6f5d9fc8b8a93b3ad5c2353253ace0ea644') {
+            throw 'RC5 source package checksum mismatch'
+          }
+          # Never extract the release source or tests over the checkout.
+          Expand-Archive -LiteralPath $zip -DestinationPath $sdk
+          foreach ($dll in 'avcodec-62.dll','avformat-62.dll','avutil-60.dll','swresample-6.dll') {
+            Copy-Item -LiteralPath (Join-Path $sdk $dll) -Destination .
+          }
+
+      - name: Build the user executable and verify exact round trips
+        shell: powershell
+        env:
+          MSYS_ROOT: ${{ steps.toolchain.outputs.msys2-location }}
+        run: |
+          $compiler = Join-Path $env:MSYS_ROOT 'ucrt64\bin\g++.exe'
+          $sdk = Join-Path $env:RUNNER_TEMP 'vheng-sdk\vendor\ffmpeg'
+          & $compiler --version
+          .\Build.ps1 -Compiler $compiler -FfmpegSdk $sdk -CompileChecks
+
+      - name: Compare the range coder against the Python reference
+        shell: pwsh
+        env:
+          MSYS_ROOT: ${{ steps.toolchain.outputs.msys2-location }}
+        run: python checks/range-check.py (Join-Path $env:MSYS_ROOT 'ucrt64\bin\g++.exe')
