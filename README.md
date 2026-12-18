@@ -1,5 +1,7 @@
 # VHENG
 
+[![Windows build and exact reconstruction](https://github.com/djwolfloup/VHENG/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/djwolfloup/VHENG/actions/workflows/verify.yml)
+
 **Lossless video and grayscale compression for Windows x64** · C++20 · [Format 50 RC5](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc5) · Pre-release
 
 VHENG stores decoded image samples in a `.vheng` archive and restores them as tightly packed raw frames. It accepts video containers through FFmpeg and raw sequences with an explicit layout. Independent groups of up to 48 frames let the encoder and decoder work on several parts of a sequence at once.
@@ -18,6 +20,8 @@ VHENG stores decoded image samples in a `.vheng` archive and restores them as ti
 Use the matching reader for earlier archives. The [RC4 release](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc4) remains available. See the [change log](CHANGELOG.md) for the revision details.
 
 ## Verify the download
+
+On pushes to `main` and on pull requests, [GitHub Actions](https://github.com/djwolfloup/VHENG/actions/workflows/verify.yml) builds the Windows x64 user executable from source and checks exact reconstruction, reference archive hashes and malformed input handling. It also compares the range coder with an independent Python implementation. The badge reports the latest run on `main`.
 
 Extract the Windows ZIP to a fresh directory. Leave the four DLLs beside `VHENG.exe`. Open PowerShell there and run the included 49-frame example.
 
