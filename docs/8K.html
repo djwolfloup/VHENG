@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHENG RC5 · 8K results against FFV1 and lossless x264</title><link href="release.css" rel="stylesheet"><style>main{max-width:960px;margin:4rem auto;padding:0 5%}h1{font-size:2.6rem}h2{font-size:1.6rem;margin-top:2.2rem}td,th{padding:10px}.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}.charts p{margin:5px 0 0;font-size:.9em}.charts span{float:right}.bar{height:7px}@media(max-width:730px){table{display:block;overflow:auto}.charts{grid-template-columns:1fr}}@page{size:A4;margin:13mm}@media print{body{font:10pt/1.36 "Segoe UI";background:white;print-color-adjust:exact}main{margin:0;padding:0}h1{font-size:22pt}h2{font-size:15pt;margin:14pt 0 6pt}th,td,thead th{padding:5px;font-size:9pt}.charts{grid-template-columns:repeat(3,1fr)}.charts p{font-size:9pt}h2:last-of-type{break-before:page}a{text-decoration:none;color:inherit}}</style><main><h1>VHENG RC5 · 8K benchmark addendum</h1>
+<p><strong>Format 50 · F829E00B · 2026-12-18 · Windows x64</strong></p>
+<p>Across 5,742 frames, VHENG produced 61,303,267,617 bytes. Its combined size was 10.79% smaller than FFV1 and 5.94% smaller than lossless x264. All 18 decoded outputs matched the raw source length and SHA-256. These two inputs are separate from the <a href="BENCHMARKS.html">55-input report</a>.</p>
+<p><a href="8K-RUNS.csv">Download the 18 trial records</a> · <a href="8K.pdf">Print edition</a> · <a href="index.html">Project page</a></p>
+<h2>Combined results</h2>
+<table>
+<thead>
+<tr>
+<th>Codec</th>
+<th style="text-align:right">Archive bytes</th>
+<th style="text-align:right">Encode (s)</th>
+<th style="text-align:right">Decode (s)</th>
+<th style="text-align:right">VHENG vs. reference size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VHENG</td>
+<td style="text-align:right">61,303,267,617</td>
+<td style="text-align:right">1,535.48</td>
+<td style="text-align:right">1,893.90</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">68,719,447,258</td>
+<td style="text-align:right">542.89</td>
+<td style="text-align:right">924.68</td>
+<td style="text-align:right">10.79% smaller</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">65,175,558,642</td>
+<td style="text-align:right">1,572.32</td>
+<td style="text-align:right">882.73</td>
+<td style="text-align:right">5.94% smaller</td>
+</tr>
+</tbody>
+</table>
+<p>Bytes count each complete archive once. Times sum the two per-video medians for each operation. Relative size uses the reference codec's byte count as the denominator. Lower values are better for both size and elapsed time.</p>
+<div class="charts"><div><b>Archive size · GB</b><p>VHENG<span>61.30</span></p><div class="bar" style="width:89.2080%;background:#00785a"></div><p>FFV1<span>68.72</span></p><div class="bar" style="width:100.0000%;background:#68888b"></div><p>x264<span>65.18</span></p><div class="bar" style="width:94.8430%;background:#68888b"></div></div><div><b>Encode · seconds</b><p>VHENG<span>1,535.48</span></p><div class="bar" style="width:97.6570%;background:#00785a"></div><p>FFV1<span>542.89</span></p><div class="bar" style="width:34.5281%;background:#68888b"></div><p>x264<span>1,572.32</span></p><div class="bar" style="width:100.0000%;background:#68888b"></div></div><div><b>Decode · seconds</b><p>VHENG<span>1,893.90</span></p><div class="bar" style="width:100.0000%;background:#00785a"></div><p>FFV1<span>924.68</span></p><div class="bar" style="width:48.8242%;background:#68888b"></div><p>x264<span>882.73</span></p><div class="bar" style="width:46.6093%;background:#68888b"></div></div></div><h2>Test Video 2 · 2,560 frames</h2>
+<table>
+<thead>
+<tr>
+<th>Codec</th>
+<th style="text-align:right">Archive bytes</th>
+<th style="text-align:right">Encode (s)</th>
+<th style="text-align:right">Decode (s)</th>
+<th style="text-align:right">VHENG vs. reference size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VHENG</td>
+<td style="text-align:right">29,499,391,066</td>
+<td style="text-align:right">692.79</td>
+<td style="text-align:right">891.40</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">34,861,905,077</td>
+<td style="text-align:right">269.92</td>
+<td style="text-align:right">309.36</td>
+<td style="text-align:right">15.38% smaller</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">30,102,844,307</td>
+<td style="text-align:right">678.84</td>
+<td style="text-align:right">308.40</td>
+<td style="text-align:right">2.00% smaller</td>
+</tr>
+</tbody>
+</table>
+<h2>Test Video 3 · 3,182 frames</h2>
+<table>
+<thead>
+<tr>
+<th>Codec</th>
+<th style="text-align:right">Archive bytes</th>
+<th style="text-align:right">Encode (s)</th>
+<th style="text-align:right">Decode (s)</th>
+<th style="text-align:right">VHENG vs. reference size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VHENG</td>
+<td style="text-align:right">31,803,876,551</td>
+<td style="text-align:right">842.69</td>
+<td style="text-align:right">1,002.50</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">33,857,542,181</td>
+<td style="text-align:right">272.97</td>
+<td style="text-align:right">615.33</td>
+<td style="text-align:right">6.07% smaller</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">35,072,714,335</td>
+<td style="text-align:right">893.48</td>
+<td style="text-align:right">574.34</td>
+<td style="text-align:right">9.32% smaller</td>
+</tr>
+</tbody>
+</table>
+<h2>Protocol</h2>
+<table>
+<thead>
+<tr>
+<th>Video</th>
+<th>Codec</th>
+<th style="text-align:right">Encode 1 / 2 / 3 (s)</th>
+<th style="text-align:right">Decode 1 / 2 / 3 (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>VHENG</td>
+<td style="text-align:right">715.29 / 692.79 / 688.80</td>
+<td style="text-align:right">629.97 / 891.40 / 904.81</td>
+</tr>
+<tr>
+<td>2</td>
+<td>FFV1</td>
+<td style="text-align:right">271.95 / 267.34 / 269.92</td>
+<td style="text-align:right">309.36 / 306.96 / 468.94</td>
+</tr>
+<tr>
+<td>2</td>
+<td>x264</td>
+<td style="text-align:right">678.52 / 678.84 / 681.80</td>
+<td style="text-align:right">364.74 / 308.40 / 303.00</td>
+</tr>
+<tr>
+<td>3</td>
+<td>VHENG</td>
+<td style="text-align:right">837.90 / 843.13 / 842.69</td>
+<td style="text-align:right">824.14 / 1002.50 / 1139.17</td>
+</tr>
+<tr>
+<td>3</td>
+<td>FFV1</td>
+<td style="text-align:right">274.11 / 272.97 / 272.32</td>
+<td style="text-align:right">648.18 / 615.33 / 299.93</td>
+</tr>
+<tr>
+<td>3</td>
+<td>x264</td>
+<td style="text-align:right">894.27 / 893.48 / 888.11</td>
+<td style="text-align:right">509.85 / 745.96 / 574.34</td>
+</tr>
+</tbody>
+</table>
+<p>Decode timings varied considerably across rounds. For example, FFV1 took 299.93 to 648.18 seconds on Video 3. These wall times include large sequential file transfers. They do not isolate CPU throughput. FFV1 had the lowest median encode time and x264 the lowest median decode time on each input.</p>
+<p>Both HEVC sources were decoded once without autorotation to 7680 × 4320 planar 8-bit 4:2:0. All codecs read identical raw samples at a nominal 30 fps. The comparison excludes source extraction, audio, metadata and file hashing. Each encode and decode includes process startup and file I/O. Input and compressed files used the C drive and restored frames used the G drive.</p>
+<ul>
+<li>VHENG used the released Windows executable, diagnostics off, automatic CPU dispatch and 48-frame groups.</li>
+<li>FFV1 used level 3, range_tab, context 1, 16 slices, a 48-frame interval and no slice CRC. An initial four-slice start failed before writing any frames and is excluded.</li>
+<li>H.264 used libx264 medium, QP 0, a 48-frame interval and scene cuts disabled. Both reference codecs used Matroska with bit-exact flags.</li>
+<li>The Intel Core i9-11900K ran one codec at a time. Each codec ran once per round and occupied each position once per video. The raw input was hashed before and after each video’s trials. The CSV contains SHA-256 values for the original MP4, raw sequence, archive, decoded sequence and codec executable.</li>
+</ul>
+<p>These are two camera recordings. Results depend on content, hardware, storage and settings. Exact reconstruction covers decoded samples. Retain the source for its original bitstream and other tracks.</p>
+</main></html>

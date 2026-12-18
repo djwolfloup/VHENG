@@ -1,5 +1,7 @@
 # VHENG Format 50 · Documentation index
 
+**[8K addendum](https://djwolfloup.github.io/VHENG/8K.html)** · Test Videos 2 and 3, three trials per codec. Across 5,742 frames, VHENG produced 61,303,267,617 bytes. Its combined size was 10.79% smaller than FFV1 and 5.94% smaller than lossless x264. All 18 reconstructions matched. The original 55-input totals below are unchanged.
+
 All documents cover the Windows x64 user executable identified by `F829E00B`. Use the SHA-256 in the [build log](BUILD_RESULT.txt) to confirm its identity.
 
 | Document | Scope |
