@@ -1,0 +1,43 @@
+MIT License 
+
+Copyright (c) 2013-2025 Niels Lohmann
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+FFmpeg native libraries
+Build: n8.1.3-34-ga35157abb9-20261108, Windows x64 LGPL shared.
+Downloaded archive: ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip
+Archive SHA-256: ec50d1dc44fcccf78ba661f2110f60fd6e89e0451c5cb11ddef502807a0d4931
+The archive hash was checked against its GitHub release asset digest.
+Download: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip
+Build recipes and dependency sources: https://github.com/FFmpeg-Builds/FFmpeg-Builds
+FFmpeg source revision: https://github.com/FFmpeg/FFmpeg/tree/a35157abb9
+FFmpeg project: https://ffmpeg.org/
+Upstream LGPL-3.0 text and its incorporated GPL-3.0 text are in vendor/ffmpeg.
+The FFmpeg DLLs are unmodified and dynamically linked, with matching SDK files.
+No ffmpeg.exe, ffprobe.exe or ffplay.exe is distributed or invoked here.
+
+GCC runtime
+The executable links GCC/libstdc++ runtime code statically. Upstream license
+and Runtime Library Exception texts are retained in vendor/gcc-runtime.
+
+API reference used for native admission:
+https://ffmpeg.org/doxygen/trunk/group__lavc__encdec.html
+The installed matching libavutil/pixdesc.h documents component extraction.
+The encoder uses zlib for the preliminary vector cost estimate. Its notice is in vendor/zlib/LICENSE.

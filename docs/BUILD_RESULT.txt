@@ -1,24 +1,22 @@
-VHENG Format 50 RC4 | Windows x64 | 2026-12-16
-Supported signatures QB016, QQ016, QD016
-Executable SHA-256 edd2cabc8bdf3d87c46296e3a21feeec18d70d5d5ffb10654c7a6508f09dd17b
-Strict 48-frame groups with a final partial group. Physical-core scheduling unchanged.
-Focused verification on the four inputs below. All restored bytes matched.
-Video matched both frozen full-scoring archives. CT Head and palette matched the frozen payloads after the signature.
-Five three-frame regression fixtures matched the independent reference hashes.
-Rejected malformed field lengths, range prefixes, invalid storage flags and retired native command.
+VHENG Format 50 | Windows x64 | user build
+Installed and review executable SHA-256 f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66
+Previous local executable SHA-256 b7f0a594d380302ef422caf56435b7425beddd5bd9f475281200b623f2035a84
+Windows PowerShell 5.1, Build.ps1 -Install, -O3, VHENG_SENSORS=0, NDEBUG, stripped symbols.
+The Windows timestamp and checksum are the only differences from the retained executable.
+The user build passed the Format 50 checks including malformed archives and partial groups.
+Four reference archives matched with exact reconstruction, one completion line and empty standard error.
+An independent range coder check matched 355,440 symbols in 1,111 streams.
+ 
+Benchmark record updated 18 December 2026
 
-DBLK8 | QB016 | 8 frames | 1 groups | 102452 B | SHA-256 fac5b84330807406942b6e4e2ee32b13ace77d3034120ef412c0d549920b5d9e
-DBLK | QQ016 | 8 frames | 1 groups | 178280 B | SHA-256 da555d9b5d354ad2206878a688b460410e841ec3f51e32f4fb0e6c6b3f44e9ed
-CThead | QD016 | 113 frames | 3 groups | 4185552 B | SHA-256 be60c0fd580cc7018a8e8fb2c169d814280c19a7a2559bc96136baf1d2504d7c
-palette | QD016 | 49 frames | 2 groups | 1116 B | SHA-256 882d2f986f59be090e956ee42db8e93c0b32721e255a5dce598b8670bbb5f06b
+The same installed binary produced all 165 VHENG trials in evidence/runs.csv.
+Each of the 55 source hashes has three verified round trips and a single repeated archive digest.
+The UVG extension contains 54 trials, 18 per codec. All six inputs have 600 frames.
+External codecs account for 330 trials in total. See BENCHMARKS.md for the settings.
 
-RC4 release verification, 16 December 2026
-Reviewed production executable and review copy both match the RC4 runtime SHA-256.
-A clean source build passed Build.ps1 -CompileChecks.
-The independent range test matched 1,111 streams and 355,440 symbols.
-The primary set includes 35 inputs, 5,601 frames or slices, 125 RC4 groups and 202 exact comparisons including repeats.
-The four additional ten-bit storage checks also reconstructed exactly.
-The independent four-volume observations used the identical RC4 executable.
-Full input, output and tool digests are in evidence/runs.csv.
-The release directory retains the initial checks made before the manual update.
-Current package contents are listed in SHA256SUMS.txt.
+Implementation checks performed during development
+
+The interpolation trial compared the portable, AVX2 and AVX-512 paths on 11,868 selected
+vectors, 3,011,568 warped samples and 457,326 additional edge and phase samples.
+The integer search trial checked 3,003 vectors including 225 on the boundary path.
+These focused comparisons used earlier builds. They are separate from release timings.
