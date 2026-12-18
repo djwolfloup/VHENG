@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHENG input formats and implementation notes</title><style>*{box-sizing:border-box}
+:root{font:16px/1.54 "Segoe UI",Arial,sans-serif;color:#132c3b;background:#f3f6f7;font-variant-numeric:tabular-nums}
+body{margin:0}main,nav{max-width:1050px;margin:auto;background:white;padding:30px 5vw}nav{padding-top:14px;padding-bottom:15px;display:flex;gap:18px;flex-wrap:wrap;border-top:5px solid #027769;border-bottom:1px solid #c4d6de;font-weight:600;font-size:.91em}
+h1,h2,h3{line-height:1.22;break-after:avoid;color:#12344c}h1{margin:0 0 .3em;font-size:2rem;letter-spacing:-.03em}h1+p{margin:0;color:#006a62}h2{border-top:1px solid #9cb8bf;margin:2.25em 0 .6em;padding-top:.65em;font-size:1.52rem}h3{font-size:1.19em;margin:1.55em 0 .55em}
+p,ol,ul,pre,figure,.tw{margin:.68em 0 .95em}p,li{overflow-wrap:anywhere;widows:2;orphans:2}li{margin:.3em 0}ul,ol{padding-left:1.5em}a{color:#07588a;text-underline-offset:.15em}a:focus-visible{outline:3px solid #137559}
+.return{float:right;font-size:.6em;line-height:2;color:#335d66}pre,code{font:.94em/1.48 Consolas,"Courier New",monospace;overflow-wrap:anywhere}code{color:#124865}pre{padding:.7em .9em;background:#f0f6f7;white-space:pre-wrap;border-left:3px solid #17827a;break-inside:avoid}pre code{font:inherit}figure,.tw{overflow:auto}figure img{width:100%;min-width:720px;display:block;height:auto}
+table{width:100%;border-collapse:collapse;font-size:.92em;line-height:1.35;text-align:left}td,th{padding:.53em .6em;vertical-align:top;border-bottom:1px solid #cddbe0}th{background:#e5eef3;color:#14354a;border-color:#91a9b8}tr,figure{break-inside:avoid}td[style*="right"]{white-space:nowrap}tr:hover{background:#f4f9fa}
+@media(max-width:640px){main{padding:19px}table{min-width:570px}h1{font-size:1.65em}nav{gap:8px 16px}}
+@page{size:A4;margin:16mm 15mm 17mm}
+@media print{
+:root{font:10.35pt/1.365 Arial,sans-serif;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+nav,.return{display:none}body,main{margin:0;padding:0;max-width:none}a{text-decoration:none;color:inherit}
+h1{font-size:22pt}h2{font-size:15pt;margin:1.45em 0 .55em}h3{font-size:11.7pt;margin:1em 0 .5em}
+p,ol,ul,.tw,figure,pre{margin:.53em 0 .76em}li{margin:.2em 0}
+pre{font:9pt/1.32 Consolas,monospace}p code,td code{font-size:.89em}
+figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-height:1.25;min-width:0}td,th{padding:.34em .39em}th,td{overflow-wrap:anywhere}
+.page{break-before:page;margin-top:0;padding-top:0;border:none}
+.toc{break-inside:avoid}
+.tight table{font-size:8.35pt}
+.technical .tw,.guide .tw{break-inside:avoid}
+.bench .tw{break-inside:avoid}
+.bench .wide table{font-size:8.45pt}
+.bench h3:has(+.tw){break-after:avoid}
+.chart+p,.chart+p+p,.chart+figure{break-before:avoid}
+.chart+p{font-size:9.6pt}
+.guide #contents + ul li{margin:.13em}
+}
+</style></head><body class="other" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="BENCHMARKS.html">Benchmark record</a><a href="FORMAT_CURRENT.html">Stream reference</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG input formats and implementation notes</h1>
+<p><strong>Format 50 · Windows x64 · User build F829E00B · 18 December 2026</strong></p>
+<p>Executable SHA-256 <code>f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66</code></p>
+<p>This reference covers the installed program. For file syntax use the <a href="FORMAT_CURRENT.html">stream specification</a>. For measurements use the <a href="BENCHMARKS.html">benchmark report</a>.</p>
+<h2 id="using-the-build"><a class="return" href="#top">Back to top</a>Using the build</h2>
+<pre><code class="language-powershell">.\VHENG.exe --formats
+.\VHENG.exe --compress input.mov clip.vheng
+.\VHENG.exe --info clip.vheng
+.\VHENG.exe --decompress clip.vheng restored.raw
+.\VHENG.exe --compress source.p010 ten.vheng 1920x1080 p010le 30000/1001
+</code></pre>
+<p>Use <code>--info</code> to read the archive signature, image dimensions, pixel format, frame count, bytes per frame and time base. The time base is the unit for timestamps. A variable-rate source may have unequal intervals between frames. This command reads the header only. Use a complete decode for packet validation.</p>
+<p>The folder menu recognizes the following video extensions.</p>
+<p>.mp4 .m4v .mov .qt .mkv .webm .avi .mxf .nut .mj2 .ts .m2ts .mts .m2t .mpg .mpeg .m1v .m2v .mpv .vob .vro .wmv .asf .flv .f4v .3gp .3gpp .3g2 .ogv .divx .rm .rmvb .dv .dif .y4m .ivf .mjpeg .mjpg .h263 .h264 .264 .avc .h265 .265 .hevc .h266 .vvc .av1 .obu .dnxhd .dnxhr .gif .apng</p>
+<p>These raw extensions use the existing <code>vheng-yuv.json</code> file in the same directory as the input.</p>
+<p>.yuv .raw .rgb .bgr .rgba .bgra .gray .gray16 .i420 .yuy2 .uyvy .nv12 .nv21 .p010 .p016</p>
+<pre><code class="language-json">{
+  "camera.p010": "1920x1080 p010le 30000/1001",
+  "overlay.rgba": "1280x720 rgba 25",
+  "scan.raw": "640x480 gray16be 30"
+}
+</code></pre>
+<p>The raw arguments or map entry must match the actual layout. A frame size check cannot establish channel order, endianness or frame rate. Headerless files must have no interleaved headers or alignment bytes between rows. Use an explicit command-line layout for an unlisted raw extension. For an unlisted container extension, omit the layout so the linked FFmpeg libraries probe its contents. A recognized extension does not guarantee that every codec or profile in that container is decodable.</p>
+<h2 id="supported-layouts"><a class="return" href="#top">Back to top</a>Supported layouts</h2>
+<p>A pixel format describes the decoded samples. The file extension and source codec do not determine which internal route VHENG selects. The installed program enumerates 251 software pixel formats. The list below comes directly from <code>--formats</code>. Only a subset of these layouts has comparative timing data. Hardware-only surfaces require software frames. The layout must stay constant for the selected stream.</p>
+<p>See the <a href="evidence/formats.csv">machine-readable layout list</a> and the <a href="FORMAT_CURRENT.html">stream specification</a> for dispatch and restoration.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Signature</th>
+<th scope="col">Layouts</th>
+<th scope="col">Coding domain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QB016</td>
+<td>45</td>
+<td>8-bit components, including packed 4:2:2 and 8-bit Bayer</td>
+</tr>
+<tr>
+<td>QQ016</td>
+<td>34</td>
+<td>10-bit components stored in words, including P010</td>
+</tr>
+<tr>
+<td>QD016</td>
+<td>2</td>
+<td>16-bit grayscale, in either byte order</td>
+</tr>
+<tr>
+<td>QW016</td>
+<td>108</td>
+<td>Other addressable integer words through 16 bits</td>
+</tr>
+<tr>
+<td>QS016</td>
+<td>62</td>
+<td>Active bytes of remaining layouts, including packed bit fields, floating point and indexed images</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="qb016--45-layouts">QB016 · 45 layouts</h3>
+<p><code>0bgr</code>, <code>0rgb</code>, <code>abgr</code>, <code>argb</code>, <code>ayuv</code>, <code>bayer_bggr8</code>, <code>bayer_gbrg8</code>, <code>bayer_grbg8</code>, <code>bayer_rggb8</code>, <code>bgr0</code>, <code>bgr24</code>, <code>bgra</code>, <code>gbrap</code>, <code>gbrp</code>, <code>gray</code>, <code>nv12</code>, <code>nv16</code>, <code>nv21</code>, <code>nv24</code>, <code>nv42</code>, <code>rgb0</code>, <code>rgb24</code>, <code>rgba</code>, <code>uyva</code>, <code>uyvy422</code>, <code>vuya</code>, <code>vuyx</code>, <code>vyu444</code>, <code>ya8</code>, <code>yuv410p</code>, <code>yuv411p</code>, <code>yuv420p</code>, <code>yuv422p</code>, <code>yuv440p</code>, <code>yuv444p</code>, <code>yuva420p</code>, <code>yuva422p</code>, <code>yuva444p</code>, <code>yuvj411p</code>, <code>yuvj420p</code>, <code>yuvj422p</code>, <code>yuvj440p</code>, <code>yuvj444p</code>, <code>yuyv422</code>, <code>yvyu422</code></p>
+<h3 id="qq016--34-layouts">QQ016 · 34 layouts</h3>
+<p><code>gbrap10be</code>, <code>gbrap10le</code>, <code>gbrp10be</code>, <code>gbrp10le</code>, <code>gbrp10msbbe</code>, <code>gbrp10msble</code>, <code>gray10be</code>, <code>gray10le</code>, <code>nv20be</code>, <code>nv20le</code>, <code>p010be</code>, <code>p010le</code>, <code>p210be</code>, <code>p210le</code>, <code>p410be</code>, <code>p410le</code>, <code>y210be</code>, <code>y210le</code>, <code>yuv420p10be</code>, <code>yuv420p10le</code>, <code>yuv422p10be</code>, <code>yuv422p10le</code>, <code>yuv440p10be</code>, <code>yuv440p10le</code>, <code>yuv444p10be</code>, <code>yuv444p10le</code>, <code>yuv444p10msbbe</code>, <code>yuv444p10msble</code>, <code>yuva420p10be</code>, <code>yuva420p10le</code>, <code>yuva422p10be</code>, <code>yuva422p10le</code>, <code>yuva444p10be</code>, <code>yuva444p10le</code></p>
+<h3 id="qd016--2-layouts">QD016 · 2 layouts</h3>
+<p><code>gray16be</code>, <code>gray16le</code></p>
+<h3 id="qw016--108-layouts">QW016 · 108 layouts</h3>
+<p><code>ayuv64be</code>, <code>ayuv64le</code>, <code>bayer_bggr16be</code>, <code>bayer_bggr16le</code>, <code>bayer_gbrg16be</code>, <code>bayer_gbrg16le</code>, <code>bayer_grbg16be</code>, <code>bayer_grbg16le</code>, <code>bayer_rggb16be</code>, <code>bayer_rggb16le</code>, <code>bgr48be</code>, <code>bgr48le</code>, <code>bgra64be</code>, <code>bgra64le</code>, <code>gbrap12be</code>, <code>gbrap12le</code>, <code>gbrap14be</code>, <code>gbrap14le</code>, <code>gbrap16be</code>, <code>gbrap16le</code>, <code>gbrp12be</code>, <code>gbrp12le</code>, <code>gbrp12msbbe</code>, <code>gbrp12msble</code>, <code>gbrp14be</code>, <code>gbrp14le</code>, <code>gbrp16be</code>, <code>gbrp16le</code>, <code>gbrp9be</code>, <code>gbrp9le</code>, <code>gray12be</code>, <code>gray12le</code>, <code>gray14be</code>, <code>gray14le</code>, <code>gray9be</code>, <code>gray9le</code>, <code>p012be</code>, <code>p012le</code>, <code>p016be</code>, <code>p016le</code>, <code>p212be</code>, <code>p212le</code>, <code>p216be</code>, <code>p216le</code>, <code>p412be</code>, <code>p412le</code>, <code>p416be</code>, <code>p416le</code>, <code>rgb48be</code>, <code>rgb48le</code>, <code>rgba64be</code>, <code>rgba64le</code>, <code>xv36be</code>, <code>xv36le</code>, <code>xv48be</code>, <code>xv48le</code>, <code>xyz12be</code>, <code>xyz12le</code>, <code>y212be</code>, <code>y212le</code>, <code>y216be</code>, <code>y216le</code>, <code>ya16be</code>, <code>ya16le</code>, <code>yuv420p12be</code>, <code>yuv420p12le</code>, <code>yuv420p14be</code>, <code>yuv420p14le</code>, <code>yuv420p16be</code>, <code>yuv420p16le</code>, <code>yuv420p9be</code>, <code>yuv420p9le</code>, <code>yuv422p12be</code>, <code>yuv422p12le</code>, <code>yuv422p14be</code>, <code>yuv422p14le</code>, <code>yuv422p16be</code>, <code>yuv422p16le</code>, <code>yuv422p9be</code>, <code>yuv422p9le</code>, <code>yuv440p12be</code>, <code>yuv440p12le</code>, <code>yuv444p12be</code>, <code>yuv444p12le</code>, <code>yuv444p12msbbe</code>, <code>yuv444p12msble</code>, <code>yuv444p14be</code>, <code>yuv444p14le</code>, <code>yuv444p16be</code>, <code>yuv444p16le</code>, <code>yuv444p9be</code>, <code>yuv444p9le</code>, <code>yuva420p16be</code>, <code>yuva420p16le</code>, <code>yuva420p9be</code>, <code>yuva420p9le</code>, <code>yuva422p12be</code>, <code>yuva422p12le</code>, <code>yuva422p16be</code>, <code>yuva422p16le</code>, <code>yuva422p9be</code>, <code>yuva422p9le</code>, <code>yuva444p12be</code>, <code>yuva444p12le</code>, <code>yuva444p16be</code>, <code>yuva444p16le</code>, <code>yuva444p9be</code>, <code>yuva444p9le</code></p>
+<h3 id="qs016--62-layouts">QS016 · 62 layouts</h3>
+<p><code>bgr4</code>, <code>bgr444be</code>, <code>bgr444le</code>, <code>bgr4_byte</code>, <code>bgr555be</code>, <code>bgr555le</code>, <code>bgr565be</code>, <code>bgr565le</code>, <code>bgr8</code>, <code>gbrap32be</code>, <code>gbrap32le</code>, <code>gbrapf16be</code>, <code>gbrapf16le</code>, <code>gbrapf32be</code>, <code>gbrapf32le</code>, <code>gbrpf16be</code>, <code>gbrpf16le</code>, <code>gbrpf32be</code>, <code>gbrpf32le</code>, <code>gray32be</code>, <code>gray32le</code>, <code>grayf16be</code>, <code>grayf16le</code>, <code>grayf32be</code>, <code>grayf32le</code>, <code>monob</code>, <code>monow</code>, <code>pal8</code>, <code>rgb4</code>, <code>rgb444be</code>, <code>rgb444le</code>, <code>rgb4_byte</code>, <code>rgb555be</code>, <code>rgb555le</code>, <code>rgb565be</code>, <code>rgb565le</code>, <code>rgb8</code>, <code>rgb96be</code>, <code>rgb96le</code>, <code>rgba128be</code>, <code>rgba128le</code>, <code>rgbaf16be</code>, <code>rgbaf16le</code>, <code>rgbaf32be</code>, <code>rgbaf32le</code>, <code>rgbf16be</code>, <code>rgbf16le</code>, <code>rgbf32be</code>, <code>rgbf32le</code>, <code>uyyvyy411</code>, <code>v30xbe</code>, <code>v30xle</code>, <code>x2bgr10be</code>, <code>x2bgr10le</code>, <code>x2rgb10be</code>, <code>x2rgb10le</code>, <code>xv30be</code>, <code>xv30le</code>, <code>yaf16be</code>, <code>yaf16le</code>, <code>yaf32be</code>, <code>yaf32le</code></p>
+<h2 id="changes-since-the-published-rc4-build"><a class="return" href="#top">Back to top</a>Changes since the published RC4 build</h2>
+<p>The application now maps packed, interleaved and additional word layouts at ingest. It supports full-height chroma in both eight- and ten-bit 4:2:2 input. QW016 and QS016 cover other integer words and storage rows. The matched reader derives the same layout before group decoding. Version 50 alone does not establish compatibility with a different build.</p>
+<p>The encoder can select native 16-bit coding, spatial palette ranks or same-position palette ranks per grayscale group. A sampled estimate compares all three and includes the table charge. Palette continuation frames derive their command from the opening mode. Native scans retain local quarter-pixel motion. Section 7 of the technical manual gives the exact admission rule.</p>
+<p>The five-item folder menu keeps raw layout information in the input directory. The normal executable uses a single status line per file. With output redirected it records a completion line. The command-line form accepts an explicit raw layout. No optional predictor profile is required.</p>
+<h2 id="source-decoder-agreement"><a class="return" href="#top">Back to top</a>Source decoder agreement</h2>
+<p>Earlier expansion testing covered 31 encoded inputs. Bundled FFmpeg 8.1 and external FFmpeg 9.1 gave different decoded samples for one DNxHR MXF. The archive reproduced the bundled decoder's samples. A second raw-input comparison preserved the 9.1 samples. For reproducible comparisons, give competing encoders the same raw bytes and document how they were obtained.</p>
+<h2 id="developer-build"><a class="return" href="#top">Back to top</a>Developer build</h2>
+<p>The program accepts Ctrl+C and Ctrl+Break during processing. It drains dependent work before releasing storage. Required layout, stream, packet, allocation, cancellation and publication checks remain active independently of instrumentation.</p>
+<h3 id="implementation-map">Implementation map</h3>
+<p>Paths below are relative to the source package. The headers in the table are in <code>detail/spatial</code> unless a root file is explicitly named.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Source</th>
+<th scope="col">Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root <code>VHENG_UI.cpp</code></td>
+<td>Argument handling, raw filename maps, folder settings, status and cancellation</td>
+</tr>
+<tr>
+<td>Root <code>VHENG_Spatial.cpp</code> and <code>VHENG_Spatial.hpp</code></td>
+<td>Group dispatch, video encoding, indexing, restoration, writer and public interface</td>
+</tr>
+<tr>
+<td><code>Source.hpp</code> and <code>PackedSamples.hpp</code></td>
+<td>Input layout, source frames and normalized components</td>
+</tr>
+<tr>
+<td><code>ProcessorCapacity.hpp</code>, <code>MotionRows.hpp</code> and <code>BorrowRoles.hpp</code></td>
+<td>Eligible cores, motion bands and helper capacity</td>
+</tr>
+<tr>
+<td><code>Motion.hpp</code> and <code>QuarterMotion.hpp</code></td>
+<td>Integer search, interpolation and fractional vectors</td>
+</tr>
+<tr>
+<td><code>CoarseScore.hpp</code>, <code>TilePrice.hpp</code> and <code>TileMap.hpp</code></td>
+<td>Candidate cost, close-tile decisions and map syntax</td>
+</tr>
+<tr>
+<td><code>NativeGroup.inc</code></td>
+<td>Native grayscale groups, table selection and rank inversion</td>
+</tr>
+<tr>
+<td><code>Values.hpp</code>, <code>Priors.hpp</code> and <code>TieOdds.hpp</code></td>
+<td>Causal contexts, initial counts, bounded magnitude and sign</td>
+</tr>
+<tr>
+<td><code>ErrorHelper.hpp</code></td>
+<td>Ordered first-plane error packet work</td>
+</tr>
+<tr>
+<td>Root <code>VHENG_Entropy.hpp</code> and <code>IntervalSplit.hpp</code></td>
+<td>Range state, interval split and termination</td>
+</tr>
+<tr>
+<td><code>Simd.hpp</code></td>
+<td>Runtime selection of eligible x86 vector routines</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="build-and-diagnostic-boundary">Build and diagnostic boundary</h3>
+<p>Use MSYS2 UCRT64 GCC with C++20, zlib development files and nlohmann/json headers. The source build expects the matching FFmpeg SDK in <code>vendor/ffmpeg</code> and four runtime DLLs at the project root. <code>Build.ps1</code> accepts <code>-Compiler</code>, <code>-FfmpegSdk</code> and <code>-OutputDirectory</code>. By default the review build goes to <code>build\review</code>. The installation step always runs the checks, verifies the binary digest and replaces the application only after success.</p>
+<pre><code class="language-powershell">.\Build.ps1 -CompileChecks
+.\Build.ps1 -Install
+.\Build.ps1 -Sensors -CompileChecks
+python .\checks\range-check.py
+</code></pre>
+<p>The installed executable uses <code>-O3</code>, <code>NDEBUG</code> and <code>VHENG_SENSORS=0</code>. The optional developer build goes to <code>build\sensors</code>. It cannot be installed through <code>-Install</code>. Both paths retain validation of external lengths, dimensions, allocation bounds, syntax, references, cancellation and publication. Only the developer path enables extra progress and internal cross-checks. No benchmark here uses that build.</p>
+<h3 id="simd-dispatch">SIMD dispatch</h3>
+<p>GCC's x86 feature check includes operating-system support for the required register state. AVX-512 selection requires AVX2 and AVX-512F, BW and VL. Each kernel has its own available implementations. A processor that supports AVX-512 can still run an AVX2 kernel. The archive has no CPU-specific flag.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Operation</th>
+<th scope="col">Selected implementation and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Packed sample extraction</td>
+<td>AVX2 for complete supported blocks. The portable loop covers tails and other CPUs.</td>
+</tr>
+<tr>
+<td>Ten-bit storage inspection</td>
+<td>Block tests and scalar tail check the same masks before model selection.</td>
+</tr>
+<tr>
+<td>Integer motion search</td>
+<td>AVX2 on eligible interior nodes. Border reads remain clipped.</td>
+</tr>
+<tr>
+<td>Coarse video tile pricing</td>
+<td>AVX2 or AVX-512 on regular interior rows. Accumulation and the cutoff stay at row boundaries.</td>
+</tr>
+<tr>
+<td>Fractional scoring and warp</td>
+<td>Shared integer bilinear interpolation. AVX2 handles eight positions and AVX-512 handles sixteen. The scalar path covers edges.</td>
+</tr>
+</tbody>
+</table></div>
+<p>See the <a href="BUILD_RESULT.txt">build log</a> for the independent interpolation and range-coder checks. Build validation and timing trials answer different questions. The processor paths were tested separately during development. The release benchmark uses automatic dispatch.</p>
+</main></body></html>

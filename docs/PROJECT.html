@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHENG · Engineering summary</title><style>*{box-sizing:border-box}
+:root{font:16px/1.54 "Segoe UI",Arial,sans-serif;color:#132c3b;background:#f3f6f7;font-variant-numeric:tabular-nums}
+body{margin:0}main,nav{max-width:1050px;margin:auto;background:white;padding:30px 5vw}nav{padding-top:14px;padding-bottom:15px;display:flex;gap:18px;flex-wrap:wrap;border-top:5px solid #027769;border-bottom:1px solid #c4d6de;font-weight:600;font-size:.91em}
+h1,h2,h3{line-height:1.22;break-after:avoid;color:#12344c}h1{margin:0 0 .3em;font-size:2rem;letter-spacing:-.03em}h1+p{margin:0;color:#006a62}h2{border-top:1px solid #9cb8bf;margin:2.25em 0 .6em;padding-top:.65em;font-size:1.52rem}h3{font-size:1.19em;margin:1.55em 0 .55em}
+p,ol,ul,pre,figure,.tw{margin:.68em 0 .95em}p,li{overflow-wrap:anywhere;widows:2;orphans:2}li{margin:.3em 0}ul,ol{padding-left:1.5em}a{color:#07588a;text-underline-offset:.15em}a:focus-visible{outline:3px solid #137559}
+.return{float:right;font-size:.6em;line-height:2;color:#335d66}pre,code{font:.94em/1.48 Consolas,"Courier New",monospace;overflow-wrap:anywhere}code{color:#124865}pre{padding:.7em .9em;background:#f0f6f7;white-space:pre-wrap;border-left:3px solid #17827a;break-inside:avoid}pre code{font:inherit}figure,.tw{overflow:auto}figure img{width:100%;min-width:720px;display:block;height:auto}
+table{width:100%;border-collapse:collapse;font-size:.92em;line-height:1.35;text-align:left}td,th{padding:.53em .6em;vertical-align:top;border-bottom:1px solid #cddbe0}th{background:#e5eef3;color:#14354a;border-color:#91a9b8}tr,figure{break-inside:avoid}td[style*="right"]{white-space:nowrap}tr:hover{background:#f4f9fa}
+@media(max-width:640px){main{padding:19px}table{min-width:570px}h1{font-size:1.65em}nav{gap:8px 16px}}
+@page{size:A4;margin:16mm 15mm 17mm}
+@media print{
+:root{font:10.35pt/1.365 Arial,sans-serif;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+nav,.return{display:none}body,main{margin:0;padding:0;max-width:none}a{text-decoration:none;color:inherit}
+h1{font-size:22pt}h2{font-size:15pt;margin:1.45em 0 .55em}h3{font-size:11.7pt;margin:1em 0 .5em}
+p,ol,ul,.tw,figure,pre{margin:.53em 0 .76em}li{margin:.2em 0}
+pre{font:9pt/1.32 Consolas,monospace}p code,td code{font-size:.89em}
+figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-height:1.25;min-width:0}td,th{padding:.34em .39em}th,td{overflow-wrap:anywhere}
+.page{break-before:page;margin-top:0;padding-top:0;border:none}
+.toc{break-inside:avoid}
+.tight table{font-size:8.35pt}
+.technical .tw,.guide .tw{break-inside:avoid}
+.bench .tw{break-inside:avoid}
+.bench .wide table{font-size:8.45pt}
+.bench h3:has(+.tw){break-after:avoid}
+.chart+p,.chart+p+p,.chart+figure{break-before:avoid}
+.chart+p{font-size:9.6pt}
+.guide #contents + ul li{margin:.13em}
+}
+</style></head><body class="other" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="BENCHMARKS.html">Benchmark record</a><a href="FORMAT_CURRENT.html">Stream reference</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG · Engineering summary</h1>
+<p><strong>Format 50 · Windows x64 · User build F829E00B · 18 December 2026</strong></p>
+<p>Executable SHA-256 <code>f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66</code></p>
+<p>VHENG is a lossless codec for decoded video samples and grayscale sequences. It writes a <code>.vheng</code> archive and restores the samples as tightly packed raw frames. The program selects an input layout once, encodes groups of up to 48 frames independently and writes them in order.</p>
+<p>Keep the original media for audio, subtitles, other tracks, rotation information and the original container. Compare a raw source directly with the restored file. For a container, compare with the active samples from the same source decoder.</p>
+<h2 id="development-and-validation"><a class="return" href="#top">Back to top</a>Development and validation</h2>
+<p>The project used AI-assisted implementation and analysis. Human decisions set the reconstruction target, acceptable processing cost, test inputs and adoption criteria. A change to prediction affects the error sequence. A change to entropy coding can reduce the cost of the same errors. The development process examined those mechanisms separately and used whole archives to measure their combined effect.</p>
+<p>Format 50 uses causal spatial prediction and optional previous-frame tiles. Earlier experiments with general rectangle discovery, long-range reference searches and adaptive cuts are outside this encoder. The adopted design keeps independent groups of 48, a final partial group, previous-frame references within each group and a reversible table option for grayscale data.</p>
+<p>Changes to storage mapping or instruction syntax require a matching reader and a verified native round trip. Performance-only changes also use byte comparisons to detect a changed choice or coding history. SIMD development compared interior tiles and boundary cases with the portable implementation. Regression tests include malformed input and the 49-frame demonstration. Timing runs use the installed application.</p>
+<p>The reader verifies group bounds and packet consumption. An archive can still change into another legal archive. Retain a trusted digest of the native sequence if long-term verification is required. The application stores active image samples. Medical reconstruction in these tests does not validate clinical metadata, anonymization or diagnostic suitability.</p>
+<h2 id="full-comparison-set"><a class="return" href="#top">Back to top</a>Full comparison set</h2>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Reference</th>
+<th scope="col" style="text-align:right">Smaller files</th>
+<th scope="col" style="text-align:right">VHENG bytes</th>
+<th scope="col" style="text-align:right">Reference bytes</th>
+<th scope="col" style="text-align:right">Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">55/55</td>
+<td style="text-align:right">6,611,227,866</td>
+<td style="text-align:right">6,916,615,631</td>
+<td style="text-align:right">4.42%</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">48/48</td>
+<td style="text-align:right">6,309,073,551</td>
+<td style="text-align:right">7,211,155,420</td>
+<td style="text-align:right">12.51%</td>
+</tr>
+<tr>
+<td>JPEG XL 9</td>
+<td style="text-align:right">5/7</td>
+<td style="text-align:right">302,154,315</td>
+<td style="text-align:right">310,550,206</td>
+<td style="text-align:right">2.70%</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Reference</th>
+<th scope="col" style="text-align:right">VHENG encode</th>
+<th scope="col" style="text-align:right">Ref. encode</th>
+<th scope="col" style="text-align:right">VHENG decode</th>
+<th scope="col" style="text-align:right">Ref. decode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">212.526</td>
+<td style="text-align:right">123.020</td>
+<td style="text-align:right">227.094</td>
+<td style="text-align:right">123.747</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">204.842</td>
+<td style="text-align:right">188.792</td>
+<td style="text-align:right">219.082</td>
+<td style="text-align:right">67.222</td>
+</tr>
+<tr>
+<td>JPEG XL 9</td>
+<td style="text-align:right">7.683</td>
+<td style="text-align:right">600.421</td>
+<td style="text-align:right">8.012</td>
+<td style="text-align:right">31.423</td>
+</tr>
+</tbody>
+</table></div>
+<p>Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.</p>
+<h2 id="uvg-subset"><a class="return" href="#top">Back to top</a>UVG subset</h2>
+<p>Compared with FFV1, VHENG used 1.24% fewer bytes, took 16.4% more time to encode and took 19.9% more time to decode. Compared with x264, VHENG used 7.71% fewer bytes, took 29.4% less time to encode and took 112.9% more time to decode.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Reference</th>
+<th scope="col" style="text-align:right">Smaller files</th>
+<th scope="col" style="text-align:right">VHENG bytes</th>
+<th scope="col" style="text-align:right">Reference bytes</th>
+<th scope="col" style="text-align:right">Saved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">6/6</td>
+<td style="text-align:right">3,651,429,522</td>
+<td style="text-align:right">3,697,372,784</td>
+<td style="text-align:right">1.24%</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">6/6</td>
+<td style="text-align:right">3,651,429,522</td>
+<td style="text-align:right">3,956,561,238</td>
+<td style="text-align:right">7.71%</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Reference</th>
+<th scope="col" style="text-align:right">VHENG encode</th>
+<th scope="col" style="text-align:right">Ref. encode</th>
+<th scope="col" style="text-align:right">VHENG decode</th>
+<th scope="col" style="text-align:right">Ref. decode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">70.074</td>
+<td style="text-align:right">60.177</td>
+<td style="text-align:right">64.769</td>
+<td style="text-align:right">54.019</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">70.074</td>
+<td style="text-align:right">99.202</td>
+<td style="text-align:right">64.769</td>
+<td style="text-align:right">30.418</td>
+</tr>
+</tbody>
+</table></div>
+<p>Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Total bytes</th>
+<th scope="col" style="text-align:right">Encode (fps)</th>
+<th scope="col" style="text-align:right">Decode (fps)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VHENG</td>
+<td style="text-align:right">3,651,429,522</td>
+<td style="text-align:right">51.37</td>
+<td style="text-align:right">55.58</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">3,697,372,784</td>
+<td style="text-align:right">59.82</td>
+<td style="text-align:right">66.64</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">3,956,561,238</td>
+<td style="text-align:right">36.29</td>
+<td style="text-align:right">118.35</td>
+</tr>
+</tbody>
+</table></div>
+<p>Throughput divides 3,600 frames by the sum of the six median times. The source rate of 120 fps describes playback. The benchmark processes files as fast as each program permits.</p>
+<p>The comparison uses calibrated settings and locally measured processes. It does not measure camera capture, original-container reconstruction or simultaneous multi-file workloads. The AVX paths use the same file grammar. No CPU utilization or per-stage instrumentation was enabled. Differences between 96- and 600-frame inputs can reflect both content and parallelism.</p>
+<p>See the <a href="BEGINNERS-GUIDE.html">operating guide</a>, <a href="TECHNICAL-MANUAL.html">technical manual</a>, <a href="evidence/runs.csv">trial data</a> and <a href="BENCHMARKS.html">benchmark methodology</a>.</p>
+</main></body></html>

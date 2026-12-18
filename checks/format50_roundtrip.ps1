@@ -1,9 +1,72 @@
-param([Parameter(Mandatory=$true)][string]$Exe)
+﻿param([Parameter(Mandatory=$true)][string]$Exe, [switch]$Sensors)
 $ErrorActionPreference = 'Stop'
+# Check the executable built by this invocation. A quiet log alone does not
+# establish that diagnostic branches were removed before compilation.
+function Test-VhengBuildMode {
+    $image = [IO.File]::ReadAllBytes($Exe)
+    $binary = [Text.Encoding]::ASCII.GetString($image)
+    if (!$Sensors) {
+        # MinGW -s strips the COFF symbol table, including long debug section names.
+        $pe = [BitConverter]::ToInt32($image,60)
+        if ([BitConverter]::ToUInt32($image,$pe) -ne 0x4550 -or
+            [BitConverter]::ToUInt32($image,$pe+12) -ne 0 -or
+            [BitConverter]::ToUInt32($image,$pe+16) -ne 0) {
+            throw 'Expected a stripped Windows user executable.'
+        }
+        foreach ($marker in @('[VHENG] ', ' frames processed', 'Tile map size mismatch',
+                'Residual outside native range', 'Internal value packet role out of range',
+                'Group index position mismatch', 'Decoded group length mismatch', 'Missing preceding luma plane')) {
+            if ($binary.Contains($marker)) { throw "Developer diagnostic in normal executable ($marker)" }
+        }
+    } elseif (!$binary.Contains('[VHENG] ')) {
+        throw 'Missing developer progress in sensor executable'
+    }
+}
+Test-VhengBuildMode
+$available = & $Exe --formats
+if ($LASTEXITCODE -or $available -notcontains 'rgb24 QB016' -or
+    $available -notcontains 'p010le QQ016' -or $available -notcontains 'yuv422p12le QW016' -or
+    $available -notcontains 'gray16be QD016' -or $available -notcontains 'grayf32le QS016') {
+    throw 'Missing software format or unexpected dispatch'
+}
+function Test-GroupReport([string]$Path, [int]$Frames, [long]$NativeBytes, [string[]]$Lines) {
+    # Read group boundaries from the archive independently of the console presentation.
+    $data = [IO.File]::ReadAllBytes($Path)
+    $offset = 31 + $data[14]
+    if ([BitConverter]::ToUInt64($data,$offset-8) -ne $Frames) { throw 'Wrong stored frame count' }
+    $groups = 0
+    while ($offset -lt $data.Length) {
+        $length = [BitConverter]::ToUInt64($data,$offset)
+        $offset += 8
+        if (!$length -or $length -gt ($data.Length-$offset)) { throw 'Invalid group size' }
+        $offset += [int]$length
+        ++$groups
+    }
+    if ($groups -ne [Math]::Ceiling($Frames/48.0)) { throw "Incorrect group count for $Frames frames" }
+    $culture = [Globalization.CultureInfo]::InvariantCulture
+    $size = $data.Length.ToString('N0',$culture)
+    $ratio = ($NativeBytes / [double]$data.Length).ToString('F2',$culture)
+    $unit = if ($Frames -eq 1) { 'frame' } else { 'frames' }
+    $suffix = [regex]::Escape(" s | $size B | $ratio" + ":1 | $Frames $unit")
+    if ($Lines.Count -ne 1 -or $Lines[0] -notmatch "^[^|]+ \| \d+\.\d{3}$suffix$") {
+        throw "Unexpected completion line for $Frames frames ($Lines)"
+    }
+}
 $dir = Join-Path ([IO.Path]::GetTempPath()) ('vheng50-' + [guid]::NewGuid())
 [IO.Directory]::CreateDirectory($dir) | Out-Null
 try {
-    foreach ($case in @(@('yuv420p', (323+2*9*10)), @('yuv444p', (323*3)), @('yuv420p10le', (2*(323+2*9*10))), @('gray16le', (2*323)))) {
+    # Independent 17x19 sample counts. 4:2:2 has 9 columns and all 19 chroma rows.
+    foreach ($case in @(
+        @('yuv420p', (323+2*9*10)), @('yuv422p', (323+2*9*19)), @('yuv444p', (323*3)),
+        @('yuv420p10le', (2*(323+2*9*10))), @('yuv422p10le', (2*(323+2*9*19))),
+        @('yuv444p10le', (2*323*3)), @('gray16le', (2*323)), @('gray', 323),
+        @('rgb24',969), @('bgra',1292), @('nv12',503), @('yuyv422',684), @('yuva420p',826),
+        # Full vector blocks plus a one-sample tail for each extraction shape.
+        @('bayer_bggr16be',646), @('nv42',969), @('p410be',1938), @('xyz12be',1938), @('0rgb',1292),
+        @('gbrap10le',2584), @('yuv422p10be',1330), @('p010le',1006), @('yuv422p12le',1330),
+        @('gray16be',646), @('gbrp16le',1938), @('rgba64be',2584), @('grayf32le',1292),
+        @('pal8',1347), @('monow',57)
+    )) {
         $format = $case[0]
         $size = [int]$case[1]
         $samples = New-Object byte[] ($size * 15)
@@ -22,10 +85,29 @@ try {
         if ($LASTEXITCODE) { throw "Encoding failed for $format" }
         $archive = [IO.File]::ReadAllBytes($encoded)
         $magic = [Text.Encoding]::ASCII.GetString($archive,0,5)
-        $widthBytes = switch ($format) { 'gray16le' { 1 } 'yuv420p10le' { 4 } default { 2 } }
+        $expectedMagic = switch -Regex ($format) {
+            '^gray16' { 'QD016'; break }
+            '10(le|be)$' { 'QQ016'; break }
+            '^p410be$' { 'QQ016'; break }
+            '^(gbrp16le|rgba64be|yuv422p12le|bayer_bggr16be|xyz12be)$' { 'QW016'; break }
+            '^(grayf32le|pal8|monow)$' { 'QS016'; break }
+            default { 'QB016' }
+        }
+        $planes = switch -Regex ($format) {
+            '^(gray|monow|bayer)' { 1; break }
+            '^pal8$' { 2; break }
+            '^(bgra|yuva|gbrap|rgba64|0rgb)' { 4; break }
+            default { 3 }
+        }
+        $ten = $expectedMagic -eq 'QQ016'
+        $roles = if ($ten) { 3*$planes } else { 2*$planes }
+        $widthBytes = [int][Math]::Ceiling($roles/4.0)+[int]$ten
         if ($archive[40+$archive[14]+$widthBytes] -ne 1) { throw "Expected regular group metadata for $format" }
-        $expectedMagic = if ($format -eq 'gray16le') { 'QD016' } elseif ($format -eq 'yuv420p10le') { 'QQ016' } else { 'QB016' }
         if ($magic -ne $expectedMagic) { throw "Unexpected group dispatch for $format" }
+        $info = & $Exe --info $encoded
+        if ($LASTEXITCODE -or $info -ne "$magic | 17x19 | $format | 15 frames | $size B/frame | time base 1001/30000") {
+            throw "Incorrect native layout report for $format"
+        }
         & $Exe --decompress $encoded $decoded
         if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) { throw "Round trip failed for $format" }
     }
@@ -38,10 +120,8 @@ try {
         $rng.NextBytes($samples)
         [IO.File]::WriteAllBytes($src,$samples)
         $log = & $Exe --compress $src $encoded 16x16 yuv420p 30
-        $groups = [int][Math]::Ceiling($frames / 48.0)
-        if ($LASTEXITCODE -or -not ($log -match "$frames frames, $groups groups,")) {
-            throw "Incorrect group count for $frames frames"
-        }
+        if ($LASTEXITCODE) { throw "Group boundary encode failed on $frames frames" }
+        Test-GroupReport $encoded $frames $samples.Length $log
         & $Exe --decompress $encoded $decoded
         if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) {
             throw "Group boundary round trip failed for $frames frames"
@@ -53,10 +133,8 @@ try {
         $decoded = Join-Path $dir "fixed-$frames-restored.yuv"
         [IO.File]::WriteAllBytes($src, (New-Object byte[] (96*80*3/2*$frames)))
         $log = & $Exe --compress $src $encoded 96x80 yuv420p 30
-        $expected = [int][Math]::Ceiling($frames / 48.0)
-        if ($LASTEXITCODE -or -not ($log -match "$frames frames, $expected groups,")) {
-            throw "Fixed group boundary failed on $frames frames"
-        }
+        if ($LASTEXITCODE) { throw "Fixed group encode failed on $frames frames" }
+        Test-GroupReport $encoded $frames (96*80*3/2*$frames) $log
         & $Exe --decompress $encoded $decoded
         if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) {
             throw "Fixed terminal group failed on $frames frames"
@@ -83,8 +161,8 @@ try {
     if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) {
         throw 'Mixed palette group reconstruction failed'
     }
-    # Widely spaced ranks vs consecutive native words at the upper admission boundaries.
-    foreach ($k in 1024,1025,2048,2049,4096,4097) {
+    # Consecutive ranks are no cheaper than the native residuals, even below 1,024.
+    foreach ($k in 512,1024,1025,2048,2049,4096,4097) {
         foreach ($spread in $false,$true) {
             $label = "levels-$k-$spread"
             $src = Join-Path $dir "$label.yuv"
@@ -101,7 +179,7 @@ try {
             & $Exe --compress $src $encoded 128x96 gray16le 30
             if ($LASTEXITCODE) { throw "Ladder encode failed for $label" }
             $bytes = [IO.File]::ReadAllBytes($encoded)
-            $expected = if ($k -le 1024 -or ($spread -and $k -le 4096)) { 192 } else { 128 }
+            $expected = if ($spread -and $k -le 4096) { 192 } else { 128 }
             if ($bytes[40+$bytes[14]] -ne $expected) { throw "Unexpected group choice for $label" }
             & $Exe --decompress $encoded $decoded
             if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) {
@@ -109,6 +187,24 @@ try {
             }
         }
     }
+    # These 256 sparse levels now repeat in rank space. The previous native result used 6,389 bytes.
+    $src = Join-Path $dir 'repeat.yuv'
+    $encoded = Join-Path $dir 'repeat.vheng'
+    $decoded = Join-Path $dir 'repeat-out.yuv'
+    $samples = New-Object byte[] (64*64*2*48)
+    $rng = New-Object Random 54
+    for ($j=0; $j -lt 4096; ++$j) { $samples[2*$j+1] = $rng.Next(256) }
+    for ($i=1; $i -lt 48; ++$i) { [Array]::Copy($samples,0,$samples,$i*8192,8192) }
+    [IO.File]::WriteAllBytes($src,$samples)
+    & $Exe --compress $src $encoded 64x64 gray16le 30
+    if ($LASTEXITCODE) { throw 'Repeated frame encode failed' }
+    $bytes = [IO.File]::ReadAllBytes($encoded)
+    if ($bytes[40+$bytes[14]] -ne 193 -or $bytes.Length -ge 6389 -or
+        (Get-FileHash $encoded).Hash -ne '8ECDD6EEEEB07E87E5C89F2271881EB9671339A40AE2E055F0FCD9200056C4F0') {
+        throw 'Stationary rank group changed'
+    }
+    & $Exe --decompress $encoded $decoded
+    if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) { throw 'Repeated frames changed' }
     # The index must reject a declared group extending beyond EOF before publication.
     $bad = Join-Path $dir 'bad-length.vheng'
     $restored = Join-Path $dir 'bad-length.yuv'
@@ -121,9 +217,61 @@ try {
         # Only the expected rejection runs under Continue. Check exit status and publication.
         $ErrorActionPreference = 'Continue'
         & $Exe --decompress $bad $restored 2>$null
-        if ($LASTEXITCODE -eq 0 -or (Test-Path -LiteralPath $restored)) { throw "Invalid archive accepted ($Reason)" }
+        if ($LASTEXITCODE -ne 1 -or (Test-Path -LiteralPath $restored)) {
+            throw "Expected a clean rejection for $Reason (exit $LASTEXITCODE)"
+        }
     }
     Test-ArchiveRejection 'oversized group'
+    # The signature must match the current native layout for every plane.
+    foreach ($case in @(
+        @('yuv444p10le','QB016'), @('yuv420p','QQ016'), @('gray16le','QB016'), @('gray','QD016')
+    )) {
+        $broken = [IO.File]::ReadAllBytes((Join-Path $dir ($case[0]+'.vheng')))
+        [Text.Encoding]::ASCII.GetBytes($case[1]).CopyTo($broken,0)
+        [IO.File]::WriteAllBytes($bad,$broken)
+        Test-ArchiveRejection "signature mismatch for $($case[0])"
+    }
+    # An inferred, single-level rank plane still has two terminated packets.
+    $broken = [IO.File]::ReadAllBytes((Join-Path $dir 'palette-boundary.vheng'))
+    $broken[-1] = 1
+    [IO.File]::WriteAllBytes($bad,$broken)
+    Test-ArchiveRejection 'single-level palette range termination'
+    # One QD016 length selector follows the group length. Check the next byte
+    # before any output is published, including invalid uses of command 193.
+    foreach ($case in @(
+        @('repeat.vheng', 194, 'unknown palette prediction'),
+        @('levels-512-True.vheng', 193, 'single-frame stationary palette')
+    )) {
+        $broken = [IO.File]::ReadAllBytes((Join-Path $dir $case[0]))
+        $broken[40+$broken[14]] = [byte]$case[1]
+        [IO.File]::WriteAllBytes($bad,$broken)
+        Test-ArchiveRejection $case[2]
+    }
+    # A repeated group can use its preceding ranks. The following constant
+    # group starts afresh, followed by one spatial frame with its own levels.
+    $mixed = New-Object byte[] (97*8192)
+    [Array]::Copy($samples,0,$mixed,0,$samples.Length)
+    [Array]::Copy($samples,0,$mixed,96*8192,8192)
+    $mixedSource = Join-Path $dir 'mixed-ranks.yuv'
+    $mixedPacket = Join-Path $dir 'mixed-ranks.vheng'
+    $mixedRestored = Join-Path $dir 'mixed-ranks-out.yuv'
+    [IO.File]::WriteAllBytes($mixedSource,$mixed)
+    & $Exe --compress $mixedSource $mixedPacket 64x64 gray16le 30
+    if ($LASTEXITCODE) { throw 'Mixed rank encoding failed' }
+    $groups = [IO.File]::ReadAllBytes($mixedPacket)
+    $first = 31 + $groups[14]
+    $second = $first + 8 + [BitConverter]::ToUInt64($groups,$first)
+    $third = $second + 8 + [BitConverter]::ToUInt64($groups,$second)
+    if ($groups[$first+9] -ne 193 -or $groups[$second+9] -ne 192 -or $groups[$third+9] -ne 192) {
+        throw 'Unexpected mixed rank group commands'
+    }
+    & $Exe --decompress $mixedPacket $mixedRestored
+    if ($LASTEXITCODE -or (Get-FileHash $mixedSource).Hash -ne (Get-FileHash $mixedRestored).Hash) {
+        throw 'Mixed rank references were not reset at group boundaries'
+    }
+    $groups[$second+9] = 193
+    [IO.File]::WriteAllBytes($bad,$groups)
+    Test-ArchiveRejection 'single-level stationary palette'
     $emptyError = [IO.File]::ReadAllBytes((Join-Path $dir 'fixed-1.vheng'))
     # A flat black frame has a final five-byte error packet without any decisions.
     foreach ($index in 1,5) {
@@ -133,6 +281,13 @@ try {
         Test-ArchiveRejection 'range endpoint or prefix'
         $emptyError[-$index] = 0
     }
+    # Keep the outer group length valid and remove one byte from its final range packet.
+    $cut = New-Object byte[] ($emptyError.Length-1)
+    [Array]::Copy($emptyError,$cut,$cut.Length)
+    $at = 31 + $cut[14]
+    [BitConverter]::GetBytes([uint64]($cut.Length-$at-8)).CopyTo($cut,$at)
+    [IO.File]::WriteAllBytes($bad,$cut)
+    Test-ArchiveRejection 'short final range packet'
     $emptyError[0] = 0
     [IO.File]::WriteAllBytes($bad,$emptyError)
     Test-ArchiveRejection 'unknown stream signature'
@@ -245,7 +400,8 @@ try {
     if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $encoded).Hash -ne '882d2f986f59be090e956ee42db8e93c0b32721e255a5dce598b8670bbb5f06b') { throw 'A02 archive mismatch' }
     & $Exe --decompress $encoded $decoded
     if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $decoded).Hash -ne (Get-FileHash -LiteralPath $src).Hash) { throw 'A02 demo reconstruction mismatch' }
-    Write-Output 'Format 50 RC4 passed all native sample comparisons.'
+    & (Join-Path $PSScriptRoot 'format50_422.ps1') -Exe $Exe -Directory $dir -Sensors:$Sensors
+    Write-Output 'Format 50 passed all native sample comparisons.'
 } finally {
     Get-ChildItem -LiteralPath $dir -File | Remove-Item
     [IO.Directory]::Delete($dir)

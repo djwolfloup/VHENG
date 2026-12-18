@@ -1,42 +1,69 @@
-# VHENG release summary
+# VHENG · Engineering summary
 
-Format 50 RC4 · C++20 · Windows x64
+**Format 50 · Windows x64 · User build F829E00B · 18 December 2026**
 
-## Engineering scope
+Executable SHA-256 `f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66`
 
-VHENG compresses the reconstructed sample arrays of video and single-channel image sequences. It combines FFmpeg ingest, integer prediction, tile motion, reversible rank mapping, adaptive range coding and ordered parallel reconstruction. It outputs raw active plane bytes. Container preservation and clinical image management are outside its scope.
+VHENG is a lossless codec for decoded video samples and grayscale sequences. It writes a `.vheng` archive and restores the samples as tightly packed raw frames. The program selects an input layout once, encodes groups of up to 48 frames independently and writes them in order.
 
-## Development method
+Keep the original media for audio, subtitles, other tracks, rotation information and the original container. Compare a raw source directly with the restored file. For a container, compare with the active samples from the same source decoder.
 
-The project used AI-assisted implementation and analysis with human selection of the design constraints, comparison inputs and acceptance criteria. The recurring tests were complete archive size, equality of the decoded sample stream, and measured cost on both sides of the codec.
+## Development and validation
 
-Experiments separated prediction from entropy coding. A predictor changes the errors, while a probability change can make the same errors less expensive to store. Replaying recorded decisions isolated those effects. Final decisions used complete encodes, including motion, tile maps, palettes, packet lengths and metadata. The technical manual records the production rules and source locations.
+The project used AI-assisted implementation and analysis. Human decisions set the reconstruction target, acceptable processing cost, test inputs and adoption criteria. A change to prediction affects the error sequence. A change to entropy coding can reduce the cost of the same errors. The development process examined those mechanisms separately and used whole archives to measure their combined effect.
 
-## Measured result
+Format 50 uses causal spatial prediction and optional previous-frame tiles. Earlier experiments with general rectangle discovery, long-range reference searches and adaptive cuts are outside this encoder. The adopted design keeps independent groups of 48, a final partial group, previous-frame references within each group and a reversible table option for grayscale data.
 
-The comparison covers **35 inputs and 5,601 frames or slices**. RC4 used fewer bytes than FFV1 on 35 of 35 files and fewer than lossless x264 on 28 of 28 video files. Each decoded sample stream matched its source in length and SHA-256. These results apply to the listed inputs, settings and executable.
+Changes to storage mapping or instruction syntax require a matching reader and a verified native round trip. Performance-only changes also use byte comparisons to detect a changed choice or coding history. SIMD development compared interior tiles and boundary cases with the portable implementation. Regression tests include malformed input and the 49-frame demonstration. Timing runs use the installed application.
 
-Across the 35 inputs RC4 used 2,040,490,968 bytes and FFV1 used 2,226,921,326 bytes. Across the 28 shared video inputs RC4 used 1,736,876,892 bytes and lossless x264 used 2,131,768,524 bytes. No x264 comparison was made for 16-bit grayscale. These comparisons use different denominators.
+The reader verifies group bounds and packet consumption. An archive can still change into another legal archive. Retain a trusted digest of the native sequence if long-term verification is required. The application stores active image samples. Medical reconstruction in these tests does not validate clinical metadata, anonymization or diagnostic suitability.
 
-| Input class | Files | RC4 bytes | FFV1 bytes | Saving | x264 bytes | Saving |
-|---|---:|---:|---:|---:|---:|---:|
-| 8-bit 4:2:0 | 11 | 779,377,770 | 830,478,304 | 6.15% | 901,758,751 | 13.57% |
-| 8-bit 4:4:4 | 10 | 633,690,648 | 697,614,185 | 9.16% | 890,053,245 | 28.80% |
-| 10-bit 4:2:0 | 7 | 323,808,474 | 354,545,532 | 8.67% | 339,956,528 | 4.75% |
-| 16-bit gray | 7 | 303,614,076 | 344,283,305 | 11.81% | — | — |
+## Full comparison set
 
 
-
-| Input class | RC4 E / D | FFV1 E / D | x264 E / D |
-|---|---:|---:|---:|
-| 8-bit 4:2:0 | 52.72 / 51.55 | 28.91 / 19.79 | 26.31 / 9.79 |
-| 8-bit 4:4:4 | 47.04 / 46.33 | 23.55 / 20.89 | 27.08 / 10.22 |
-| 10-bit 4:2:0 | 17.99 / 17.72 | 6.76 / 5.62 | 7.22 / 4.06 |
-| 16-bit gray | 8.68 / 8.41 | 7.25 / 4.72 | — |
+| Reference | Smaller files | VHENG bytes | Reference bytes | Saved |
+| --- | ---: | ---: | ---: | ---: |
+| FFV1 | 55/55 | 6,611,227,866 | 6,916,615,631 | 4.42% |
+| x264 | 48/48 | 6,309,073,551 | 7,211,155,420 | 12.51% |
+| JPEG XL 9 | 5/7 | 302,154,315 | 310,550,206 | 2.70% |
 
 
-E and D are summed encode and decode seconds using one representative observation per input, the median when repeated. The size advantage came with higher aggregate processing times than the listed comparators. A few titles informed development. The results describe a test set, with no claim of universal superiority.
+| Reference | VHENG encode | Ref. encode | VHENG decode | Ref. decode |
+| --- | ---: | ---: | ---: | ---: |
+| FFV1 | 212.526 | 123.020 | 227.094 | 123.747 |
+| x264 | 204.842 | 188.792 | 219.082 | 67.222 |
+| JPEG XL 9 | 7.683 | 600.421 | 8.012 | 31.423 |
 
-## Reproduction
+Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.
 
-The [operating guide](BEGINNERS-GUIDE.md) contains a 49-frame round trip. The [technical manual](TECHNICAL-MANUAL.md) describes format revisions, build instructions, test method and results. The [benchmark record](BENCHMARKS.md) and [individual measurements](evidence/runs.csv) distinguish the primary matched tests from supplemental, earlier reference observations.
+## UVG subset
+
+Compared with FFV1, VHENG used 1.24% fewer bytes, took 16.4% more time to encode and took 19.9% more time to decode. Compared with x264, VHENG used 7.71% fewer bytes, took 29.4% less time to encode and took 112.9% more time to decode.
+
+
+| Reference | Smaller files | VHENG bytes | Reference bytes | Saved |
+| --- | ---: | ---: | ---: | ---: |
+| FFV1 | 6/6 | 3,651,429,522 | 3,697,372,784 | 1.24% |
+| x264 | 6/6 | 3,651,429,522 | 3,956,561,238 | 7.71% |
+
+
+| Reference | VHENG encode | Ref. encode | VHENG decode | Ref. decode |
+| --- | ---: | ---: | ---: | ---: |
+| FFV1 | 70.074 | 60.177 | 64.769 | 54.019 |
+| x264 | 70.074 | 99.202 | 64.769 | 30.418 |
+
+Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.
+
+
+| Codec | Total bytes | Encode (fps) | Decode (fps) |
+| --- | ---: | ---: | ---: |
+| VHENG | 3,651,429,522 | 51.37 | 55.58 |
+| FFV1 | 3,697,372,784 | 59.82 | 66.64 |
+| x264 | 3,956,561,238 | 36.29 | 118.35 |
+
+Throughput divides 3,600 frames by the sum of the six median times. The source rate of 120 fps describes playback. The benchmark processes files as fast as each program permits.
+
+The comparison uses calibrated settings and locally measured processes. It does not measure camera capture, original-container reconstruction or simultaneous multi-file workloads. The AVX paths use the same file grammar. No CPU utilization or per-stage instrumentation was enabled. Differences between 96- and 600-frame inputs can reflect both content and parallelism.
+
+See the [operating guide](BEGINNERS-GUIDE.html), [technical manual](TECHNICAL-MANUAL.html), [trial data](evidence/runs.csv) and [benchmark methodology](BENCHMARKS.html).
+

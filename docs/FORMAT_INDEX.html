@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHENG Format 50 · Documentation index</title><style>*{box-sizing:border-box}
+:root{font:16px/1.54 "Segoe UI",Arial,sans-serif;color:#132c3b;background:#f3f6f7;font-variant-numeric:tabular-nums}
+body{margin:0}main,nav{max-width:1050px;margin:auto;background:white;padding:30px 5vw}nav{padding-top:14px;padding-bottom:15px;display:flex;gap:18px;flex-wrap:wrap;border-top:5px solid #027769;border-bottom:1px solid #c4d6de;font-weight:600;font-size:.91em}
+h1,h2,h3{line-height:1.22;break-after:avoid;color:#12344c}h1{margin:0 0 .3em;font-size:2rem;letter-spacing:-.03em}h1+p{margin:0;color:#006a62}h2{border-top:1px solid #9cb8bf;margin:2.25em 0 .6em;padding-top:.65em;font-size:1.52rem}h3{font-size:1.19em;margin:1.55em 0 .55em}
+p,ol,ul,pre,figure,.tw{margin:.68em 0 .95em}p,li{overflow-wrap:anywhere;widows:2;orphans:2}li{margin:.3em 0}ul,ol{padding-left:1.5em}a{color:#07588a;text-underline-offset:.15em}a:focus-visible{outline:3px solid #137559}
+.return{float:right;font-size:.6em;line-height:2;color:#335d66}pre,code{font:.94em/1.48 Consolas,"Courier New",monospace;overflow-wrap:anywhere}code{color:#124865}pre{padding:.7em .9em;background:#f0f6f7;white-space:pre-wrap;border-left:3px solid #17827a;break-inside:avoid}pre code{font:inherit}figure,.tw{overflow:auto}figure img{width:100%;min-width:720px;display:block;height:auto}
+table{width:100%;border-collapse:collapse;font-size:.92em;line-height:1.35;text-align:left}td,th{padding:.53em .6em;vertical-align:top;border-bottom:1px solid #cddbe0}th{background:#e5eef3;color:#14354a;border-color:#91a9b8}tr,figure{break-inside:avoid}td[style*="right"]{white-space:nowrap}tr:hover{background:#f4f9fa}
+@media(max-width:640px){main{padding:19px}table{min-width:570px}h1{font-size:1.65em}nav{gap:8px 16px}}
+@page{size:A4;margin:16mm 15mm 17mm}
+@media print{
+:root{font:10.35pt/1.365 Arial,sans-serif;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+nav,.return{display:none}body,main{margin:0;padding:0;max-width:none}a{text-decoration:none;color:inherit}
+h1{font-size:22pt}h2{font-size:15pt;margin:1.45em 0 .55em}h3{font-size:11.7pt;margin:1em 0 .5em}
+p,ol,ul,.tw,figure,pre{margin:.53em 0 .76em}li{margin:.2em 0}
+pre{font:9pt/1.32 Consolas,monospace}p code,td code{font-size:.89em}
+figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-height:1.25;min-width:0}td,th{padding:.34em .39em}th,td{overflow-wrap:anywhere}
+.page{break-before:page;margin-top:0;padding-top:0;border:none}
+.toc{break-inside:avoid}
+.tight table{font-size:8.35pt}
+.technical .tw,.guide .tw{break-inside:avoid}
+.bench .tw{break-inside:avoid}
+.bench .wide table{font-size:8.45pt}
+.bench h3:has(+.tw){break-after:avoid}
+.chart+p,.chart+p+p,.chart+figure{break-before:avoid}
+.chart+p{font-size:9.6pt}
+.guide #contents + ul li{margin:.13em}
+}
+</style></head><body class="other" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="BENCHMARKS.html">Benchmark record</a><a href="FORMAT_CURRENT.html">Stream reference</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a></nav><main><h1>VHENG Format 50 · Documentation index</h1>
+<p>All documents cover the Windows x64 user executable identified by <code>F829E00B</code>. Use the SHA-256 in the <a href="BUILD_RESULT.txt">build log</a> to confirm its identity.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Document</th>
+<th scope="col">Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="README.html">README</a></td>
+<td>Installation, test vector and comparison summary</td>
+</tr>
+<tr>
+<td><a href="BEGINNERS-GUIDE.html">Operating guide</a> · <a href="BEGINNERS-GUIDE.pdf">PDF</a> · <a href="BEGINNERS-GUIDE.html">Markdown</a></td>
+<td>Command line, folder use, verification, input layouts, pipeline and comparison charts</td>
+</tr>
+<tr>
+<td><a href="TECHNICAL-MANUAL.html">Technical manual</a> · <a href="TECHNICAL-MANUAL.pdf">PDF</a> · <a href="TECHNICAL-MANUAL.html">Markdown</a></td>
+<td>Implementation, syntax, validation, development cycle and measurements</td>
+</tr>
+<tr>
+<td><a href="FORMAT_CURRENT.html">Stream reference</a></td>
+<td>Header, group, frame, packet and reconstruction rules</td>
+</tr>
+<tr>
+<td><a href="FORMAT50-UPDATE.html">Input reference</a></td>
+<td>All 251 layouts, CLI examples, SIMD dispatch and build options</td>
+</tr>
+<tr>
+<td><a href="PROJECT.html">Project summary</a></td>
+<td>Engineering approach and scope</td>
+</tr>
+<tr>
+<td><a href="BENCHMARKS.html">Benchmarks</a> · <a href="BENCHMARKS.pdf">PDF</a> · <a href="BENCHMARKS.html">Markdown</a></td>
+<td>55 inputs, 165 input and codec combinations, 495 trial records</td>
+</tr>
+<tr>
+<td><a href="evidence/README.md">Measurements</a></td>
+<td>Input identifiers, archive composition, data dictionary and verification</td>
+</tr>
+<tr>
+<td><a href="BUILD_RESULT.txt">Build record</a></td>
+<td>Binary identity and developer checks</td>
+</tr>
+<tr>
+<td><a href="THIRD_PARTY.txt">Dependency notices</a></td>
+<td>Bundled libraries and notices</td>
+</tr>
+</tbody>
+</table></div>
+<p>The version byte is 50. Storage signatures are QB016, QQ016, QD016, QW016 and QS016. Use the matching executable for archives made by earlier development builds.</p>
+</main></body></html>

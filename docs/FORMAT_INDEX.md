@@ -1,11 +1,19 @@
-# VHENG documentation
+# VHENG Format 50 · Documentation index
 
-| Reference | Content |
+All documents cover the Windows x64 user executable identified by `F829E00B`. Use the SHA-256 in the [build log](BUILD_RESULT.txt) to confirm its identity.
+
+| Document | Scope |
 |---|---|
-| [Operating guide](BEGINNERS-GUIDE.md) | Commands and format selection. |
-| [Technical manual](TECHNICAL-MANUAL.md) | Format 50 RC4 implementation, packet grammar and reproducibility. |
-| [Stream reference](FORMAT_CURRENT.md) | QB016, QQ016 and QD016. |
-| [Run record](BENCHMARKS.md) | Complete archive sizes and elapsed times. |
-| [Build record](BUILD_RESULT.txt) | Binary identity and acceptance checks. |
+| [README](README.md) | Installation, test vector and comparison summary |
+| [Operating guide](BEGINNERS-GUIDE.html) · [PDF](BEGINNERS-GUIDE.pdf) · [Markdown](BEGINNERS-GUIDE.md) | Command line, folder use, verification, input layouts, pipeline and comparison charts |
+| [Technical manual](TECHNICAL-MANUAL.html) · [PDF](TECHNICAL-MANUAL.pdf) · [Markdown](TECHNICAL-MANUAL.md) | Implementation, syntax, validation, development cycle and measurements |
+| [Stream reference](FORMAT_CURRENT.md) | Header, group, frame, packet and reconstruction rules |
+| [Input reference](FORMAT50-UPDATE.md) | All 251 layouts, CLI examples, SIMD dispatch and build options |
+| [Project summary](PROJECT.md) | Engineering approach and scope |
+| [Benchmarks](BENCHMARKS.html) · [PDF](BENCHMARKS.pdf) · [Markdown](BENCHMARKS.md) | 55 inputs, 165 input and codec combinations, 495 trial records |
+| [Measurements](evidence/README.md) | Input identifiers, archive composition, data dictionary and verification |
+| [Build record](BUILD_RESULT.txt) | Binary identity and developer checks |
+| [Dependency notices](THIRD_PARTY.txt) | Bundled libraries and notices |
 
-The reader validates the signature and version together. Use a matching earlier reader for files from previous grammars.
+The version byte is 50. Storage signatures are QB016, QQ016, QD016, QW016 and QS016. Use the matching executable for archives made by earlier development builds.
+

@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://djwolfloup.github.io/VHENG/</loc></url>
+  <url><loc>https://djwolfloup.github.io/VHENG/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://djwolfloup.github.io/VHENG/BEGINNERS-GUIDE.html</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://djwolfloup.github.io/VHENG/BENCHMARKS.html</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://djwolfloup.github.io/VHENG/TECHNICAL-MANUAL.html</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://djwolfloup.github.io/VHENG/FORMAT_CURRENT.html</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://djwolfloup.github.io/VHENG/FORMAT50-UPDATE.html</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://djwolfloup.github.io/VHENG/PROJECT.html</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://djwolfloup.github.io/VHENG/FORMAT_INDEX.html</loc><lastmod>2026-12-18</lastmod></url>
 </urlset>
