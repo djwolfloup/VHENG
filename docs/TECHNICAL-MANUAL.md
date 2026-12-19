@@ -1,8 +1,8 @@
 # VHENG · Technical manual
 
-**Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026**
+**Format 50 RC6 · Windows x64 · User build F4364B7A · 18 December 2026**
 
-Executable SHA-256 `a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9`
+Executable SHA-256 `f4364b7adabfed52b9004fc61eae6ee3bc0a6655512bd833e106b642cc0dd6f8`
 
 VHENG is a lossless codec for decoded video samples and grayscale sequences. It writes a `.vheng` archive and restores the samples as tightly packed raw frames. The program selects an input layout once, encodes groups of up to 48 frames independently and writes them in order.
 
@@ -30,7 +30,7 @@ Keep the original media for audio, subtitles, other tracks, rotation information
 
 ### RC6 verification
 
-All three runs on each of 57 inputs restored the original samples and produced repeatable archive digests. The main tables split processing times at 386 frames. The [8K supplement](8K.html) covers the two largest files separately.
+On build A12C2EB0, all three runs on each of 57 inputs restored the original samples and produced repeatable archive digests. The main tables split processing times at 386 frames. The [8K supplement](8K.html) covers the two largest files separately.
 
 ## 1. Release identity and reconstruction contract
 
@@ -408,7 +408,7 @@ The first group starts at offset 31 + N, where N is the pixel format name length
 
 ## 10. Parallel reconstruction, throughput and memory
 
-The reader indexes each group by its starting offset and byte length, two eight-byte fields in memory. For zero-based group g, the first frame is 48 × g and the population is min(48, frame count − 48 × g). The reader derives the offset from the initial file size and remaining bytes and validates lengths before seeking. Each lane writes to its assigned output range. Both builds require packet and group exhaustion, successful writes, all expected frames and a closed file size of exactly frame count times native bytes per frame. A detected error or cancellation discards the staged output.
+The index stores two 64-bit fields per group for its offset and length. Group g starts at frame 48 × g and contains min(48, frame count − 48 × g) frames. The reader derives offsets from the file size and remaining bytes, validates lengths and checks packet and group consumption. Lanes write synchronously to disjoint ranges. Parallel decoding requests sparse staging where supported. After all lanes close, VHENG checks the expected byte length, clears any sparse flag and verifies its removal before publication. On error or cancellation it discards the staged file.
 
 The developer build adds independent input and output position checks, a tile size comparison, a check on the internally selected packet role, and a consistency check on bounded sample reconstruction. These checks have no role in the archive syntax. See [the build and validation notes](FORMAT50-UPDATE.md#developer-build).
 
@@ -510,7 +510,7 @@ This build writes 1,116 bytes for the demo. Its 49 frames exercise one full grou
 
 ### Measurement
 
-The host ran Windows 11 on an Intel Core i9-11900K with eight physical cores and sixteen logical processors. The RC6 user build used automatic CPU dispatch. One command ran at a time. Each timed call included startup, reads, the codec and complete file output. Source preparation, SHA-256 checks and temporary file cleanup were outside the timed calls. No stage timers were enabled.
+The host ran Windows 11 on an Intel Core i9-11900K with eight physical cores and sixteen logical processors. Benchmark build A12C2EB0 used automatic CPU dispatch. One command ran at a time. Each timed call included startup, reads, the codec and complete file output. Source preparation, SHA-256 checks and temporary file cleanup were outside the timed calls. No stage timers were enabled.
 
 The three rounds over the 55 inputs began at offsets 0, 18 and 36 in the input list. Each encoder call was followed by a decode into a fresh raw file. The driver required a successful exit, the expected storage signature, matching raw size and SHA-256, stable archive hashes across repetitions and the expected user executable hash.
 
@@ -560,7 +560,7 @@ These are all seven videos with at least 386 frames in the main suite. The 398-f
 
 ### Full benchmark suite
 
-The RC6 user build completed **171 lossless round trips on 57 inputs**. Every decoded length and SHA-256 matched the native source. All three runs of each input produced the same archive length and SHA-256. The installed encoder used 48-frame groups with diagnostics off.
+RC6 build A12C2EB0 completed **171 lossless round trips on 57 inputs**. Every decoded length and SHA-256 matched the native source. All three runs of each input produced the same archive length and SHA-256. The installed encoder used 48-frame groups with diagnostics off.
 
 The main comparison covers **48 videos and seven grayscale sequences**. [Test Videos 2 and 3](8K.html) have a separate 8K report. All headline sizes, counts of wins, mean times and throughput figures below exclude them. Each FFV1, x264 and JPEG XL result comes from the frozen comparison records for the same source hash.
 

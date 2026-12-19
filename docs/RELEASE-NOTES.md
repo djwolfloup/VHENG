@@ -1,10 +1,16 @@
 # VHENG · Format 50 RC6
 
-**Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026**
+**Format 50 RC6 · Windows x64 · User build F4364B7A · 18 December 2026**
 
-Executable SHA-256 `a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9`
+Executable SHA-256 `f4364b7adabfed52b9004fc61eae6ee3bc0a6655512bd833e106b642cc0dd6f8`
 
 RC6 updates the lossless decoder. It preserves the Format 50 archive grammar, 48-frame groups, physical-core scheduling, input layouts and command line. The normal Windows executable has developer instrumentation disabled.
+
+## RC6 decoder update
+
+When later groups finish first, the decoder can leave gaps in a temporary file until the earlier groups fill them. After every group has finished writing, VHENG checks the length and clears the sparse flag before publishing the restored file. Volumes that decline sparse allocation use ordinary writes.
+
+In one test on the first 97 frames of 8K Test Video 2, Windows reported 4.89 GB of volume writes, down from 9.50 GB for the same 4.83 GB output. Decode time was essentially unchanged at 61.65 s versus 61.48 s. Both builds produced identical archives and restored the original sample bytes.
 
 ## Seven 1080p videos with at least 386 frames
 
@@ -28,7 +34,7 @@ The encoder and decoder use the same counting and rounding rules. All probabilit
 
 ## Release verification
 
-The RC6 user build completed **171 lossless round trips on 57 inputs**. Every decoded length and SHA-256 matched the native source. All three runs of each input produced the same archive length and SHA-256. The installed encoder used 48-frame groups with diagnostics off.
+RC6 build A12C2EB0 completed **171 lossless round trips on 57 inputs**. Every decoded length and SHA-256 matched the native source. All three runs of each input produced the same archive length and SHA-256. The installed encoder used 48-frame groups with diagnostics off.
 
 The main comparison covers **48 videos and seven grayscale sequences**. [Test Videos 2 and 3](8K.html) have a separate 8K report. All headline sizes, counts of wins, mean times and throughput figures below exclude them. Each FFV1, x264 and JPEG XL result comes from the frozen comparison records for the same source hash.
 

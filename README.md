@@ -14,7 +14,7 @@ VHENG stores decoded image samples in a `.vheng` archive and restores them as ti
 
 ## Main benchmark suite
 
-The main comparison includes 48 videos and seven grayscale sequences. The two 8K recordings have a [separate report](docs/8K.md). All 171 RC6 runs across the 57 inputs reproduced the native samples exactly.
+The main comparison includes 48 videos and seven grayscale sequences. The two 8K recordings have a [separate report](docs/8K.md). All 171 runs of RC6 build A12C2EB0 across the 57 inputs reproduced the native samples exactly.
 
 | Inputs | Reference | RC6 smaller | RC6 bytes | Reference bytes | Saved |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -27,6 +27,8 @@ The main comparison includes 48 videos and seven grayscale sequences. The two 8K
 Each input contributes one complete archive per codec. Savings divide the total bytes saved by the corresponding reference total. The video and grayscale rows partition the first row. The x264 rows cover video, and JPEG XL effort 9 covers grayscale. JPEG XL was smaller on CT colonography and the 448-slice brain MRI.
 
 ## What changed in RC6
+
+**Current Windows build F4364B7A.** Parallel decoding uses a temporary sparse file where supported to reduce writes when groups finish out of order. The restored file has ordinary allocation. The published benchmark suite used RC6 build A12C2EB0.
 
 The decoder stores probability totals, combines diagonal gradient lookups and handles errors of magnitude one directly. Groups still contain up to 48 frames. Read the [release notes](docs/RELEASE-NOTES.md) for implementation details.
 
@@ -96,7 +98,7 @@ Install MSYS2 UCRT64 GCC with C++20 support, zlib development files and nlohmann
 python .\checks\range-check.py
 ~~~
 
-The Python command is an optional independent check. The RC6 user executable has SHA-256 `a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9`.
+The Python command is an optional independent check. The RC6 user executable has SHA-256 `f4364b7adabfed52b9004fc61eae6ee3bc0a6655512bd833e106b642cc0dd6f8`.
 
 - [Stream specification](https://djwolfloup.github.io/VHENG/FORMAT_CURRENT.html) and [implementation notes](https://djwolfloup.github.io/VHENG/FORMAT50-UPDATE.html)
 - [Operating guide PDF](https://djwolfloup.github.io/VHENG/BEGINNERS-GUIDE.pdf) · [Technical manual PDF](https://djwolfloup.github.io/VHENG/TECHNICAL-MANUAL.pdf) · [Benchmark report PDF](https://djwolfloup.github.io/VHENG/BENCHMARKS.pdf)

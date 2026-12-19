@@ -1,3 +1,20 @@
+VHENG Format 50 | Windows x64 | RC6 decoder update, build F4364B7A
+User executable SHA-256 f4364b7adabfed52b9004fc61eae6ee3bc0a6655512bd833e106b642cc0dd6f8
+
+Parallel decoding uses temporary sparse allocation when available. Each lane
+continues to write its own groups synchronously. After all lanes close, the
+decoder checks the file length and clears and verifies the sparse attribute
+before publishing the completed file. Serial output remains unchanged.
+
+Both builds passed Build.ps1 -CompileChecks. Seven small fixtures matched the
+original RC6 archives and source bytes. The first 97 frames of Test Video 2
+matched the original archive and all 4,827,340,800 restored bytes. The failure
+fixture covered unsupported sparse files, cancellation, refusal to clear the
+attribute, cleanup and recovery. The user executable has diagnostics disabled.
+
+The package and benchmark records below apply to the original public RC6 build.
+The published benchmark data retain their original executable hash.
+
 VHENG Format 50 RC6 | Windows x64 | 18 December 2026
 User executable SHA-256 a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9
 

@@ -1,6 +1,6 @@
 # VHENG Format 50 · Documentation index
 
-The current Windows x64 release candidate is RC6, build `A12C2EB0`. The main report covers 55 inputs. The 8K supplement covers two further videos. Use the SHA-256 in the [build log](BUILD_RESULT.txt) to confirm its identity.
+The current Windows x64 release candidate is RC6, build `F4364B7A`. The benchmark reports cover the earlier RC6 build A12C2EB0. The main report covers 55 inputs. The 8K supplement covers two further videos. Use the SHA-256 in the [build log](BUILD_RESULT.txt) to confirm its identity.
 
 | Document | Scope |
 |---|---|
