@@ -1,14 +1,14 @@
 # VHENG · Operating guide
 
-**[8K addendum](https://djwolfloup.github.io/VHENG/8K.html)** · Test Videos 2 and 3, three trials per codec. Across 5,742 frames, VHENG produced 61,303,267,617 bytes. Its combined size was 10.79% smaller than FFV1 and 5.94% smaller than lossless x264. All 18 reconstructions matched. The original 55-input totals below are unchanged.
+**Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026**
 
-**Format 50 · Windows x64 · User build F829E00B · 18 December 2026**
-
-Executable SHA-256 `f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66`
+Executable SHA-256 `a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9`
 
 VHENG is a lossless codec for decoded video samples and grayscale sequences. It writes a `.vheng` archive and restores the samples as tightly packed raw frames. The program selects an input layout once, encodes groups of up to 48 frames independently and writes them in order.
 
 Keep the original media for audio, subtitles, other tracks, rotation information and the original container. Compare a raw source directly with the restored file. For a container, compare with the active samples from the same source decoder.
+
+**Seven longer 1080p videos** · [Comparison and timing details](#seven-longer-1080p-videos) · [One-page PDF](VIDEO-386.pdf)
 
 ## Contents
 
@@ -21,7 +21,13 @@ Keep the original media for audio, subtitles, other tracks, rotation information
 - [7. Inside a UVG archive](#7-inside-a-uvg-archive)
 - [8. Reference material](#8-reference-material)
 
+### RC6 verification
+
+All three runs on each of 57 inputs restored the original samples and produced repeatable archive digests. The main tables split processing times at 386 frames. The [8K supplement](8K.html) covers the two largest files separately.
+
 ## 1. Restore a known input
+
+The [RC6 release notes](RELEASE-NOTES.md) describe the decoder update and the compatibility checks.
 
 Extract the Windows package into a writable folder. Keep `VHENG.exe` with `avcodec-62.dll`, `avformat-62.dll`, `avutil-60.dll` and `swresample-6.dll`. Open PowerShell there. Run `.\VHENG.exe --help` to list commands.
 
@@ -135,52 +141,86 @@ The five signatures describe storage and prediction. The application chooses one
 
 ## 5. Reading the benchmark results
 
-Each input was tested with VHENG, FFV1 and one additional codec. The third codec was lossless x264 for video or JPEG XL effort 9 for 16-bit grayscale. The 49 earlier inputs and six UVG sequences have separate records and form one 55-input comparison. Every VHENG decode matched its raw input. The table uses complete files.
+### Seven longer 1080p videos
+
+**VHENG RC6 produced the smallest archive on all seven videos.** Across 3,998 frames, it used **1.57% fewer bytes than FFV1** and **7.63% fewer than lossless x264**.
+
+![Total archive size and mean encode and decode seconds for the seven 1080p videos](figures/video-386.svg)
+
+RC6 took **5.16% longer to decode than FFV1** on average across the seven videos.
+
+#### Per-file results
+
+RC6 size in decimal MB, percentage saved against each reference and median decode seconds for each codec.
+
+| Video | Frames | RC6 MB | vs FFV1 | vs x264 | RC6 (s) | FFV1 (s) | x264 (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Test Video 1 | 398 | 197.78 | 7.22% | 6.15% | 4.570 | 6.239 | 1.508 |
+| Beauty | 600 | 784.52 | 0.81% | 6.38% | 11.167 | 10.876 | 4.656 |
+| Bosphorus | 600 | 500.11 | 1.80% | 8.31% | 8.876 | 7.692 | 5.827 |
+| HoneyBee | 600 | 660.20 | 1.69% | 6.24% | 10.315 | 9.293 | 3.972 |
+| Jockey | 600 | 606.15 | 0.34% | 8.43% | 9.722 | 8.817 | 3.625 |
+| ReadySteadyGo | 600 | 557.95 | 2.56% | 5.43% | 9.524 | 8.968 | 5.989 |
+| YachtRide | 600 | 542.49 | 0.42% | 12.09% | 9.192 | 8.374 | 6.350 |
+
+With a 48-frame group limit, Test Video 1 has nine groups and each UVG input has thirteen. Either can supply work to all eight physical cores. A 96-frame clip supplies two groups. The 386-frame cutoff only sorts the results.
+
+These are all seven videos with at least 386 frames in the main suite. The 398-frame camera recording and six 600-frame UVG clips are 8-bit 4:2:0. The comparison averages three-run medians per input on an Intel Core i9-11900K. FFV1 ran in earlier sessions on the same host. The two 8K recordings have a separate report.
+
+[Seven-video brief](VIDEO-386.pdf) · [Per-file results](VIDEO-386.csv) · [Full comparison](BENCHMARKS.html) · [8K supplement](8K.html)
+
+### Full benchmark suite
+
+The RC6 user build completed **171 lossless round trips on 57 inputs**. Every decoded length and SHA-256 matched the native source. All three runs of each input produced the same archive length and SHA-256. The installed encoder used 48-frame groups with diagnostics off.
+
+The main comparison covers **48 videos and seven grayscale sequences**. [Test Videos 2 and 3](8K.html) have a separate 8K report. All headline sizes, counts of wins, mean times and throughput figures below exclude them. Each FFV1, x264 and JPEG XL result comes from the frozen comparison records for the same source hash.
+
+### Complete files
+
+| Inputs | Reference | RC6 smaller | RC6 bytes | Reference bytes | Saved |
+| --- | --- | ---: | ---: | ---: | ---: |
+| All 55 | FFV1 | 55/55 | 6,611,227,866 | 6,916,615,631 | 4.42% |
+| Video | FFV1 | 48/48 | 6,309,073,551 | 6,572,332,326 | 4.01% |
+| Video | x264 | 48/48 | 6,309,073,551 | 7,211,155,420 | 12.51% |
+| Grayscale | FFV1 | 7/7 | 302,154,315 | 344,283,305 | 12.24% |
+| Grayscale | JPEG XL 9 | 5/7 | 302,154,315 | 310,550,206 | 2.70% |
+
+Each input contributes one complete archive per codec. Savings divide the total bytes saved by the corresponding reference total. The video and grayscale rows partition the first row. The x264 rows cover video, and JPEG XL effort 9 covers grayscale. JPEG XL was smaller on CT colonography and the 448-slice brain MRI.
+
+### Processing time by length
+
+Each time pair gives **encode / decode seconds per input**. For each input and codec, take the median of three encodes and the median of three decodes separately. Average those medians within a row, giving each input equal weight. The 386-frame boundary is a reporting rule. The codec still starts a group every 48 frames.
+
+| Material | Frames | Files | RC6 (s) | FFV1 (s) | Other | Other (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Video | Under 386 | 41 | 3.156 / 3.061 | 1.254 / 1.433 | x264 | 2.029 / 0.861 |
+| Video | 386+ | 7 | 11.492 / 9.052 | 9.192 / 8.608 | x264 | 15.084 / 4.561 |
+| Grayscale | Under 386 | 2 | 0.246 / 0.214 | 0.120 / 0.123 | JPEG XL 9 | 14.082 / 1.032 |
+| Grayscale | 386+ | 5 | 1.447 / 1.247 | 1.408 / 0.895 | JPEG XL 9 | 114.451 / 5.872 |
+
+On the seven longer videos, RC6 averaged 9.052 seconds to decode, compared with 8.608 for FFV1 and 4.561 for x264. RC6 encoded these files in less time than x264 on average. On the 41 shorter videos, both reference codecs were faster in both directions. All nine 10-bit videos are in this shorter set.
+
+### Timing chart
+
+Within each row, the longest bar for each operation sets its scale. The numbers are mean seconds per input, calculated from the medians above.
 
 
-| Reference | Smaller files | VHENG bytes | Reference bytes | Saved |
-| --- | ---: | ---: | ---: | ---: |
-| FFV1 | 55/55 | 6,611,227,866 | 6,916,615,631 | 4.42% |
-| x264 | 48/48 | 6,309,073,551 | 7,211,155,420 | 12.51% |
-| JPEG XL 9 | 5/7 | 302,154,315 | 310,550,206 | 2.70% |
+![Mean encode and decode seconds by sequence length and material](figures/timing-bands.svg)
 
+The shorter and longer sets differ in content, resolution and layout. A 96-frame file offers two independent groups. Test Video 1 offers nine and each UVG input offers thirteen. These results describe complete processes on one eight-core machine. They cannot isolate the effect of concurrency or a single decoder optimization.
 
-| Reference | VHENG encode | Ref. encode | VHENG decode | Ref. decode |
-| --- | ---: | ---: | ---: | ---: |
-| FFV1 | 212.526 | 123.020 | 227.094 | 123.747 |
-| x264 | 204.842 | 188.792 | 219.082 | 67.222 |
-| JPEG XL 9 | 7.683 | 600.421 | 8.012 | 31.423 |
-
-Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.
-
-### UVG subset · 1080p, 120 fps
-
-
-| Reference | Smaller files | VHENG bytes | Reference bytes | Saved |
-| --- | ---: | ---: | ---: | ---: |
-| FFV1 | 6/6 | 3,651,429,522 | 3,697,372,784 | 1.24% |
-| x264 | 6/6 | 3,651,429,522 | 3,956,561,238 | 7.71% |
-
-
-| Reference | VHENG encode | Ref. encode | VHENG decode | Ref. decode |
-| --- | ---: | ---: | ---: | ---: |
-| FFV1 | 70.074 | 60.177 | 64.769 | 54.019 |
-| x264 | 70.074 | 99.202 | 64.769 | 30.418 |
-
-Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.
-
-The comparison uses calibrated settings and locally measured processes. It does not measure camera capture, original-container reconstruction or simultaneous multi-file workloads. The AVX paths use the same file grammar. No CPU utilization or per-stage instrumentation was enabled. Differences between 96- and 600-frame inputs can reflect both content and parallelism.
+[Benchmark report](BENCHMARKS.html) · [8K results](8K.html) · [Individual trials](evidence/runs.csv) · [Timing groups](evidence/timings.csv)
 
 ## 6. Per-input comparison charts
 
-Bars start at zero and scale to the largest value for that input and metric. Shorter bars mean fewer bytes or seconds. Times are medians of three runs. The ratio divides raw bytes by VHENG bytes. Negative savings mean the reference produced a smaller file.
+Each bar uses the largest value for that input and metric as its scale. Shorter bars indicate fewer bytes or less elapsed time. Ratios divide raw bytes by RC6 bytes. Positive savings favor RC6. Times are three-run medians.
 
-### UVG 1080p · 120 fps
+### UVG 1080p · 120 fps · 386+ frames
 
 Each input has 600 frames. At 48 frames per group, twelve groups are full and the last holds 24 frames.
 
 
-![UVG 1080p · 120 fps](figures/uvg.svg)
+![UVG 1080p · 120 fps · 386+ frames](figures/uvg.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
@@ -191,28 +231,69 @@ Each input has 600 frames. At 48 frames per group, twelve groups are full and th
 | ReadySteadyGo | 3.34× | +2.56% | +5.43% |
 | YachtRide | 3.44× | +0.42% | +12.09% |
 
-### 8-bit 4:2:0 · Test Video 1 and USTC
+### 8-bit 4:2:0 · Test Video 1 · 386+ frames
 
-Test Video 1 provides nine groups. Each USTC input provides two. The recorded timings include process startup.
+This 398-frame camera recording contains eight full groups and one group of 14 frames.
 
 
-![8-bit 4:2:0 · Test Video 1 and USTC](figures/video-420-a.svg)
+![8-bit 4:2:0 · Test Video 1 · 386+ frames](figures/video-tv1.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
 | VHENG Test Video 1 | 6.26× | +7.22% | +6.15% |
+
+#### Test Video 1 measurements
+
+Each trial used the same raw 1920 × 1080 source. Times include writing the complete output. Every restored file matched the original samples.
+
+| Codec | Run | Bytes | Encode (s) | Decode (s) |
+| --- | ---: | ---: | ---: | ---: |
+| VHENG RC6 | 1 | 197,776,048 | 6.357 | 4.570 |
+| VHENG RC6 | 2 | 197,776,048 | 6.467 | 4.547 |
+| VHENG RC6 | 3 | 197,776,048 | 6.949 | 4.845 |
+| FFV1 | 1 | 213,169,975 | 4.165 | 6.239 |
+| FFV1 | 2 | 213,169,975 | 4.977 | 4.229 |
+| FFV1 | 3 | 213,169,975 | 4.125 | 6.819 |
+| x264 lossless | 1 | 210,735,591 | 6.550 | 1.508 |
+| x264 lossless | 2 | 210,735,591 | 6.191 | 1.482 |
+| x264 lossless | 3 | 210,735,591 | 6.387 | 1.559 |
+
+### 16-bit · Depth and larger volumes · 386+ frames
+
+Freiburg contains 595 depth frames. The four medical volumes have 390 to 493 slices. These comparisons cover sample arrays only.
+
+
+![16-bit · Depth and larger volumes · 386+ frames](figures/volume-16.svg)
+
+| Input | VHENG ratio | Saved vs FFV1 | Saved vs JPEG XL 9 |
+|---|---:|---:|---:|
+| Freiburg Desk | 19.83× | +53.50% | +2.70% |
+| CT colonography | 2.61× | +3.58% | -1.89% |
+| Lung CT | 3.07× | +11.53% | +7.64% |
+| Brain MRI · 448 slices | 3.22× | +2.19% | -0.85% |
+| Breast MRI | 8.82× | +18.83% | +14.09% |
+
+### 8-bit 4:2:0 · USTC, first set · Under 386 frames
+
+Each sequence contains two complete groups. Measured time includes starting the program.
+
+
+![8-bit 4:2:0 · USTC, first set · Under 386 frames](figures/video-420-a.svg)
+
+| Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
+|---|---:|---:|---:|
 | Badminton | 5.27× | +1.84% | +16.04% |
 | BasketballDrill | 4.68× | +3.83% | +14.85% |
 | BasketballPass | 4.57× | +1.72% | +13.93% |
 | BicycleDriving | 6.77× | +1.62% | +26.44% |
 | Dancing | 4.84× | +10.11% | +15.37% |
 
-### 8-bit 4:2:0 · USTC
+### 8-bit 4:2:0 · USTC, second set · Under 386 frames
 
 The source bytes cover one full luma plane and two quarter-size chroma planes.
 
 
-![8-bit 4:2:0 · USTC](figures/video-420-b.svg)
+![8-bit 4:2:0 · USTC, second set · Under 386 frames](figures/video-420-b.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
@@ -222,12 +303,12 @@ The source bytes cover one full luma plane and two quarter-size chroma planes.
 | ShakingHands | 4.57× | +10.98% | +12.70% |
 | Snooker | 6.23× | +2.80% | +17.01% |
 
-### 8-bit 4:2:2 · USTC, first set
+### 8-bit 4:2:2 · USTC, first set · Under 386 frames
 
 The ten main 4:2:2 inputs were converted from 4:4:4 before timing. Each test checks the converted source.
 
 
-![8-bit 4:2:2 · USTC, first set](figures/video-422-a.svg)
+![8-bit 4:2:2 · USTC, first set · Under 386 frames](figures/video-422-a.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
@@ -237,12 +318,12 @@ The ten main 4:2:2 inputs were converted from 4:4:4 before timing. Each test che
 | BicycleDriving | 8.45× | +3.77% | +29.50% |
 | Dancing | 5.84× | +10.20% | +17.92% |
 
-### 8-bit 4:2:2 · USTC, second set
+### 8-bit 4:2:2 · USTC, second set · Under 386 frames
 
 The chroma planes have half the luma width and the full luma height.
 
 
-![8-bit 4:2:2 · USTC, second set](figures/video-422-b.svg)
+![8-bit 4:2:2 · USTC, second set · Under 386 frames](figures/video-422-b.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
@@ -252,12 +333,12 @@ The chroma planes have half the luma width and the full luma height.
 | ShakingHands | 5.89× | +11.50% | +16.43% |
 | Snooker | 8.10× | +4.45% | +19.70% |
 
-### 4:2:2 · Separate conversion tests
+### 4:2:2 · Separate conversion tests · Under 386 frames
 
 The two 8-bit pilots use different filtering from the ten main conversions. The two 10-bit sequences use the first 96 frames of their 4:2:0 sources.
 
 
-![4:2:2 · Separate conversion tests](figures/video-422-pilot.svg)
+![4:2:2 · Separate conversion tests · Under 386 frames](figures/video-422-pilot.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
@@ -266,12 +347,12 @@ The two 8-bit pilots use different filtering from the ten main conversions. The 
 | DrivingPOV | 3.85× | +9.58% | +9.83% |
 | RollerCoaster | 4.43× | +6.91% | +8.85% |
 
-### 8-bit 4:4:4 · USTC, first set
+### 8-bit 4:4:4 · USTC, first set · Under 386 frames
 
 All three planes have the same dimensions. The codec receives the supplied 4:4:4 samples directly.
 
 
-![8-bit 4:4:4 · USTC, first set](figures/video-444-a.svg)
+![8-bit 4:4:4 · USTC, first set · Under 386 frames](figures/video-444-a.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
@@ -281,12 +362,12 @@ All three planes have the same dimensions. The codec receives the supplied 4:4:4
 | BicycleDriving | 12.52× | +6.91% | +37.65% |
 | Dancing | 8.10× | +11.74% | +26.67% |
 
-### 8-bit 4:4:4 · USTC, second set
+### 8-bit 4:4:4 · USTC, second set · Under 386 frames
 
 Matching titles in different sampling layouts have different source hashes. Compare codecs within one layout.
 
 
-![8-bit 4:4:4 · USTC, second set](figures/video-444-b.svg)
+![8-bit 4:4:4 · USTC, second set · Under 386 frames](figures/video-444-b.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
@@ -296,12 +377,12 @@ Matching titles in different sampling layouts have different source hashes. Comp
 | ShakingHands | 8.71× | +13.16% | +26.62% |
 | Snooker | 12.04× | +7.87% | +26.14% |
 
-### 10-bit 4:2:0 · Video
+### 10-bit 4:2:0 · Video · Under 386 frames
 
 These inputs store a ten-bit sample in a two-byte word. MeridianShore contains one full group and a one-frame tail.
 
 
-![10-bit 4:2:0 · Video](figures/video-10.svg)
+![10-bit 4:2:0 · Video · Under 386 frames](figures/video-10.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
@@ -310,12 +391,12 @@ These inputs store a ten-bit sample in a two-byte word. MeridianShore contains o
 | MeridianShore | 3.89× | +3.96% | +7.24% |
 | RollerCoaster | 3.75× | +4.34% | +1.30% |
 
-### 10-bit 4:2:0 · Conformance clips
+### 10-bit 4:2:0 · Conformance clips · Under 386 frames
 
 DBLK contains only eight frames. Startup and disk activity can dominate short trials.
 
 
-![10-bit 4:2:0 · Conformance clips](figures/test-10.svg)
+![10-bit 4:2:0 · Conformance clips · Under 386 frames](figures/test-10.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs x264 |
 |---|---:|---:|---:|
@@ -323,36 +404,21 @@ DBLK contains only eight frames. Startup and disk activity can dominate short tr
 | WP | 15.97× | +47.87% | +20.08% |
 | WPP | 8.70× | +47.75% | +16.56% |
 
-### 16-bit · Depth and grayscale
+### 16-bit · Stanford CT and MRI · Under 386 frames
 
-Freiburg contains 595 depth frames. CT Head and MR Brain are separate grayscale volumes. Each JPEG XL measurement includes a stored ZIP.
+The 113-slice CT and 109-slice MR volumes use a grayscale plane. JPEG XL includes the stored ZIP.
 
 
-![16-bit · Depth and grayscale](figures/gray-16.svg)
+![16-bit · Stanford CT and MRI · Under 386 frames](figures/gray-16.svg)
 
 | Input | VHENG ratio | Saved vs FFV1 | Saved vs JPEG XL 9 |
 |---|---:|---:|---:|
-| Freiburg Desk | 19.83× | +53.50% | +2.70% |
 | CT Head · Stanford | 3.54× | +9.22% | +2.30% |
 | MR Brain · Stanford | 2.46× | +4.59% | +3.98% |
 
-### 16-bit · Independent CT and MRI volumes
-
-The comparison covers the ordered sample arrays. Clinical metadata and physical coordinates remain with the source files.
-
-
-![16-bit · Independent CT and MRI volumes](figures/volume-16.svg)
-
-| Input | VHENG ratio | Saved vs FFV1 | Saved vs JPEG XL 9 |
-|---|---:|---:|---:|
-| CT colonography | 2.61× | +3.58% | -1.89% |
-| Lung CT | 3.07× | +11.53% | +7.64% |
-| Brain MRI · 448 slices | 3.22× | +2.19% | -0.85% |
-| Breast MRI | 8.82× | +18.83% | +14.09% |
-
 ## 7. Inside a UVG archive
 
-The charts use the first verified archive for each UVG input. Its two repeats have the same SHA-256. Y zero packets encode whether the first-plane prediction matched. Y error packets specify the magnitude and, when necessary, the direction of a miss. Cb and Cr include both packet types. Other bytes cover vector fields, maps, metadata, lengths and headers.
+The archived packet counts apply to all three runs of each UVG input. Each archive matched the length and SHA-256 of the inspected file. Y zero packets record whether prediction was exact. Error packets encode nonzero magnitudes and any required sign. Cb and Cr include both packet types. Other bytes cover vectors, maps and framing.
 
 The lower chart counts frame commands. A temporal command allows a mix of temporal and spatial tiles. These counts do not measure the fraction of pixels predicted temporally.
 
@@ -365,7 +431,6 @@ Beauty used same-position mode on 533 frames. Bosphorus used a quarter-pixel fie
 
 The [benchmark report](BENCHMARKS.html) gives the settings and exact sizes. The [technical manual](TECHNICAL-MANUAL.html) explains how the reader recovers samples. For timing ranges and individual run hashes, use [summary.csv](evidence/summary.csv) and [runs.csv](evidence/runs.csv).
 
-The UVG collection and the earlier 49 files are separate series. The older series includes two pilot conversions of titles also present in the ten-file 4:2:2 collection. Distinct layouts and source hashes are counted separately. Several short or low-resolution tests primarily exercise format handling. The measured performance applies to the named executable and machine.
+The six UVG files use 120 fps. The other 49 files use 30 fps and include two pilot conversions of titles also present in the ten-file 4:2:2 collection. Distinct layouts and source hashes are counted separately. Several short or low-resolution tests primarily exercise format handling. The measured performance applies to the named executable and machine.
 
 **UVG source.** A. Mercat, M. Viitanen and J. Vanne, [UVG dataset: 50/120fps 4K sequences for video codec analysis and development](https://doi.org/10.1145/3339825.3394937), ACM MMSys, 2020. These runs use the [Ultra Video Group 1080p downloads](https://ultravideo.fi/dataset.html). The provider lists [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/). The listed ReadySetGo sequence has the local filename stem ReadySteadyGo. This package includes measurements and source hashes. Obtain the footage from the provider.
-

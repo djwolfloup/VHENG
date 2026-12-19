@@ -7,18 +7,28 @@
 
 namespace entropy {
 struct Probability {
-    std::uint16_t zero = 1, one = 1;
+    // The split needs the zero count and the total. Both advance from one decision.
+    std::uint16_t zero = 1, total = 2;
+    constexpr Probability() = default;
+    constexpr Probability(std::uint16_t zeros, std::uint16_t ones)
+        : zero(zeros), total(std::uint16_t(zeros + ones)) {}
+    constexpr unsigned one() const { return unsigned(total) - zero; }
+
     void update(bool bit, unsigned threshold = 1024) {
-        (bit ? one : zero)++;
-        if (unsigned(zero) + unsigned(one) >= threshold) {
-            zero = std::uint16_t((unsigned(zero) + 1) / 2);
-            one = std::uint16_t((unsigned(one) + 1) / 2);
+        unsigned n = unsigned(total) + 1, z = unsigned(zero) + unsigned(!bit);
+        if (n >= threshold) {
+            // Each count rounds up on halving. For an even total, add one
+            // only when both counts are odd. An odd total always rounds up.
+            n = (n >> 1) + ((z | n) & 1u);
+            z = (z + 1) >> 1;
         }
+        zero = std::uint16_t(z);
+        total = std::uint16_t(n);
     }
 };
 static_assert(sizeof(Probability) == 4);
 inline uint32_t subdivision(uint32_t width, const Probability& p) {
-    return uint32_t(split_quotient(uint64_t(width) * p.zero, p.zero + p.one));
+    return uint32_t(split_quotient(uint64_t(width) * p.zero, p.total));
 }
 // Keep at least 24 significant range bits before every binary decision.
 // The first cached byte receives any carry from unresolved 0xff bytes.
@@ -82,11 +92,13 @@ class Decoder {
         if (offset >= width) throw std::runtime_error("Invalid range code");
         unread = packet.subspan(5);
     }
-    bool code(Probability& p, bool, unsigned threshold = 1024) {
+    [[gnu::always_inline]] bool code(Probability& p, bool, unsigned threshold = 1024) {
         const uint32_t left = subdivision(width, p);
         const bool bit = offset >= left;
-        offset -= bit ? left : 0u;
-        width = bit ? width - left : left;
+        // Select the lower or upper interval without a data-dependent jump.
+        const uint32_t mask = 0u - uint32_t(bit);
+        offset -= mask & left;
+        width = (left & ~mask) | ((width - left) & mask);
         p.update(bit, threshold);
         while (width < normalize_at) {
             width <<= 8;

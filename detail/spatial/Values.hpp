@@ -62,7 +62,7 @@ inline constexpr auto luma_zero_priors = [] {
 inline Probability sign_price(Probability p, unsigned index) {
     const unsigned odds = tie_odds[index];
     if (odds == 65536u) return p;
-    const uint64_t zeros = uint64_t(p.zero) * 65536u, total = zeros + uint64_t(p.one) * odds;
+    const uint64_t zeros = uint64_t(p.zero) * 65536u, total = zeros + uint64_t(p.one()) * odds;
     const auto z = std::clamp<uint64_t>((1023 * zeros + total / 2) / total, 1, 1022);
     return {uint16_t(z), uint16_t(1023 - z)};
 }
@@ -160,7 +160,7 @@ inline int price(const Probability& p, bool one) {
         for (size_t i = 1; i < t.size(); ++i) t[i] = int(std::lround(4096 * std::log2(double(i))));
         return t;
     }();
-    return log[p.zero + p.one] - log[one ? p.one : p.zero];
+    return log[p.total] - log[one ? p.one() : p.zero];
 }
 inline int median(int l, int t, int d) {
     return std::clamp(l + t - d, std::min(l, t), std::max(l, t));
@@ -169,20 +169,34 @@ inline int predict(int x, int y, int l, int t, int d) {
     if (!x) return t;
     return y ? median(l, t, d) : l;
 }
-inline int zero_gradient(int q, int rest) {
-    return std::abs(81 * ((q > 0) - (q < 0)) * (1 + (std::abs(q) >= 3)) + rest);
+inline constexpr int zero_diagonal(int q) {
+    return 81 * ((q > 0) - (q < 0)) * (1 + (q <= -3 || q >= 3));
 }
+inline int zero_gradient(int q, int rest) {
+    return std::abs(zero_diagonal(q) + rest);
+}
+// The two luma contexts differ only in the weight of their diagonal grade.
+// Maximum magnitudes are 324 and 162. Keep the axial sums and final keys wide.
+struct DiagonalTerms {
+    int16_t error, zero;
+};
+static_assert(sizeof(DiagonalTerms) == 4);
 // A compensated gradient spans twice the sample range. The 16-bit path
 // saturates beyond the last class. Only native ten-bit luma can use scale 4.
-template <int weak, int strong, unsigned maximum> inline auto gradient_lookup(bool scaled) {
+template <int weak, int strong, unsigned maximum, bool paired = false> inline auto gradient_lookup(bool scaled) {
+    using Entry = std::conditional_t<paired, DiagonalTerms, int8_t>;
     constexpr int bound = maximum == 1023 ? 2046 : 510;
     static constexpr auto table = [] {
-        std::array<std::array<int8_t, 2 * bound + 1>, maximum == 1023 ? 2 : 1> values{};
+        std::array<std::array<Entry, 2 * bound + 1>, maximum == 1023 ? 2 : 1> values{};
         for (size_t scale = 0; scale < values.size(); ++scale) {
             for (int d = -bound; d <= bound; ++d) {
                 const int n = (d < 0 ? -d : d) >> (2 * scale);
                 const int category = n < 2 ? n : n < weak ? 2 : n < strong ? 3 : 4;
-                values[scale][d + bound] = int8_t(d < 0 ? -category : category);
+                const int grade = d < 0 ? -category : category;
+                if constexpr (paired)
+                    values[scale][d + bound] = {int16_t(81 * grade), int16_t(zero_diagonal(grade))};
+                else
+                    values[scale][d + bound] = int8_t(grade);
             }
         }
         return values;
@@ -190,7 +204,10 @@ template <int weak, int strong, unsigned maximum> inline auto gradient_lookup(bo
     const auto* origin = table[maximum == 1023 && scaled].data() + bound;
     return [origin](int d) {
         if constexpr (maximum > 1023) d = std::clamp(d, -510, 510);
-        return int(origin[d]);
+        if constexpr (paired)
+            return origin[d];
+        else
+            return int(origin[d]);
     };
 }
 // Orient the 3 x 3 sign combinations in gradient order. The shared-sign priors occupy 0 and 8.
@@ -202,25 +219,27 @@ inline unsigned magnitude_band(unsigned order, unsigned e) {
 }
 // All writers and readers visit the same bounded exponent and suffix.
 // The asynchronous writer additionally advances the encoder's pricing history.
-template <bool first, bool priced = false, unsigned depth, class Coder>
+template <unsigned depth>
+Probability& first_magnitude(ValueModels<depth>& model, unsigned ctx, unsigned recent, bool temporal, bool busy) {
+    if constexpr (depth < 16) {
+        if (busy) {
+            auto& b = model.busy[ctx];
+            return (temporal ? b.temporal : b.spatial)[recent];
+        }
+    }
+    auto& luma = model.luma[ctx];
+    return (temporal ? luma.temporal : luma.spatial)[recent];
+}
+template <bool first, bool priced = false, unsigned start = 0, unsigned depth, class Coder>
 unsigned magnitude(Coder& coder, ValueModels<depth>& model, unsigned ctx, unsigned order, unsigned limit,
                    unsigned actual, bool temporal, bool busy, unsigned& e) {
     auto& bank = model.banks[ctx];
     const unsigned recent = std::min(order, 3u);
-    e = 0;
+    e = start;
     while ((2u << e) <= limit) {
         auto& p = [&]() -> Probability& {
             if constexpr (first) {
-                if (e == 0) {
-                    if constexpr (depth < 16) {
-                        if (busy) {
-                            auto& b = model.busy[ctx];
-                            return (temporal ? b.temporal : b.spatial)[recent];
-                        }
-                    }
-                    auto& luma = model.luma[ctx];
-                    return (temporal ? luma.temporal : luma.spatial)[recent];
-                }
+                if (e == 0) return first_magnitude(model, ctx, recent, temporal, busy);
                 if (e == 1) return model.luma[ctx].second[recent];
             }
             return bank.exponent[e][magnitude_band(order, e)];
@@ -264,10 +283,11 @@ void raster_row(Plane<depth>& native, int w, ValueModels<depth>& model, const Pl
     constexpr bool writing = std::is_same_v<ZeroCoder, entropy::Encoder>;
     constexpr bool deferred =
         writing && first && !indexed && std::is_same_v<Errors, std::vector<LumaMiss<Pixel<depth>>>>;
+    constexpr bool video_luma_reader = first && !indexed && depth < 16 && std::is_same_v<Errors, entropy::Decoder>;
     constexpr int maximum = (1 << depth) - 1;
     const bool scaled = depth == 10 && model.relative_steps;
     const int activity_level = scaled ? 16 : 4;
-    const auto diagonal_grade = gradient_lookup<6, 24, maximum>(scaled);
+    const auto diagonal_grade = gradient_lookup<6, 24, maximum, video_luma_reader>(scaled);
     const auto axial_grade = gradient_lookup<4, 12, maximum>(scaled);
     const int cols = (w + 15) / 16;
     static constexpr auto population = [] {
@@ -293,9 +313,15 @@ void raster_row(Plane<depth>& native, int w, ValueModels<depth>& model, const Pl
         int key, zero_key;
         if (interior) {
             const int dr = !compensated ? ar : x + 1 < w ? ar - ref[i - w + 1] : dt;
-            const int q = diagonal_grade(dr - dt), rest = 9 * axial_grade(dt - dd) + axial_grade(dd - dl);
-            key = 81 * q + rest;
-            if constexpr (first) zero_key = zero_gradient(q, rest);
+            const auto q = diagonal_grade(dr - dt);
+            const int rest = 9 * axial_grade(dt - dd) + axial_grade(dd - dl);
+            if constexpr (video_luma_reader) {
+                key = q.error + rest;
+                zero_key = std::abs(q.zero + rest);
+            } else {
+                key = 81 * q + rest;
+                if constexpr (first) zero_key = zero_gradient(q, rest);
+            }
         } else {
             key = 365 + int(x != 0) + 2 * int(y != 0);
             if constexpr (first) zero_key = 203 + key - 365;
@@ -351,8 +377,16 @@ void raster_row(Plane<depth>& native, int w, ValueModels<depth>& model, const Pl
                              temporal * Miss::temporal_tile + (axis >= 8) * Miss::busy)});
             } else {
                 unsigned e;
-                const unsigned m =
-                    magnitude<first>(errors, model, ctx, order, limit, actual, temporal, axis >= 8, e);
+                unsigned m;
+                if constexpr (video_luma_reader) {
+                    // For full-range video the limit is at least 128.
+                    auto& p = first_magnitude(model, ctx, std::min(order, 3u), temporal, axis >= 8);
+                    const bool more = errors.code(p, false, 256);
+                    e = 0;
+                    m = more ? magnitude<true, false, 1>(errors, model, ctx, order, limit, 0, temporal, axis >= 8, e) : 1u;
+                } else {
+                    m = magnitude<first>(errors, model, ctx, order, limit, actual, temporal, axis >= 8, e);
+                }
                 bool negative = m > up;
                 if (m <= up && m <= down) {
                     auto& p = model.banks[ctx].sign[e][orientation];

@@ -1,5 +1,5 @@
 {
- "sha256": "f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66",
+ "sha256": "a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9",
  "format": 50,
  "group_frames": 48,
  "sensors": false,
@@ -19,12 +19,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 7.245341,
-    "encode": 1.832562,
-    "encode_min": 1.827418,
-    "encode_max": 1.845678,
-    "decode": 1.952832,
-    "decode_min": 1.948088,
-    "decode_max": 1.961813
+    "encode": 1.979584,
+    "encode_min": 1.844602,
+    "encode_max": 2.187393,
+    "decode": 1.652775,
+    "decode_min": 1.643408,
+    "decode_max": 1.774696,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Bear",
@@ -45,7 +46,8 @@
     "encode_max": 0.550694,
     "decode": 0.664322,
     "decode_min": 0.635104,
-    "decode_max": 3.295338
+    "decode_max": 3.295338,
+    "band": "<386"
    },
    "x264": {
     "name": "Bear",
@@ -66,7 +68,8 @@
     "encode_max": 1.04807,
     "decode": 0.503404,
     "decode_min": 0.500536,
-    "decode_max": 0.509793
+    "decode_max": 0.509793,
+    "band": "<386"
    }
   },
   "DBLK": {
@@ -84,12 +87,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.411802,
-    "encode": 0.049242,
-    "encode_min": 0.049183,
-    "encode_max": 0.049393,
-    "decode": 0.048773,
-    "decode_min": 0.048311,
-    "decode_max": 0.049727
+    "encode": 0.044735,
+    "encode_min": 0.041544,
+    "encode_max": 0.04483,
+    "decode": 0.037574,
+    "decode_min": 0.03689,
+    "decode_max": 0.038232,
+    "band": "<386"
    },
    "FFV1": {
     "name": "DBLK",
@@ -110,7 +114,8 @@
     "encode_max": 0.05476,
     "decode": 0.055691,
     "decode_min": 0.054802,
-    "decode_max": 0.057452
+    "decode_max": 0.057452,
+    "band": "<386"
    },
    "x264": {
     "name": "DBLK",
@@ -131,7 +136,8 @@
     "encode_max": 0.057301,
     "decode": 0.064989,
     "decode_min": 0.064678,
-    "decode_max": 0.065372
+    "decode_max": 0.065372,
+    "band": "<386"
    }
   },
   "DrivingPOV": {
@@ -149,12 +155,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.22258,
-    "encode": 2.986752,
-    "encode_min": 2.825571,
-    "encode_max": 2.991695,
-    "decode": 3.36144,
-    "decode_min": 3.302437,
-    "decode_max": 3.365624
+    "encode": 3.017695,
+    "encode_min": 3.011183,
+    "encode_max": 3.081485,
+    "decode": 2.582698,
+    "decode_min": 2.554287,
+    "decode_max": 2.589625,
+    "band": "<386"
    },
    "FFV1": {
     "name": "DrivingPOV",
@@ -175,7 +182,8 @@
     "encode_max": 4.103147,
     "decode": 1.617337,
     "decode_min": 1.616428,
-    "decode_max": 1.663336
+    "decode_max": 1.663336,
+    "band": "<386"
    },
    "x264": {
     "name": "DrivingPOV",
@@ -196,7 +204,8 @@
     "encode_max": 1.804729,
     "decode": 1.15749,
     "decode_min": 1.151537,
-    "decode_max": 1.190986
+    "decode_max": 1.190986,
+    "band": "<386"
    }
   },
   "MeridianShore": {
@@ -214,12 +223,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.887439,
-    "encode": 5.261692,
-    "encode_min": 5.191308,
-    "encode_max": 5.292702,
-    "decode": 6.564286,
-    "decode_min": 6.563225,
-    "decode_max": 6.595463
+    "encode": 5.041399,
+    "encode_min": 5.01642,
+    "encode_max": 5.115154,
+    "decode": 5.110355,
+    "decode_min": 5.10783,
+    "decode_max": 5.134963,
+    "band": "<386"
    },
    "FFV1": {
     "name": "MeridianShore",
@@ -240,7 +250,8 @@
     "encode_max": 3.729248,
     "decode": 1.474984,
     "decode_min": 1.474037,
-    "decode_max": 1.501845
+    "decode_max": 1.501845,
+    "band": "<386"
    },
    "x264": {
     "name": "MeridianShore",
@@ -261,7 +272,8 @@
     "encode_max": 2.068875,
     "decode": 1.052346,
     "decode_min": 1.03354,
-    "decode_max": 1.060277
+    "decode_max": 1.060277,
+    "band": "<386"
    }
   },
   "RollerCoaster": {
@@ -279,12 +291,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.746271,
-    "encode": 2.527407,
-    "encode_min": 2.443499,
-    "encode_max": 2.558513,
-    "decode": 2.89614,
-    "decode_min": 2.87694,
-    "decode_max": 2.937125
+    "encode": 2.619762,
+    "encode_min": 2.535802,
+    "encode_max": 2.644106,
+    "decode": 2.300921,
+    "decode_min": 2.284992,
+    "decode_max": 2.329876,
+    "band": "<386"
    },
    "FFV1": {
     "name": "RollerCoaster",
@@ -305,7 +318,8 @@
     "encode_max": 1.365819,
     "decode": 1.50824,
     "decode_min": 1.501106,
-    "decode_max": 1.511213
+    "decode_max": 1.511213,
+    "band": "<386"
    },
    "x264": {
     "name": "RollerCoaster",
@@ -326,7 +340,8 @@
     "encode_max": 1.876344,
     "decode": 1.027567,
     "decode_min": 1.024746,
-    "decode_max": 1.039024
+    "decode_max": 1.039024,
+    "band": "<386"
    }
   },
   "WP": {
@@ -344,12 +359,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 15.971252,
-    "encode": 0.281778,
-    "encode_min": 0.279253,
-    "encode_max": 0.290916,
-    "decode": 0.227781,
-    "decode_min": 0.227295,
-    "decode_max": 0.228729
+    "encode": 0.29104,
+    "encode_min": 0.269191,
+    "encode_max": 0.29627,
+    "decode": 0.204602,
+    "decode_min": 0.195932,
+    "decode_max": 0.209447,
+    "band": "<386"
    },
    "FFV1": {
     "name": "WP",
@@ -370,7 +386,8 @@
     "encode_max": 2.844034,
     "decode": 0.188071,
     "decode_min": 0.187206,
-    "decode_max": 0.189789
+    "decode_max": 0.189789,
+    "band": "<386"
    },
    "x264": {
     "name": "WP",
@@ -391,7 +408,8 @@
     "encode_max": 0.547133,
     "decode": 0.139826,
     "decode_min": 0.139818,
-    "decode_max": 0.141594
+    "decode_max": 0.141594,
+    "band": "<386"
    }
   },
   "WPP": {
@@ -409,12 +427,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 8.701786,
-    "encode": 0.209924,
-    "encode_min": 0.205533,
-    "encode_max": 0.216469,
-    "decode": 0.2267,
-    "decode_min": 0.223102,
-    "decode_max": 0.22895
+    "encode": 0.207795,
+    "encode_min": 0.196162,
+    "encode_max": 0.212901,
+    "decode": 0.187485,
+    "decode_min": 0.185386,
+    "decode_max": 0.190651,
+    "band": "<386"
    },
    "FFV1": {
     "name": "WPP",
@@ -435,7 +454,8 @@
     "encode_max": 0.097601,
     "decode": 0.107968,
     "decode_min": 0.106917,
-    "decode_max": 0.109275
+    "decode_max": 0.109275,
+    "band": "<386"
    },
    "x264": {
     "name": "WPP",
@@ -456,7 +476,8 @@
     "encode_max": 0.148807,
     "decode": 0.110761,
     "decode_min": 0.110606,
-    "decode_max": 0.114366
+    "decode_max": 0.114366,
+    "band": "<386"
    }
   },
   "DrivingPOV422": {
@@ -474,12 +495,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.846874,
-    "encode": 2.876029,
-    "encode_min": 2.837163,
-    "encode_max": 2.920651,
-    "decode": 3.369398,
-    "decode_min": 3.294618,
-    "decode_max": 3.39295
+    "encode": 2.897975,
+    "encode_min": 2.872642,
+    "encode_max": 2.923321,
+    "decode": 2.542165,
+    "decode_min": 2.538434,
+    "decode_max": 2.564999,
+    "band": "<386"
    },
    "FFV1": {
     "name": "DrivingPOV422",
@@ -500,7 +522,8 @@
     "encode_max": 3.9125,
     "decode": 1.5174,
     "decode_min": 1.5131,
-    "decode_max": 1.5178
+    "decode_max": 1.5178,
+    "band": "<386"
    },
    "x264": {
     "name": "DrivingPOV422",
@@ -521,7 +544,8 @@
     "encode_max": 2.797417,
     "decode": 1.138869,
     "decode_min": 1.120169,
-    "decode_max": 1.231191
+    "decode_max": 1.231191,
+    "band": "<386"
    }
   },
   "RollerCoaster422": {
@@ -539,12 +563,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 4.429066,
-    "encode": 2.481126,
-    "encode_min": 2.437336,
-    "encode_max": 2.493525,
-    "decode": 2.907761,
-    "decode_min": 2.907313,
-    "decode_max": 3.036611
+    "encode": 2.518173,
+    "encode_min": 2.514906,
+    "encode_max": 2.532666,
+    "decode": 2.278814,
+    "decode_min": 2.267151,
+    "decode_max": 2.34028,
+    "band": "<386"
    },
    "FFV1": {
     "name": "RollerCoaster422",
@@ -565,7 +590,8 @@
     "encode_max": 3.8249,
     "decode": 1.414898,
     "decode_min": 1.4087,
-    "decode_max": 1.430782
+    "decode_max": 1.430782,
+    "band": "<386"
    },
    "x264": {
     "name": "RollerCoaster422",
@@ -586,7 +612,8 @@
     "encode_max": 1.777245,
     "decode": 0.983968,
     "decode_min": 0.981701,
-    "decode_max": 1.036171
+    "decode_max": 1.036171,
+    "band": "<386"
    }
   },
   "CT-Colon": {
@@ -604,12 +631,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 2.61428,
-    "encode": 2.066033,
-    "encode_min": 2.026792,
-    "encode_max": 2.078309,
-    "decode": 2.170969,
-    "decode_min": 2.136226,
-    "decode_max": 2.217514
+    "encode": 2.135133,
+    "encode_min": 2.03091,
+    "encode_max": 2.146283,
+    "decode": 1.71013,
+    "decode_min": 1.669881,
+    "decode_max": 1.716235,
+    "band": "386+"
    },
    "FFV1": {
     "name": "CT-Colon",
@@ -630,7 +658,8 @@
     "encode_max": 3.7228,
     "decode": 1.136807,
     "decode_min": 1.131423,
-    "decode_max": 1.140629
+    "decode_max": 1.140629,
+    "band": "386+"
    },
    "JPEG XL 9": {
     "name": "CT-Colon",
@@ -651,7 +680,8 @@
     "encode_max": 106.533443,
     "decode": 5.853637,
     "decode_min": 5.846786,
-    "decode_max": 5.896654
+    "decode_max": 5.896654,
+    "band": "386+"
    }
   },
   "CT-Lung": {
@@ -669,12 +699,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.071708,
-    "encode": 1.84821,
-    "encode_min": 1.817378,
-    "encode_max": 1.863836,
-    "decode": 2.025596,
-    "decode_min": 1.966636,
-    "decode_max": 2.027579
+    "encode": 1.815859,
+    "encode_min": 1.751577,
+    "encode_max": 1.816378,
+    "decode": 1.595074,
+    "decode_min": 1.578454,
+    "decode_max": 1.5985,
+    "band": "386+"
    },
    "FFV1": {
     "name": "CT-Lung",
@@ -695,7 +726,8 @@
     "encode_max": 3.816158,
     "decode": 1.192735,
     "decode_min": 1.190887,
-    "decode_max": 1.19401
+    "decode_max": 1.19401,
+    "band": "386+"
    },
    "JPEG XL 9": {
     "name": "CT-Lung",
@@ -716,7 +748,8 @@
     "encode_max": 157.147807,
     "decode": 6.141158,
     "decode_min": 5.962343,
-    "decode_max": 6.18728
+    "decode_max": 6.18728,
+    "band": "386+"
    }
   },
   "CThead": {
@@ -734,12 +767,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.538634,
-    "encode": 0.250019,
-    "encode_min": 0.246712,
-    "encode_max": 0.251077,
-    "decode": 0.249688,
-    "decode_min": 0.247384,
-    "decode_max": 0.262794
+    "encode": 0.236409,
+    "encode_min": 0.235466,
+    "encode_max": 0.238228,
+    "decode": 0.195153,
+    "decode_min": 0.194536,
+    "decode_max": 0.196174,
+    "band": "<386"
    },
    "FFV1": {
     "name": "CThead",
@@ -760,7 +794,8 @@
     "encode_max": 0.110674,
     "decode": 0.112197,
     "decode_min": 0.111201,
-    "decode_max": 0.113052
+    "decode_max": 0.113052,
+    "band": "<386"
    },
    "JPEG XL 9": {
     "name": "CThead",
@@ -781,7 +816,8 @@
     "encode_max": 12.50448,
     "decode": 1.046,
     "decode_min": 1.007,
-    "decode_max": 1.061008
+    "decode_max": 1.061008,
+    "band": "<386"
    }
   },
   "Freiburg": {
@@ -799,12 +835,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 19.826249,
-    "encode": 0.757154,
-    "encode_min": 0.703128,
-    "encode_max": 0.761379,
-    "decode": 0.780364,
-    "decode_min": 0.726892,
-    "decode_max": 0.792404
+    "encode": 0.73454,
+    "encode_min": 0.680723,
+    "encode_max": 0.748665,
+    "decode": 0.763809,
+    "decode_min": 0.70276,
+    "decode_max": 0.784159,
+    "band": "386+"
    },
    "FFV1": {
     "name": "Freiburg",
@@ -825,7 +862,8 @@
     "encode_max": 0.728585,
     "decode": 0.695729,
     "decode_min": 0.694512,
-    "decode_max": 0.828616
+    "decode_max": 0.828616,
+    "band": "386+"
    },
    "JPEG XL 9": {
     "name": "Freiburg",
@@ -846,7 +884,8 @@
     "encode_max": 144.082326,
     "decode": 6.546558,
     "decode_min": 6.529592,
-    "decode_max": 6.550302
+    "decode_max": 6.550302,
+    "band": "386+"
    }
   },
   "MR-Brain": {
@@ -864,12 +903,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.222818,
-    "encode": 2.042873,
-    "encode_min": 2.034264,
-    "encode_max": 2.066307,
-    "decode": 1.989825,
-    "decode_min": 1.985284,
-    "decode_max": 2.036142
+    "encode": 2.112864,
+    "encode_min": 1.991282,
+    "encode_max": 2.157913,
+    "decode": 1.725991,
+    "decode_min": 1.655127,
+    "decode_max": 1.807227,
+    "band": "386+"
    },
    "FFV1": {
     "name": "MR-Brain",
@@ -890,7 +930,8 @@
     "encode_max": 1.088075,
     "decode": 1.095071,
     "decode_min": 1.085942,
-    "decode_max": 1.099128
+    "decode_max": 1.099128,
+    "band": "386+"
    },
    "JPEG XL 9": {
     "name": "MR-Brain",
@@ -911,7 +952,8 @@
     "encode_max": 117.446132,
     "decode": 5.962474,
     "decode_min": 5.920406,
-    "decode_max": 5.989366
+    "decode_max": 5.989366,
+    "band": "386+"
    }
   },
   "MR-Breast": {
@@ -929,12 +971,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 8.821589,
-    "encode": 0.449443,
-    "encode_min": 0.449092,
-    "encode_max": 0.457136,
-    "decode": 0.500751,
-    "decode_min": 0.476967,
-    "decode_max": 0.508114
+    "encode": 0.436701,
+    "encode_min": 0.43014,
+    "encode_max": 0.443225,
+    "decode": 0.438312,
+    "decode_min": 0.415254,
+    "decode_max": 0.446118,
+    "band": "386+"
    },
    "FFV1": {
     "name": "MR-Breast",
@@ -955,7 +998,8 @@
     "encode_max": 0.359811,
     "decode": 0.356344,
     "decode_min": 0.356158,
-    "decode_max": 0.357813
+    "decode_max": 0.357813,
+    "band": "386+"
    },
    "JPEG XL 9": {
     "name": "MR-Breast",
@@ -976,7 +1020,8 @@
     "encode_max": 47.957986,
     "decode": 4.856439,
     "decode_min": 4.823973,
-    "decode_max": 4.876261
+    "decode_max": 4.876261,
+    "band": "386+"
    }
   },
   "MRbrain": {
@@ -994,12 +1039,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 2.460166,
-    "encode": 0.269563,
-    "encode_min": 0.269461,
-    "encode_max": 0.270234,
-    "decode": 0.294753,
-    "decode_min": 0.294557,
-    "decode_max": 0.304393
+    "encode": 0.256029,
+    "encode_min": 0.252989,
+    "encode_max": 0.256494,
+    "decode": 0.232202,
+    "decode_min": 0.2318,
+    "decode_max": 0.234571,
+    "band": "<386"
    },
    "FFV1": {
     "name": "MRbrain",
@@ -1020,7 +1066,8 @@
     "encode_max": 0.132728,
     "decode": 0.134204,
     "decode_min": 0.131487,
-    "decode_max": 0.13426
+    "decode_max": 0.13426,
+    "band": "<386"
    },
    "JPEG XL 9": {
     "name": "MRbrain",
@@ -1041,7 +1088,8 @@
     "encode_max": 15.799777,
     "decode": 1.017,
     "decode_min": 0.97,
-    "decode_max": 3.697217
+    "decode_max": 3.697217,
+    "band": "<386"
    }
   },
   "Badminton420": {
@@ -1059,12 +1107,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.27002,
-    "encode": 3.592657,
-    "encode_min": 3.252682,
-    "encode_max": 3.654394,
-    "decode": 3.801569,
-    "decode_min": 3.76332,
-    "decode_max": 3.801692
+    "encode": 3.35045,
+    "encode_min": 3.315915,
+    "encode_max": 3.623019,
+    "decode": 3.255342,
+    "decode_min": 3.252331,
+    "decode_max": 3.302509,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Badminton420",
@@ -1085,7 +1134,8 @@
     "encode_max": 3.706862,
     "decode": 1.315856,
     "decode_min": 1.282467,
-    "decode_max": 1.319867
+    "decode_max": 1.319867,
+    "band": "<386"
    },
    "x264": {
     "name": "Badminton420",
@@ -1106,7 +1156,8 @@
     "encode_max": 2.004977,
     "decode": 0.810917,
     "decode_min": 0.795382,
-    "decode_max": 0.813827
+    "decode_max": 0.813827,
+    "band": "<386"
    }
   },
   "BasketballDrill420": {
@@ -1124,12 +1175,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 4.675207,
-    "encode": 3.418911,
-    "encode_min": 3.378786,
-    "encode_max": 3.563141,
-    "decode": 3.864103,
-    "decode_min": 3.839735,
-    "decode_max": 3.865175
+    "encode": 3.587303,
+    "encode_min": 3.419881,
+    "encode_max": 3.664442,
+    "decode": 3.307893,
+    "decode_min": 3.262427,
+    "decode_max": 3.314131,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BasketballDrill420",
@@ -1150,7 +1202,8 @@
     "encode_max": 1.24316,
     "decode": 1.519584,
     "decode_min": 1.512793,
-    "decode_max": 1.538121
+    "decode_max": 1.538121,
+    "band": "<386"
    },
    "x264": {
     "name": "BasketballDrill420",
@@ -1171,7 +1224,8 @@
     "encode_max": 2.0549,
     "decode": 0.878845,
     "decode_min": 0.865702,
-    "decode_max": 2.535755
+    "decode_max": 2.535755,
+    "band": "<386"
    }
   },
   "BasketballPass420": {
@@ -1189,12 +1243,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 4.568812,
-    "encode": 3.257569,
-    "encode_min": 3.112986,
-    "encode_max": 3.333536,
-    "decode": 3.962372,
-    "decode_min": 3.954443,
-    "decode_max": 3.990677
+    "encode": 3.34457,
+    "encode_min": 3.085359,
+    "encode_max": 3.385618,
+    "decode": 3.384794,
+    "decode_min": 3.352215,
+    "decode_max": 3.436369,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BasketballPass420",
@@ -1215,7 +1270,8 @@
     "encode_max": 3.85907,
     "decode": 1.405968,
     "decode_min": 1.386843,
-    "decode_max": 1.419568
+    "decode_max": 1.419568,
+    "band": "<386"
    },
    "x264": {
     "name": "BasketballPass420",
@@ -1236,7 +1292,8 @@
     "encode_max": 2.121795,
     "decode": 0.862288,
     "decode_min": 0.861805,
-    "decode_max": 0.872301
+    "decode_max": 0.872301,
+    "band": "<386"
    }
   },
   "BicycleDriving420": {
@@ -1254,12 +1311,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 6.772115,
-    "encode": 2.93246,
-    "encode_min": 2.72144,
-    "encode_max": 2.953919,
-    "decode": 3.347345,
-    "decode_min": 3.321052,
-    "decode_max": 3.401347
+    "encode": 2.729098,
+    "encode_min": 2.598774,
+    "encode_max": 2.881876,
+    "decode": 2.950697,
+    "decode_min": 2.895624,
+    "decode_max": 2.952254,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BicycleDriving420",
@@ -1280,7 +1338,8 @@
     "encode_max": 3.520407,
     "decode": 1.029435,
     "decode_min": 1.018363,
-    "decode_max": 1.053298
+    "decode_max": 1.053298,
+    "band": "<386"
    },
    "x264": {
     "name": "BicycleDriving420",
@@ -1301,7 +1360,8 @@
     "encode_max": 2.165373,
     "decode": 0.708588,
     "decode_min": 0.698074,
-    "decode_max": 0.824632
+    "decode_max": 0.824632,
+    "band": "<386"
    }
   },
   "Dancing420": {
@@ -1319,12 +1379,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 4.841103,
-    "encode": 3.580389,
-    "encode_min": 3.562864,
-    "encode_max": 3.584729,
-    "decode": 3.868987,
-    "decode_min": 3.863471,
-    "decode_max": 3.873254
+    "encode": 3.585094,
+    "encode_min": 3.566932,
+    "encode_max": 3.59916,
+    "decode": 3.327267,
+    "decode_min": 3.309344,
+    "decode_max": 3.426333,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Dancing420",
@@ -1345,7 +1406,8 @@
     "encode_max": 1.249473,
     "decode": 1.470991,
     "decode_min": 1.444011,
-    "decode_max": 1.485736
+    "decode_max": 1.485736,
+    "band": "<386"
    },
    "x264": {
     "name": "Dancing420",
@@ -1366,7 +1428,8 @@
     "encode_max": 2.094487,
     "decode": 0.835409,
     "decode_min": 0.830088,
-    "decode_max": 3.473425
+    "decode_max": 3.473425,
+    "band": "<386"
    }
   },
   "FourPeople420": {
@@ -1384,12 +1447,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.015289,
-    "encode": 3.590073,
-    "encode_min": 3.535729,
-    "encode_max": 3.763655,
-    "decode": 3.971147,
-    "decode_min": 3.967764,
-    "decode_max": 4.00322
+    "encode": 3.749734,
+    "encode_min": 3.409211,
+    "encode_max": 3.809483,
+    "decode": 3.407976,
+    "decode_min": 3.402635,
+    "decode_max": 3.447655,
+    "band": "<386"
    },
    "FFV1": {
     "name": "FourPeople420",
@@ -1410,7 +1474,8 @@
     "encode_max": 3.92245,
     "decode": 1.396713,
     "decode_min": 1.386879,
-    "decode_max": 1.439765
+    "decode_max": 1.439765,
+    "band": "<386"
    },
    "x264": {
     "name": "FourPeople420",
@@ -1431,7 +1496,8 @@
     "encode_max": 2.035187,
     "decode": 0.792676,
     "decode_min": 0.780163,
-    "decode_max": 0.80721
+    "decode_max": 0.80721,
+    "band": "<386"
    }
   },
   "ParkWalking420": {
@@ -1449,12 +1515,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.917158,
-    "encode": 3.005781,
-    "encode_min": 2.995522,
-    "encode_max": 3.058104,
-    "decode": 3.557989,
-    "decode_min": 3.541023,
-    "decode_max": 3.56441
+    "encode": 3.052544,
+    "encode_min": 2.837268,
+    "encode_max": 3.130562,
+    "decode": 3.082892,
+    "decode_min": 3.044578,
+    "decode_max": 3.103792,
+    "band": "<386"
    },
    "FFV1": {
     "name": "ParkWalking420",
@@ -1475,7 +1542,8 @@
     "encode_max": 1.066185,
     "decode": 1.275542,
     "decode_min": 1.25221,
-    "decode_max": 1.280009
+    "decode_max": 1.280009,
+    "band": "<386"
    },
    "x264": {
     "name": "ParkWalking420",
@@ -1496,7 +1564,8 @@
     "encode_max": 1.923309,
     "decode": 0.835569,
     "decode_min": 0.821288,
-    "decode_max": 0.839567
+    "decode_max": 0.839567,
+    "band": "<386"
    }
   },
   "Running420": {
@@ -1514,12 +1583,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 4.478415,
-    "encode": 3.344,
-    "encode_min": 3.284742,
-    "encode_max": 3.655971,
-    "decode": 4.330771,
-    "decode_min": 4.237471,
-    "decode_max": 4.337328
+    "encode": 3.583517,
+    "encode_min": 3.34916,
+    "encode_max": 3.679042,
+    "decode": 3.587599,
+    "decode_min": 3.584503,
+    "decode_max": 3.593608,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Running420",
@@ -1540,7 +1610,8 @@
     "encode_max": 3.901211,
     "decode": 1.457392,
     "decode_min": 1.429738,
-    "decode_max": 4.081014
+    "decode_max": 4.081014,
+    "band": "<386"
    },
    "x264": {
     "name": "Running420",
@@ -1561,7 +1632,8 @@
     "encode_max": 2.078334,
     "decode": 0.864854,
     "decode_min": 0.853655,
-    "decode_max": 0.889573
+    "decode_max": 0.889573,
+    "band": "<386"
    }
   },
   "ShakingHands420": {
@@ -1579,12 +1651,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 4.568134,
-    "encode": 3.545462,
-    "encode_min": 3.542818,
-    "encode_max": 3.686594,
-    "decode": 4.480122,
-    "decode_min": 4.426355,
-    "decode_max": 4.524291
+    "encode": 3.559178,
+    "encode_min": 3.525404,
+    "encode_max": 3.619519,
+    "decode": 3.7371,
+    "decode_min": 3.697988,
+    "decode_max": 3.750201,
+    "band": "<386"
    },
    "FFV1": {
     "name": "ShakingHands420",
@@ -1605,7 +1678,8 @@
     "encode_max": 1.243963,
     "decode": 1.466397,
     "decode_min": 1.457996,
-    "decode_max": 1.486886
+    "decode_max": 1.486886,
+    "band": "<386"
    },
    "x264": {
     "name": "ShakingHands420",
@@ -1626,7 +1700,8 @@
     "encode_max": 2.042832,
     "decode": 0.93503,
     "decode_min": 0.932009,
-    "decode_max": 0.948361
+    "decode_max": 0.948361,
+    "band": "<386"
    }
   },
   "Snooker420": {
@@ -1644,12 +1719,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 6.233249,
-    "encode": 3.481357,
-    "encode_min": 3.205371,
-    "encode_max": 3.575266,
-    "decode": 3.700254,
-    "decode_min": 3.669226,
-    "decode_max": 3.740703
+    "encode": 3.414204,
+    "encode_min": 3.14845,
+    "encode_max": 3.468269,
+    "decode": 3.200255,
+    "decode_min": 3.189178,
+    "decode_max": 3.259159,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Snooker420",
@@ -1670,7 +1746,8 @@
     "encode_max": 3.65924,
     "decode": 1.190674,
     "decode_min": 1.174682,
-    "decode_max": 1.193478
+    "decode_max": 1.193478,
+    "band": "<386"
    },
    "x264": {
     "name": "Snooker420",
@@ -1691,7 +1768,8 @@
     "encode_max": 1.973497,
     "decode": 0.765113,
     "decode_min": 0.762361,
-    "decode_max": 0.776774
+    "decode_max": 0.776774,
+    "band": "<386"
    }
   },
   "TV1": {
@@ -1709,12 +1787,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 6.259298,
-    "encode": 6.72619,
-    "encode_min": 6.310704,
-    "encode_max": 6.769645,
-    "decode": 5.285882,
-    "decode_min": 5.105105,
-    "decode_max": 5.302101
+    "encode": 6.466958,
+    "encode_min": 6.356872,
+    "encode_max": 6.948579,
+    "decode": 4.57032,
+    "decode_min": 4.546799,
+    "decode_max": 4.844696,
+    "band": "386+"
    },
    "FFV1": {
     "name": "TV1",
@@ -1735,7 +1814,8 @@
     "encode_max": 4.97715,
     "decode": 6.23909,
     "decode_min": 4.228678,
-    "decode_max": 6.819208
+    "decode_max": 6.819208,
+    "band": "386+"
    },
    "x264": {
     "name": "TV1",
@@ -1756,7 +1836,8 @@
     "encode_max": 6.550235,
     "decode": 1.508281,
     "decode_min": 1.481957,
-    "decode_max": 1.558881
+    "decode_max": 1.558881,
+    "band": "386+"
    }
   },
   "Badminton422": {
@@ -1774,12 +1855,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 6.79248,
-    "encode": 3.252089,
-    "encode_min": 3.233619,
-    "encode_max": 3.477782,
-    "decode": 3.842598,
-    "decode_min": 3.835642,
-    "decode_max": 3.912972
+    "encode": 3.283851,
+    "encode_min": 3.218139,
+    "encode_max": 3.612282,
+    "decode": 3.295231,
+    "decode_min": 3.265198,
+    "decode_max": 3.346578,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Badminton422",
@@ -1800,7 +1882,8 @@
     "encode_max": 3.858274,
     "decode": 1.440633,
     "decode_min": 1.439178,
-    "decode_max": 1.465976
+    "decode_max": 1.465976,
+    "band": "<386"
    },
    "x264": {
     "name": "Badminton422",
@@ -1821,7 +1904,8 @@
     "encode_max": 2.198473,
     "decode": 0.823166,
     "decode_min": 0.819141,
-    "decode_max": 0.876506
+    "decode_max": 0.876506,
+    "band": "<386"
    }
   },
   "BasketballDrill422": {
@@ -1839,12 +1923,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.881747,
-    "encode": 3.571763,
-    "encode_min": 3.567279,
-    "encode_max": 3.620977,
-    "decode": 3.897925,
-    "decode_min": 3.867222,
-    "decode_max": 3.9516
+    "encode": 3.554252,
+    "encode_min": 3.543167,
+    "encode_max": 3.994233,
+    "decode": 3.356008,
+    "decode_min": 3.351762,
+    "decode_max": 3.395436,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BasketballDrill422",
@@ -1865,7 +1950,8 @@
     "encode_max": 1.498794,
     "decode": 1.703582,
     "decode_min": 1.687806,
-    "decode_max": 4.41129
+    "decode_max": 4.41129,
+    "band": "<386"
    },
    "x264": {
     "name": "BasketballDrill422",
@@ -1886,7 +1972,8 @@
     "encode_max": 2.445759,
     "decode": 0.944042,
     "decode_min": 0.913906,
-    "decode_max": 1.009489
+    "decode_max": 1.009489,
+    "band": "<386"
    }
   },
   "BasketballPass422": {
@@ -1904,12 +1991,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.849888,
-    "encode": 3.277784,
-    "encode_min": 3.057221,
-    "encode_max": 3.292893,
-    "decode": 4.050659,
-    "decode_min": 4.038959,
-    "decode_max": 4.079074
+    "encode": 3.397658,
+    "encode_min": 3.316559,
+    "encode_max": 3.406023,
+    "decode": 3.415262,
+    "decode_min": 3.39933,
+    "decode_max": 3.46249,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BasketballPass422",
@@ -1930,7 +2018,8 @@
     "encode_max": 1.330362,
     "decode": 1.572664,
     "decode_min": 1.559458,
-    "decode_max": 1.645083
+    "decode_max": 1.645083,
+    "band": "<386"
    },
    "x264": {
     "name": "BasketballPass422",
@@ -1951,7 +2040,8 @@
     "encode_max": 2.389598,
     "decode": 0.904616,
     "decode_min": 0.895707,
-    "decode_max": 0.926474
+    "decode_max": 0.926474,
+    "band": "<386"
    }
   },
   "BicycleDriving422": {
@@ -1969,12 +2059,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 8.454538,
-    "encode": 2.784783,
-    "encode_min": 2.707033,
-    "encode_max": 2.801788,
-    "decode": 3.506941,
-    "decode_min": 3.477075,
-    "decode_max": 3.546724
+    "encode": 2.777252,
+    "encode_min": 2.611249,
+    "encode_max": 3.057299,
+    "decode": 3.069897,
+    "decode_min": 3.036436,
+    "decode_max": 3.099565,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BicycleDriving422",
@@ -1995,7 +2086,8 @@
     "encode_max": 1.111905,
     "decode": 1.255897,
     "decode_min": 1.194813,
-    "decode_max": 1.295547
+    "decode_max": 1.295547,
+    "band": "<386"
    },
    "x264": {
     "name": "BicycleDriving422",
@@ -2016,7 +2108,8 @@
     "encode_max": 2.409964,
     "decode": 0.799278,
     "decode_min": 0.772042,
-    "decode_max": 0.830727
+    "decode_max": 0.830727,
+    "band": "<386"
    }
   },
   "Dancing422": {
@@ -2034,12 +2127,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.838668,
-    "encode": 3.676109,
-    "encode_min": 3.608927,
-    "encode_max": 3.70716,
-    "decode": 3.950264,
-    "decode_min": 3.910938,
-    "decode_max": 3.955285
+    "encode": 3.631178,
+    "encode_min": 3.312127,
+    "encode_max": 3.671386,
+    "decode": 3.358971,
+    "decode_min": 3.358434,
+    "decode_max": 3.367514,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Dancing422",
@@ -2060,7 +2154,8 @@
     "encode_max": 1.513197,
     "decode": 1.844967,
     "decode_min": 1.739709,
-    "decode_max": 4.365882
+    "decode_max": 4.365882,
+    "band": "<386"
    },
    "x264": {
     "name": "Dancing422",
@@ -2081,7 +2176,8 @@
     "encode_max": 2.360883,
     "decode": 0.906783,
     "decode_min": 0.871381,
-    "decode_max": 0.942272
+    "decode_max": 0.942272,
+    "band": "<386"
    }
   },
   "FourPeople422": {
@@ -2099,12 +2195,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 6.35487,
-    "encode": 3.736082,
-    "encode_min": 3.55521,
-    "encode_max": 3.754236,
-    "decode": 4.086235,
-    "decode_min": 4.050222,
-    "decode_max": 4.140306
+    "encode": 3.848524,
+    "encode_min": 3.433647,
+    "encode_max": 3.86424,
+    "decode": 3.465506,
+    "decode_min": 3.456241,
+    "decode_max": 3.466078,
+    "band": "<386"
    },
    "FFV1": {
     "name": "FourPeople422",
@@ -2125,7 +2222,8 @@
     "encode_max": 4.109882,
     "decode": 1.594367,
     "decode_min": 1.577946,
-    "decode_max": 1.636079
+    "decode_max": 1.636079,
+    "band": "<386"
    },
    "x264": {
     "name": "FourPeople422",
@@ -2146,7 +2244,8 @@
     "encode_max": 2.880091,
     "decode": 0.874432,
     "decode_min": 0.856221,
-    "decode_max": 0.940795
+    "decode_max": 0.940795,
+    "band": "<386"
    }
   },
   "ParkWalking422": {
@@ -2164,12 +2263,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 7.343019,
-    "encode": 3.112907,
-    "encode_min": 3.041357,
-    "encode_max": 3.136085,
-    "decode": 3.671319,
-    "decode_min": 3.634792,
-    "decode_max": 3.707401
+    "encode": 2.902351,
+    "encode_min": 2.847049,
+    "encode_max": 3.129449,
+    "decode": 3.103973,
+    "decode_min": 3.102923,
+    "decode_max": 3.125374,
+    "band": "<386"
    },
    "FFV1": {
     "name": "ParkWalking422",
@@ -2190,7 +2290,8 @@
     "encode_max": 1.252587,
     "decode": 1.434965,
     "decode_min": 1.423227,
-    "decode_max": 1.457154
+    "decode_max": 1.457154,
+    "band": "<386"
    },
    "x264": {
     "name": "ParkWalking422",
@@ -2211,7 +2312,8 @@
     "encode_max": 2.219343,
     "decode": 0.854528,
     "decode_min": 0.853976,
-    "decode_max": 0.891347
+    "decode_max": 0.891347,
+    "band": "<386"
    }
   },
   "Running422": {
@@ -2229,12 +2331,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.648146,
-    "encode": 3.657721,
-    "encode_min": 3.315728,
-    "encode_max": 3.658662,
-    "decode": 4.323954,
-    "decode_min": 4.315804,
-    "decode_max": 4.351351
+    "encode": 3.691446,
+    "encode_min": 3.659601,
+    "encode_max": 3.691469,
+    "decode": 3.665527,
+    "decode_min": 3.645676,
+    "decode_max": 3.768316,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Running422",
@@ -2255,7 +2358,8 @@
     "encode_max": 1.380356,
     "decode": 1.635003,
     "decode_min": 1.606752,
-    "decode_max": 1.63554
+    "decode_max": 1.63554,
+    "band": "<386"
    },
    "x264": {
     "name": "Running422",
@@ -2276,7 +2380,8 @@
     "encode_max": 2.268446,
     "decode": 0.905104,
     "decode_min": 0.875254,
-    "decode_max": 0.91503
+    "decode_max": 0.91503,
+    "band": "<386"
    }
   },
   "ShakingHands422": {
@@ -2294,12 +2399,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.891532,
-    "encode": 3.657814,
-    "encode_min": 3.649009,
-    "encode_max": 3.732581,
-    "decode": 4.534263,
-    "decode_min": 4.53323,
-    "decode_max": 4.540518
+    "encode": 3.735654,
+    "encode_min": 3.696078,
+    "encode_max": 4.080278,
+    "decode": 3.759764,
+    "decode_min": 3.745171,
+    "decode_max": 3.829893,
+    "band": "<386"
    },
    "FFV1": {
     "name": "ShakingHands422",
@@ -2320,7 +2426,8 @@
     "encode_max": 1.450665,
     "decode": 1.66715,
     "decode_min": 1.638888,
-    "decode_max": 4.265308
+    "decode_max": 4.265308,
+    "band": "<386"
    },
    "x264": {
     "name": "ShakingHands422",
@@ -2341,7 +2448,8 @@
     "encode_max": 2.201829,
     "decode": 0.993457,
     "decode_min": 0.975532,
-    "decode_max": 1.012454
+    "decode_max": 1.012454,
+    "band": "<386"
    }
   },
   "Snooker422": {
@@ -2359,12 +2467,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 8.095802,
-    "encode": 3.271052,
-    "encode_min": 3.132601,
-    "encode_max": 3.447544,
-    "decode": 3.740896,
-    "decode_min": 3.73009,
-    "decode_max": 3.753153
+    "encode": 3.221318,
+    "encode_min": 3.135187,
+    "encode_max": 3.511386,
+    "decode": 3.203145,
+    "decode_min": 3.199152,
+    "decode_max": 3.242153,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Snooker422",
@@ -2385,7 +2494,8 @@
     "encode_max": 3.793767,
     "decode": 1.347775,
     "decode_min": 1.318205,
-    "decode_max": 1.348234
+    "decode_max": 1.348234,
+    "band": "<386"
    },
    "x264": {
     "name": "Snooker422",
@@ -2406,7 +2516,8 @@
     "encode_max": 2.170842,
     "decode": 0.784143,
     "decode_min": 0.77906,
-    "decode_max": 0.784384
+    "decode_max": 0.784384,
+    "band": "<386"
    }
   },
   "BasketballPass422pilot": {
@@ -2424,12 +2535,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.881198,
-    "encode": 3.405547,
-    "encode_min": 3.364634,
-    "encode_max": 3.408579,
-    "decode": 4.018017,
-    "decode_min": 4.008933,
-    "decode_max": 4.038638
+    "encode": 3.484163,
+    "encode_min": 3.437724,
+    "encode_max": 3.5315,
+    "decode": 3.434536,
+    "decode_min": 3.416821,
+    "decode_max": 3.481101,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BasketballPass422pilot",
@@ -2450,7 +2562,8 @@
     "encode_max": 1.3263,
     "decode": 1.5754,
     "decode_min": 1.5625,
-    "decode_max": 1.5793
+    "decode_max": 1.5793,
+    "band": "<386"
    },
    "x264": {
     "name": "BasketballPass422pilot",
@@ -2471,7 +2584,8 @@
     "encode_max": 4.91491,
     "decode": 0.918385,
     "decode_min": 0.913347,
-    "decode_max": 0.931859
+    "decode_max": 0.931859,
+    "band": "<386"
    }
   },
   "ShakingHands422pilot": {
@@ -2489,12 +2603,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 5.905126,
-    "encode": 3.596126,
-    "encode_min": 3.500931,
-    "encode_max": 3.612681,
-    "decode": 4.544073,
-    "decode_min": 4.527856,
-    "decode_max": 4.568528
+    "encode": 3.467824,
+    "encode_min": 3.445281,
+    "encode_max": 3.751431,
+    "decode": 3.787214,
+    "decode_min": 3.755369,
+    "decode_max": 3.808769,
+    "band": "<386"
    },
    "FFV1": {
     "name": "ShakingHands422pilot",
@@ -2515,7 +2630,8 @@
     "encode_max": 4.025,
     "decode": 1.6226,
     "decode_min": 1.6216,
-    "decode_max": 1.6256
+    "decode_max": 1.6256,
+    "band": "<386"
    },
    "x264": {
     "name": "ShakingHands422pilot",
@@ -2536,7 +2652,8 @@
     "encode_max": 2.17742,
     "decode": 0.997097,
     "decode_min": 0.977705,
-    "decode_max": 1.07694
+    "decode_max": 1.07694,
+    "band": "<386"
    }
   },
   "Badminton444": {
@@ -2554,12 +2671,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 10.053674,
-    "encode": 3.595387,
-    "encode_min": 3.357802,
-    "encode_max": 3.628336,
-    "decode": 3.940814,
-    "decode_min": 3.898525,
-    "decode_max": 3.960045
+    "encode": 3.649264,
+    "encode_min": 3.59878,
+    "encode_max": 3.685479,
+    "decode": 3.354959,
+    "decode_min": 3.337456,
+    "decode_max": 3.379549,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Badminton444",
@@ -2580,7 +2698,8 @@
     "encode_max": 1.48422,
     "decode": 1.681834,
     "decode_min": 1.680926,
-    "decode_max": 1.748622
+    "decode_max": 1.748622,
+    "band": "<386"
    },
    "x264": {
     "name": "Badminton444",
@@ -2601,7 +2720,8 @@
     "encode_max": 2.6536,
     "decode": 0.964267,
     "decode_min": 0.960186,
-    "decode_max": 0.975069
+    "decode_max": 0.975069,
+    "band": "<386"
    }
   },
   "BasketballDrill444": {
@@ -2619,12 +2739,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 8.476439,
-    "encode": 3.521257,
-    "encode_min": 3.463114,
-    "encode_max": 3.541289,
-    "decode": 4.054922,
-    "decode_min": 4.053129,
-    "decode_max": 4.069184
+    "encode": 3.544673,
+    "encode_min": 3.380945,
+    "encode_max": 3.681569,
+    "decode": 3.439103,
+    "decode_min": 3.414184,
+    "decode_max": 3.460399,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BasketballDrill444",
@@ -2645,7 +2766,8 @@
     "encode_max": 4.418812,
     "decode": 2.001111,
     "decode_min": 1.994164,
-    "decode_max": 2.032668
+    "decode_max": 2.032668,
+    "band": "<386"
    },
    "x264": {
     "name": "BasketballDrill444",
@@ -2666,7 +2788,8 @@
     "encode_max": 2.677651,
     "decode": 1.113389,
     "decode_min": 1.106669,
-    "decode_max": 1.124116
+    "decode_max": 1.124116,
+    "band": "<386"
    }
   },
   "BasketballPass444": {
@@ -2684,12 +2807,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 8.546187,
-    "encode": 3.510734,
-    "encode_min": 3.264667,
-    "encode_max": 3.524546,
-    "decode": 4.099346,
-    "decode_min": 4.08645,
-    "decode_max": 4.136246
+    "encode": 3.567788,
+    "encode_min": 3.564986,
+    "encode_max": 3.797394,
+    "decode": 3.549677,
+    "decode_min": 3.503313,
+    "decode_max": 3.555052,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BasketballPass444",
@@ -2710,7 +2834,8 @@
     "encode_max": 1.685875,
     "decode": 1.872814,
     "decode_min": 1.823896,
-    "decode_max": 1.889437
+    "decode_max": 1.889437,
+    "band": "<386"
    },
    "x264": {
     "name": "BasketballPass444",
@@ -2731,7 +2856,8 @@
     "encode_max": 2.951257,
     "decode": 1.043136,
     "decode_min": 1.021116,
-    "decode_max": 8.212312
+    "decode_max": 8.212312,
+    "band": "<386"
    }
   },
   "BicycleDriving444": {
@@ -2749,12 +2875,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 12.524589,
-    "encode": 3.080549,
-    "encode_min": 2.902759,
-    "encode_max": 3.085767,
-    "decode": 3.6397,
-    "decode_min": 3.600195,
-    "decode_max": 3.649151
+    "encode": 3.181415,
+    "encode_min": 3.16936,
+    "encode_max": 3.190497,
+    "decode": 3.128658,
+    "decode_min": 3.112503,
+    "decode_max": 3.149724,
+    "band": "<386"
    },
    "FFV1": {
     "name": "BicycleDriving444",
@@ -2775,7 +2902,8 @@
     "encode_max": 1.327973,
     "decode": 1.519684,
     "decode_min": 1.437634,
-    "decode_max": 4.08545
+    "decode_max": 4.08545,
+    "band": "<386"
    },
    "x264": {
     "name": "BicycleDriving444",
@@ -2796,7 +2924,8 @@
     "encode_max": 2.666369,
     "decode": 0.899166,
     "decode_min": 0.891019,
-    "decode_max": 0.90109
+    "decode_max": 0.90109,
+    "band": "<386"
    }
   },
   "Dancing444": {
@@ -2814,12 +2943,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 8.102223,
-    "encode": 3.741796,
-    "encode_min": 3.509725,
-    "encode_max": 3.790339,
-    "decode": 4.067076,
-    "decode_min": 4.02673,
-    "decode_max": 4.08123
+    "encode": 3.800523,
+    "encode_min": 3.710733,
+    "encode_max": 3.813871,
+    "decode": 3.453425,
+    "decode_min": 3.437429,
+    "decode_max": 3.45954,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Dancing444",
@@ -2840,7 +2970,8 @@
     "encode_max": 4.491232,
     "decode": 2.069796,
     "decode_min": 2.064605,
-    "decode_max": 2.160198
+    "decode_max": 2.160198,
+    "band": "<386"
    },
    "x264": {
     "name": "Dancing444",
@@ -2861,7 +2992,8 @@
     "encode_max": 2.823552,
     "decode": 1.020663,
     "decode_min": 1.020421,
-    "decode_max": 1.027965
+    "decode_max": 1.027965,
+    "band": "<386"
    }
   },
   "FourPeople444": {
@@ -2879,12 +3011,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 9.262966,
-    "encode": 3.649089,
-    "encode_min": 3.562354,
-    "encode_max": 3.957673,
-    "decode": 4.142472,
-    "decode_min": 4.12963,
-    "decode_max": 4.154449
+    "encode": 3.927244,
+    "encode_min": 3.569815,
+    "encode_max": 3.947678,
+    "decode": 3.559273,
+    "decode_min": 3.507447,
+    "decode_max": 3.626924,
+    "band": "<386"
    },
    "FFV1": {
     "name": "FourPeople444",
@@ -2905,7 +3038,8 @@
     "encode_max": 1.617118,
     "decode": 1.847031,
     "decode_min": 1.842549,
-    "decode_max": 1.847695
+    "decode_max": 1.847695,
+    "band": "<386"
    },
    "x264": {
     "name": "FourPeople444",
@@ -2926,7 +3060,8 @@
     "encode_max": 2.70704,
     "decode": 1.023773,
     "decode_min": 0.979855,
-    "decode_max": 3.617493
+    "decode_max": 3.617493,
+    "band": "<386"
    }
   },
   "ParkWalking444": {
@@ -2944,12 +3079,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 10.523986,
-    "encode": 3.054467,
-    "encode_min": 3.009552,
-    "encode_max": 3.263025,
-    "decode": 3.702241,
-    "decode_min": 3.68551,
-    "decode_max": 3.725131
+    "encode": 3.00963,
+    "encode_min": 2.9433,
+    "encode_max": 3.209839,
+    "decode": 3.165086,
+    "decode_min": 3.151496,
+    "decode_max": 3.214205,
+    "band": "<386"
    },
    "FFV1": {
     "name": "ParkWalking444",
@@ -2970,7 +3106,8 @@
     "encode_max": 1.449916,
     "decode": 1.694818,
     "decode_min": 1.677671,
-    "decode_max": 1.696743
+    "decode_max": 1.696743,
+    "band": "<386"
    },
    "x264": {
     "name": "ParkWalking444",
@@ -2991,7 +3128,8 @@
     "encode_max": 2.746845,
     "decode": 1.027533,
     "decode_min": 1.025483,
-    "decode_max": 1.0624
+    "decode_max": 1.0624,
+    "band": "<386"
    }
   },
   "Running444": {
@@ -3009,12 +3147,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 8.158566,
-    "encode": 3.561814,
-    "encode_min": 3.448483,
-    "encode_max": 3.735834,
-    "decode": 4.362448,
-    "decode_min": 4.349261,
-    "decode_max": 4.425755
+    "encode": 3.783202,
+    "encode_min": 3.619276,
+    "encode_max": 3.896588,
+    "decode": 3.725438,
+    "decode_min": 3.676309,
+    "decode_max": 3.775183,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Running444",
@@ -3035,7 +3174,8 @@
     "encode_max": 1.643378,
     "decode": 1.895493,
     "decode_min": 1.889355,
-    "decode_max": 4.548639
+    "decode_max": 4.548639,
+    "band": "<386"
    },
    "x264": {
     "name": "Running444",
@@ -3056,7 +3196,8 @@
     "encode_max": 5.244858,
     "decode": 1.011459,
     "decode_min": 0.991967,
-    "decode_max": 1.025055
+    "decode_max": 1.025055,
+    "band": "<386"
    }
   },
   "ShakingHands444": {
@@ -3074,12 +3215,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 8.712429,
-    "encode": 3.742516,
-    "encode_min": 3.50353,
-    "encode_max": 3.794413,
-    "decode": 4.624424,
-    "decode_min": 4.563398,
-    "decode_max": 4.672754
+    "encode": 3.784702,
+    "encode_min": 3.701701,
+    "encode_max": 3.855971,
+    "decode": 3.801293,
+    "decode_min": 3.796467,
+    "decode_max": 3.812253,
+    "band": "<386"
    },
    "FFV1": {
     "name": "ShakingHands444",
@@ -3100,7 +3242,8 @@
     "encode_max": 1.616422,
     "decode": 1.864077,
     "decode_min": 1.86338,
-    "decode_max": 1.874377
+    "decode_max": 1.874377,
+    "band": "<386"
    },
    "x264": {
     "name": "ShakingHands444",
@@ -3121,7 +3264,8 @@
     "encode_max": 2.727249,
     "decode": 1.114998,
     "decode_min": 1.072828,
-    "decode_max": 1.118176
+    "decode_max": 1.118176,
+    "band": "<386"
    }
   },
   "Snooker444": {
@@ -3139,12 +3283,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 12.03886,
-    "encode": 3.33017,
-    "encode_min": 3.225619,
-    "encode_max": 3.555853,
-    "decode": 3.78601,
-    "decode_min": 3.767151,
-    "decode_max": 3.844773
+    "encode": 3.574571,
+    "encode_min": 3.452291,
+    "encode_max": 3.610424,
+    "decode": 3.256073,
+    "decode_min": 3.248623,
+    "decode_max": 3.263939,
+    "band": "<386"
    },
    "FFV1": {
     "name": "Snooker444",
@@ -3165,7 +3310,8 @@
     "encode_max": 3.964016,
     "decode": 1.546302,
     "decode_min": 1.536625,
-    "decode_max": 1.620497
+    "decode_max": 1.620497,
+    "band": "<386"
    },
    "x264": {
     "name": "Snooker444",
@@ -3186,7 +3332,8 @@
     "encode_max": 2.611189,
     "decode": 0.903972,
     "decode_min": 0.903182,
-    "decode_max": 1.06761
+    "decode_max": 1.06761,
+    "band": "<386"
    }
   },
   "Beauty": {
@@ -3204,12 +3351,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 2.378816,
-    "encode": 12.760168,
-    "encode_min": 11.774467,
-    "encode_max": 12.992265,
-    "decode": 12.593855,
-    "decode_min": 12.537727,
-    "decode_max": 13.345511
+    "encode": 12.671585,
+    "encode_min": 12.531522,
+    "encode_max": 12.687526,
+    "decode": 11.166829,
+    "decode_min": 11.127642,
+    "decode_max": 11.24878,
+    "band": "386+"
    },
    "FFV1": {
     "name": "Beauty",
@@ -3230,7 +3378,8 @@
     "encode_max": 13.344135,
     "decode": 10.875548,
     "decode_min": 10.774514,
-    "decode_max": 10.953922
+    "decode_max": 10.953922,
+    "band": "386+"
    },
    "x264": {
     "name": "Beauty",
@@ -3251,7 +3400,8 @@
     "encode_max": 22.526851,
     "decode": 4.655954,
     "decode_min": 4.507989,
-    "decode_max": 4.840848
+    "decode_max": 4.840848,
+    "band": "386+"
    }
   },
   "Bosphorus": {
@@ -3269,12 +3419,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.731639,
-    "encode": 11.709983,
-    "encode_min": 11.529035,
-    "encode_max": 12.601054,
-    "decode": 9.727158,
-    "decode_min": 9.570792,
-    "decode_max": 10.213284
+    "encode": 12.658653,
+    "encode_min": 12.644215,
+    "encode_max": 12.748403,
+    "decode": 8.87557,
+    "decode_min": 8.817339,
+    "decode_max": 9.250374,
+    "band": "386+"
    },
    "FFV1": {
     "name": "Bosphorus",
@@ -3295,7 +3446,8 @@
     "encode_max": 10.154989,
     "decode": 7.69185,
     "decode_min": 7.672938,
-    "decode_max": 7.893707
+    "decode_max": 7.893707,
+    "band": "386+"
    },
    "x264": {
     "name": "Bosphorus",
@@ -3316,7 +3468,8 @@
     "encode_max": 14.936311,
     "decode": 5.826837,
     "decode_min": 3.186663,
-    "decode_max": 6.022265
+    "decode_max": 6.022265,
+    "band": "386+"
    }
   },
   "HoneyBee": {
@@ -3334,12 +3487,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 2.826779,
-    "encode": 11.746006,
-    "encode_min": 11.481248,
-    "encode_max": 12.434281,
-    "decode": 11.347705,
-    "decode_min": 11.324302,
-    "decode_max": 11.490902
+    "encode": 12.585899,
+    "encode_min": 11.900268,
+    "encode_max": 12.710171,
+    "decode": 10.314989,
+    "decode_min": 9.713,
+    "decode_max": 10.363455,
+    "band": "386+"
    },
    "FFV1": {
     "name": "HoneyBee",
@@ -3360,7 +3514,8 @@
     "encode_max": 11.756594,
     "decode": 9.292893,
     "decode_min": 9.288209,
-    "decode_max": 9.532708
+    "decode_max": 9.532708,
+    "band": "386+"
    },
    "x264": {
     "name": "HoneyBee",
@@ -3381,7 +3536,8 @@
     "encode_max": 18.011722,
     "decode": 3.971725,
     "decode_min": 3.903141,
-    "decode_max": 4.212879
+    "decode_max": 4.212879,
+    "band": "386+"
    }
   },
   "Jockey": {
@@ -3399,12 +3555,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.078845,
-    "encode": 10.552807,
-    "encode_min": 10.453935,
-    "encode_max": 10.624529,
-    "decode": 10.540275,
-    "decode_min": 10.517083,
-    "decode_max": 10.675283
+    "encode": 11.277641,
+    "encode_min": 10.571394,
+    "encode_max": 11.549375,
+    "decode": 9.722359,
+    "decode_min": 9.023627,
+    "decode_max": 9.739754,
+    "band": "386+"
    },
    "FFV1": {
     "name": "Jockey",
@@ -3425,7 +3582,8 @@
     "encode_max": 11.009558,
     "decode": 8.81723,
     "decode_min": 8.767746,
-    "decode_max": 11.41708
+    "decode_max": 11.41708,
+    "band": "386+"
    },
    "x264": {
     "name": "Jockey",
@@ -3446,7 +3604,8 @@
     "encode_max": 19.552615,
     "decode": 3.62505,
     "decode_min": 3.615825,
-    "decode_max": 3.663916
+    "decode_max": 3.663916,
+    "band": "386+"
    }
   },
   "ReadySteadyGo": {
@@ -3464,12 +3623,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.344799,
-    "encode": 11.791005,
-    "encode_min": 11.408417,
-    "encode_max": 12.291527,
-    "decode": 10.438123,
-    "decode_min": 10.398961,
-    "decode_max": 10.487656
+    "encode": 12.660866,
+    "encode_min": 11.495624,
+    "encode_max": 12.688102,
+    "decode": 9.523722,
+    "decode_min": 9.033357,
+    "decode_max": 9.533884,
+    "band": "386+"
    },
    "FFV1": {
     "name": "ReadySteadyGo",
@@ -3490,7 +3650,8 @@
     "encode_max": 11.198494,
     "decode": 8.967969,
     "decode_min": 8.950205,
-    "decode_max": 11.61668
+    "decode_max": 11.61668,
+    "band": "386+"
    },
    "x264": {
     "name": "ReadySteadyGo",
@@ -3511,7 +3672,8 @@
     "encode_max": 13.426668,
     "decode": 5.989048,
     "decode_min": 3.356909,
-    "decode_max": 6.487937
+    "decode_max": 6.487937,
+    "band": "386+"
    }
   },
   "YachtRide": {
@@ -3529,12 +3691,13 @@
     "runs": 3,
     "exact": true,
     "ratio": 3.440139,
-    "encode": 11.513542,
-    "encode_min": 11.338484,
-    "encode_max": 12.634084,
-    "decode": 10.122255,
-    "decode_min": 10.109632,
-    "decode_max": 10.767479
+    "encode": 12.12472,
+    "encode_min": 11.518347,
+    "encode_max": 12.512632,
+    "decode": 9.19179,
+    "decode_min": 8.626571,
+    "decode_max": 9.205446,
+    "band": "386+"
    },
    "FFV1": {
     "name": "YachtRide",
@@ -3555,7 +3718,8 @@
     "encode_max": 10.704561,
     "decode": 8.37363,
     "decode_min": 8.352738,
-    "decode_max": 8.552627
+    "decode_max": 8.552627,
+    "band": "386+"
    },
    "x264": {
     "name": "YachtRide",
@@ -3576,406 +3740,1218 @@
     "encode_max": 16.291185,
     "decode": 6.349545,
     "decode_min": 3.774743,
-    "decode_max": 6.52063
+    "decode_max": 6.52063,
+    "band": "386+"
    }
   }
  },
  "totals": [
   {
+   "collection": "Main",
+   "reference": "FFV1",
+   "inputs": 55,
+   "frames": 10545,
+   "vheng_smaller": 55,
+   "vheng_bytes": 6611227866,
+   "reference_bytes": 6916615631,
+   "saved_bytes": 305387765,
+   "saved_pct": 4.415277
+  },
+  {
+   "collection": "Main",
+   "reference": "x264",
+   "inputs": 48,
+   "frames": 7965,
+   "vheng_smaller": 48,
+   "vheng_bytes": 6309073551,
+   "reference_bytes": 7211155420,
+   "saved_bytes": 902081869,
+   "saved_pct": 12.509533
+  },
+  {
+   "collection": "Main",
+   "reference": "JPEG XL 9",
+   "inputs": 7,
+   "frames": 2580,
+   "vheng_smaller": 5,
+   "vheng_bytes": 302154315,
+   "reference_bytes": 310550206,
+   "saved_bytes": 8395891,
+   "saved_pct": 2.703554
+  },
+  {
+   "collection": "Video",
+   "reference": "FFV1",
+   "inputs": 48,
+   "frames": 7965,
+   "vheng_smaller": 48,
+   "vheng_bytes": 6309073551,
+   "reference_bytes": 6572332326,
+   "saved_bytes": 263258775,
+   "saved_pct": 4.005561
+  },
+  {
+   "collection": "Video",
+   "reference": "x264",
+   "inputs": 48,
+   "frames": 7965,
+   "vheng_smaller": 48,
+   "vheng_bytes": 6309073551,
+   "reference_bytes": 7211155420,
+   "saved_bytes": 902081869,
+   "saved_pct": 12.509533
+  },
+  {
+   "collection": "Grayscale",
+   "reference": "FFV1",
+   "inputs": 7,
+   "frames": 2580,
+   "vheng_smaller": 7,
+   "vheng_bytes": 302154315,
+   "reference_bytes": 344283305,
+   "saved_bytes": 42128990,
+   "saved_pct": 12.236722
+  },
+  {
+   "collection": "Grayscale",
+   "reference": "JPEG XL 9",
+   "inputs": 7,
+   "frames": 2580,
+   "vheng_smaller": 5,
+   "vheng_bytes": 302154315,
+   "reference_bytes": 310550206,
+   "saved_bytes": 8395891,
+   "saved_pct": 2.703554
+  },
+  {
    "collection": "10-bit 420",
    "reference": "FFV1",
    "inputs": 7,
+   "frames": 703,
+   "vheng_smaller": 7,
+   "vheng_bytes": 323808474,
+   "reference_bytes": 354545532,
+   "saved_bytes": 30737058,
+   "saved_pct": 8.669425
+  },
+  {
+   "collection": "10-bit 420",
+   "reference": "x264",
+   "inputs": 7,
+   "frames": 703,
+   "vheng_smaller": 7,
+   "vheng_bytes": 323808474,
+   "reference_bytes": 339956528,
+   "saved_bytes": 16148054,
+   "saved_pct": 4.750035
+  },
+  {
+   "collection": "10-bit 422",
+   "reference": "FFV1",
+   "inputs": 2,
+   "frames": 192,
+   "vheng_smaller": 2,
+   "vheng_bytes": 171898029,
+   "reference_bytes": 187583048,
+   "saved_bytes": 15685019,
+   "saved_pct": 8.36164
+  },
+  {
+   "collection": "10-bit 422",
+   "reference": "x264",
+   "inputs": 2,
+   "frames": 192,
+   "vheng_smaller": 2,
+   "vheng_bytes": 171898029,
+   "reference_bytes": 189687169,
+   "saved_bytes": 17789140,
+   "saved_pct": 9.378146
+  },
+  {
+   "collection": "16-bit grayscale",
+   "reference": "FFV1",
+   "inputs": 7,
+   "frames": 2580,
+   "vheng_smaller": 7,
+   "vheng_bytes": 302154315,
+   "reference_bytes": 344283305,
+   "saved_bytes": 42128990,
+   "saved_pct": 12.236722
+  },
+  {
+   "collection": "16-bit grayscale",
+   "reference": "JPEG XL 9",
+   "inputs": 7,
+   "frames": 2580,
+   "vheng_smaller": 5,
+   "vheng_bytes": 302154315,
+   "reference_bytes": 310550206,
+   "saved_bytes": 8395891,
+   "saved_pct": 2.703554
+  },
+  {
+   "collection": "8-bit 420",
+   "reference": "FFV1",
+   "inputs": 11,
+   "frames": 1358,
+   "vheng_smaller": 11,
+   "vheng_bytes": 779377770,
+   "reference_bytes": 830478304,
+   "saved_bytes": 51100534,
+   "saved_pct": 6.153145
+  },
+  {
+   "collection": "8-bit 420",
+   "reference": "x264",
+   "inputs": 11,
+   "frames": 1358,
+   "vheng_smaller": 11,
+   "vheng_bytes": 779377770,
+   "reference_bytes": 901758751,
+   "saved_bytes": 122380981,
+   "saved_pct": 13.571366
+  },
+  {
+   "collection": "8-bit 422",
+   "reference": "FFV1",
+   "inputs": 10,
+   "frames": 960,
+   "vheng_smaller": 10,
+   "vheng_bytes": 613752223,
+   "reference_bytes": 658499827,
+   "saved_bytes": 44747604,
+   "saved_pct": 6.795386
+  },
+  {
+   "collection": "8-bit 422",
+   "reference": "x264",
+   "inputs": 10,
+   "frames": 960,
+   "vheng_smaller": 10,
+   "vheng_bytes": 613752223,
+   "reference_bytes": 767620825,
+   "saved_bytes": 153868602,
+   "saved_pct": 20.044871
+  },
+  {
+   "collection": "8-bit 422 pilot",
+   "reference": "FFV1",
+   "inputs": 2,
+   "frames": 192,
+   "vheng_smaller": 2,
+   "vheng_bytes": 135116885,
+   "reference_bytes": 146238646,
+   "saved_bytes": 11121761,
+   "saved_pct": 7.605213
+  },
+  {
+   "collection": "8-bit 422 pilot",
+   "reference": "x264",
+   "inputs": 2,
+   "frames": 192,
+   "vheng_smaller": 2,
+   "vheng_bytes": 135116885,
+   "reference_bytes": 165517664,
+   "saved_bytes": 30400779,
+   "saved_pct": 18.36709
+  },
+  {
+   "collection": "8-bit 444",
+   "reference": "FFV1",
+   "inputs": 10,
+   "frames": 960,
+   "vheng_smaller": 10,
+   "vheng_bytes": 633690648,
+   "reference_bytes": 697614185,
+   "saved_bytes": 63923537,
+   "saved_pct": 9.163165
+  },
+  {
+   "collection": "8-bit 444",
+   "reference": "x264",
+   "inputs": 10,
+   "frames": 960,
+   "vheng_smaller": 10,
+   "vheng_bytes": 633690648,
+   "reference_bytes": 890053245,
+   "saved_bytes": 256362597,
+   "saved_pct": 28.803063
+  },
+  {
+   "collection": "UVG 1080p",
+   "reference": "FFV1",
+   "inputs": 6,
+   "frames": 3600,
+   "vheng_smaller": 6,
+   "vheng_bytes": 3651429522,
+   "reference_bytes": 3697372784,
+   "saved_bytes": 45943262,
+   "saved_pct": 1.242592
+  },
+  {
+   "collection": "UVG 1080p",
+   "reference": "x264",
+   "inputs": 6,
+   "frames": 3600,
+   "vheng_smaller": 6,
+   "vheng_bytes": 3651429522,
+   "reference_bytes": 3956561238,
+   "saved_bytes": 305131716,
+   "saved_pct": 7.712043
+  }
+ ],
+ "timings": [
+  {
+   "collection": "Main",
+   "reference": "FFV1",
+   "inputs": 43,
+   "frames": 4189,
+   "vheng_smaller": 43,
+   "vheng_bytes": 2469860802,
+   "reference_bytes": 2672486617,
+   "saved_bytes": 202625815,
+   "saved_pct": 7.581921,
+   "band": "<386",
+   "vheng_encode_s": 129.884771,
+   "vheng_encode_mean_s": 3.020576,
+   "vheng_encode_fps": 32.251664,
+   "reference_encode_s": 51.636526,
+   "reference_encode_mean_s": 1.200849,
+   "reference_encode_fps": 81.124745,
+   "vheng_encode_multiple": 2.515366,
+   "vheng_faster_encode": 1,
+   "vheng_decode_s": 125.914578,
+   "vheng_decode_mean_s": 2.928246,
+   "vheng_decode_fps": 33.268586,
+   "reference_decode_s": 59.011827,
+   "reference_decode_mean_s": 1.372368,
+   "reference_decode_fps": 70.98577,
+   "vheng_decode_multiple": 2.133718,
+   "vheng_faster_decode": 1
+  },
+  {
+   "collection": "Main",
+   "reference": "FFV1",
+   "inputs": 12,
+   "frames": 6356,
+   "vheng_smaller": 12,
+   "vheng_bytes": 4141367064,
+   "reference_bytes": 4244129014,
+   "saved_bytes": 102761950,
+   "saved_pct": 2.421273,
+   "band": "386+",
+   "vheng_encode_s": 87.681419,
+   "vheng_encode_mean_s": 7.306785,
+   "vheng_encode_fps": 72.489703,
+   "reference_encode_s": 71.383665,
+   "reference_encode_mean_s": 5.948639,
+   "reference_encode_fps": 89.039979,
+   "vheng_encode_multiple": 1.228312,
+   "vheng_faster_encode": 1,
+   "vheng_decode_s": 69.598895,
+   "vheng_decode_mean_s": 5.799908,
+   "vheng_decode_fps": 91.323289,
+   "reference_decode_s": 64.734896,
+   "reference_decode_mean_s": 5.394575,
+   "reference_decode_fps": 98.185065,
+   "vheng_decode_multiple": 1.075137,
+   "vheng_faster_decode": 1
+  },
+  {
+   "collection": "Main",
+   "reference": "x264",
+   "inputs": 41,
+   "frames": 3967,
+   "vheng_smaller": 41,
+   "vheng_bytes": 2459867981,
+   "reference_bytes": 3043858591,
+   "saved_bytes": 583990610,
+   "saved_pct": 19.185865,
+   "band": "<386",
+   "vheng_encode_s": 129.392333,
+   "vheng_encode_mean_s": 3.155911,
+   "vheng_encode_fps": 30.658694,
+   "reference_encode_s": 83.203731,
+   "reference_encode_mean_s": 2.029359,
+   "reference_encode_fps": 47.67815,
+   "vheng_encode_multiple": 1.555127,
+   "vheng_faster_encode": 2,
+   "vheng_decode_s": 125.487223,
+   "vheng_decode_mean_s": 3.060664,
+   "vheng_decode_fps": 31.61278,
+   "reference_decode_s": 35.295896,
+   "reference_decode_mean_s": 0.860876,
+   "reference_decode_fps": 112.39267,
+   "vheng_decode_multiple": 3.555292,
+   "vheng_faster_decode": 1
+  },
+  {
+   "collection": "Main",
+   "reference": "x264",
+   "inputs": 7,
+   "frames": 3998,
+   "vheng_smaller": 7,
+   "vheng_bytes": 3849205570,
+   "reference_bytes": 4167296829,
+   "saved_bytes": 318091259,
+   "saved_pct": 7.633036,
+   "band": "386+",
+   "vheng_encode_s": 80.446322,
+   "vheng_encode_mean_s": 11.492332,
+   "vheng_encode_fps": 49.697735,
+   "reference_encode_s": 105.588513,
+   "reference_encode_mean_s": 15.084073,
+   "reference_encode_fps": 37.863967,
+   "vheng_encode_multiple": 0.761885,
+   "vheng_faster_encode": 6,
+   "vheng_decode_s": 63.365579,
+   "vheng_decode_mean_s": 9.052226,
+   "vheng_decode_fps": 63.094192,
+   "reference_decode_s": 31.92644,
+   "reference_decode_mean_s": 4.56092,
+   "reference_decode_fps": 125.225362,
+   "vheng_decode_multiple": 1.984737,
+   "vheng_faster_decode": 0
+  },
+  {
+   "collection": "Main",
+   "reference": "JPEG XL 9",
+   "inputs": 2,
+   "frames": 222,
+   "vheng_smaller": 2,
+   "vheng_bytes": 9992821,
+   "reference_bytes": 10331843,
+   "saved_bytes": 339022,
+   "saved_pct": 3.281331,
+   "band": "<386",
+   "vheng_encode_s": 0.492438,
+   "vheng_encode_mean_s": 0.246219,
+   "vheng_encode_fps": 450.818174,
+   "reference_encode_s": 28.164,
+   "reference_encode_mean_s": 14.082,
+   "reference_encode_fps": 7.882403,
+   "vheng_encode_multiple": 0.017485,
+   "vheng_faster_encode": 2,
+   "vheng_decode_s": 0.427355,
+   "vheng_decode_mean_s": 0.213677,
+   "vheng_decode_fps": 519.474442,
+   "reference_decode_s": 2.063,
+   "reference_decode_mean_s": 1.0315,
+   "reference_decode_fps": 107.610276,
+   "vheng_decode_multiple": 0.207152,
+   "vheng_faster_decode": 2
+  },
+  {
+   "collection": "Main",
+   "reference": "JPEG XL 9",
+   "inputs": 5,
+   "frames": 2358,
+   "vheng_smaller": 3,
+   "vheng_bytes": 292161494,
+   "reference_bytes": 300218363,
+   "saved_bytes": 8056869,
+   "saved_pct": 2.68367,
+   "band": "386+",
+   "vheng_encode_s": 7.235097,
+   "vheng_encode_mean_s": 1.447019,
+   "vheng_encode_fps": 325.911318,
+   "reference_encode_s": 572.257454,
+   "reference_encode_mean_s": 114.451491,
+   "reference_encode_fps": 4.120523,
+   "vheng_encode_multiple": 0.012643,
+   "vheng_faster_encode": 5,
+   "vheng_decode_s": 6.233316,
+   "vheng_decode_mean_s": 1.246663,
+   "vheng_decode_fps": 378.289822,
+   "reference_decode_s": 29.360266,
+   "reference_decode_mean_s": 5.872053,
+   "reference_decode_fps": 80.312624,
+   "vheng_decode_multiple": 0.212304,
+   "vheng_faster_decode": 5
+  },
+  {
+   "collection": "Video",
+   "reference": "FFV1",
+   "inputs": 41,
+   "frames": 3967,
+   "vheng_smaller": 41,
+   "vheng_bytes": 2459867981,
+   "reference_bytes": 2661789567,
+   "saved_bytes": 201921586,
+   "saved_pct": 7.585933,
+   "band": "<386",
+   "vheng_encode_s": 129.392333,
+   "vheng_encode_mean_s": 3.155911,
+   "vheng_encode_fps": 30.658694,
+   "reference_encode_s": 51.397297,
+   "reference_encode_mean_s": 1.253593,
+   "reference_encode_fps": 77.183047,
+   "vheng_encode_multiple": 2.517493,
+   "vheng_faster_encode": 1,
+   "vheng_decode_s": 125.487223,
+   "vheng_decode_mean_s": 3.060664,
+   "vheng_decode_fps": 31.61278,
+   "reference_decode_s": 58.765426,
+   "reference_decode_mean_s": 1.433303,
+   "reference_decode_fps": 67.505679,
+   "vheng_decode_multiple": 2.135392,
+   "vheng_faster_decode": 1
+  },
+  {
+   "collection": "Video",
+   "reference": "FFV1",
+   "inputs": 7,
+   "frames": 3998,
+   "vheng_smaller": 7,
+   "vheng_bytes": 3849205570,
+   "reference_bytes": 3910542759,
+   "saved_bytes": 61337189,
+   "saved_pct": 1.568508,
+   "band": "386+",
+   "vheng_encode_s": 80.446322,
+   "vheng_encode_mean_s": 11.492332,
+   "vheng_encode_fps": 49.697735,
+   "reference_encode_s": 64.342149,
+   "reference_encode_mean_s": 9.191736,
+   "reference_encode_fps": 62.136563,
+   "vheng_encode_multiple": 1.25029,
+   "vheng_faster_encode": 0,
+   "vheng_decode_s": 63.365579,
+   "vheng_decode_mean_s": 9.052226,
+   "vheng_decode_fps": 63.094192,
+   "reference_decode_s": 60.25821,
+   "reference_decode_mean_s": 8.608316,
+   "reference_decode_fps": 66.347806,
+   "vheng_decode_multiple": 1.051568,
+   "vheng_faster_decode": 1
+  },
+  {
+   "collection": "Video",
+   "reference": "x264",
+   "inputs": 41,
+   "frames": 3967,
+   "vheng_smaller": 41,
+   "vheng_bytes": 2459867981,
+   "reference_bytes": 3043858591,
+   "saved_bytes": 583990610,
+   "saved_pct": 19.185865,
+   "band": "<386",
+   "vheng_encode_s": 129.392333,
+   "vheng_encode_mean_s": 3.155911,
+   "vheng_encode_fps": 30.658694,
+   "reference_encode_s": 83.203731,
+   "reference_encode_mean_s": 2.029359,
+   "reference_encode_fps": 47.67815,
+   "vheng_encode_multiple": 1.555127,
+   "vheng_faster_encode": 2,
+   "vheng_decode_s": 125.487223,
+   "vheng_decode_mean_s": 3.060664,
+   "vheng_decode_fps": 31.61278,
+   "reference_decode_s": 35.295896,
+   "reference_decode_mean_s": 0.860876,
+   "reference_decode_fps": 112.39267,
+   "vheng_decode_multiple": 3.555292,
+   "vheng_faster_decode": 1
+  },
+  {
+   "collection": "Video",
+   "reference": "x264",
+   "inputs": 7,
+   "frames": 3998,
+   "vheng_smaller": 7,
+   "vheng_bytes": 3849205570,
+   "reference_bytes": 4167296829,
+   "saved_bytes": 318091259,
+   "saved_pct": 7.633036,
+   "band": "386+",
+   "vheng_encode_s": 80.446322,
+   "vheng_encode_mean_s": 11.492332,
+   "vheng_encode_fps": 49.697735,
+   "reference_encode_s": 105.588513,
+   "reference_encode_mean_s": 15.084073,
+   "reference_encode_fps": 37.863967,
+   "vheng_encode_multiple": 0.761885,
+   "vheng_faster_encode": 6,
+   "vheng_decode_s": 63.365579,
+   "vheng_decode_mean_s": 9.052226,
+   "vheng_decode_fps": 63.094192,
+   "reference_decode_s": 31.92644,
+   "reference_decode_mean_s": 4.56092,
+   "reference_decode_fps": 125.225362,
+   "vheng_decode_multiple": 1.984737,
+   "vheng_faster_decode": 0
+  },
+  {
+   "collection": "Grayscale",
+   "reference": "FFV1",
+   "inputs": 2,
+   "frames": 222,
+   "vheng_smaller": 2,
+   "vheng_bytes": 9992821,
+   "reference_bytes": 10697050,
+   "saved_bytes": 704229,
+   "saved_pct": 6.583394,
+   "band": "<386",
+   "vheng_encode_s": 0.492438,
+   "vheng_encode_mean_s": 0.246219,
+   "vheng_encode_fps": 450.818174,
+   "reference_encode_s": 0.239229,
+   "reference_encode_mean_s": 0.119614,
+   "reference_encode_fps": 927.981139,
+   "vheng_encode_multiple": 2.058438,
+   "vheng_faster_encode": 0,
+   "vheng_decode_s": 0.427355,
+   "vheng_decode_mean_s": 0.213677,
+   "vheng_decode_fps": 519.474442,
+   "reference_decode_s": 0.246401,
+   "reference_decode_mean_s": 0.123201,
+   "reference_decode_fps": 900.970369,
+   "vheng_decode_multiple": 1.734388,
+   "vheng_faster_decode": 0
+  },
+  {
+   "collection": "Grayscale",
+   "reference": "FFV1",
+   "inputs": 5,
+   "frames": 2358,
+   "vheng_smaller": 5,
+   "vheng_bytes": 292161494,
+   "reference_bytes": 333586255,
+   "saved_bytes": 41424761,
+   "saved_pct": 12.418006,
+   "band": "386+",
+   "vheng_encode_s": 7.235097,
+   "vheng_encode_mean_s": 1.447019,
+   "vheng_encode_fps": 325.911318,
+   "reference_encode_s": 7.041516,
+   "reference_encode_mean_s": 1.408303,
+   "reference_encode_fps": 334.87107,
+   "vheng_encode_multiple": 1.027491,
+   "vheng_faster_encode": 1,
+   "vheng_decode_s": 6.233316,
+   "vheng_decode_mean_s": 1.246663,
+   "vheng_decode_fps": 378.289822,
+   "reference_decode_s": 4.476686,
+   "reference_decode_mean_s": 0.895337,
+   "reference_decode_fps": 526.728924,
+   "vheng_decode_multiple": 1.392395,
+   "vheng_faster_decode": 0
+  },
+  {
+   "collection": "Grayscale",
+   "reference": "JPEG XL 9",
+   "inputs": 2,
+   "frames": 222,
+   "vheng_smaller": 2,
+   "vheng_bytes": 9992821,
+   "reference_bytes": 10331843,
+   "saved_bytes": 339022,
+   "saved_pct": 3.281331,
+   "band": "<386",
+   "vheng_encode_s": 0.492438,
+   "vheng_encode_mean_s": 0.246219,
+   "vheng_encode_fps": 450.818174,
+   "reference_encode_s": 28.164,
+   "reference_encode_mean_s": 14.082,
+   "reference_encode_fps": 7.882403,
+   "vheng_encode_multiple": 0.017485,
+   "vheng_faster_encode": 2,
+   "vheng_decode_s": 0.427355,
+   "vheng_decode_mean_s": 0.213677,
+   "vheng_decode_fps": 519.474442,
+   "reference_decode_s": 2.063,
+   "reference_decode_mean_s": 1.0315,
+   "reference_decode_fps": 107.610276,
+   "vheng_decode_multiple": 0.207152,
+   "vheng_faster_decode": 2
+  },
+  {
+   "collection": "Grayscale",
+   "reference": "JPEG XL 9",
+   "inputs": 5,
+   "frames": 2358,
+   "vheng_smaller": 3,
+   "vheng_bytes": 292161494,
+   "reference_bytes": 300218363,
+   "saved_bytes": 8056869,
+   "saved_pct": 2.68367,
+   "band": "386+",
+   "vheng_encode_s": 7.235097,
+   "vheng_encode_mean_s": 1.447019,
+   "vheng_encode_fps": 325.911318,
+   "reference_encode_s": 572.257454,
+   "reference_encode_mean_s": 114.451491,
+   "reference_encode_fps": 4.120523,
+   "vheng_encode_multiple": 0.012643,
+   "vheng_faster_encode": 5,
+   "vheng_decode_s": 6.233316,
+   "vheng_decode_mean_s": 1.246663,
+   "vheng_decode_fps": 378.289822,
+   "reference_decode_s": 29.360266,
+   "reference_decode_mean_s": 5.872053,
+   "reference_decode_fps": 80.312624,
+   "vheng_decode_multiple": 0.212304,
+   "vheng_faster_decode": 5
+  },
+  {
+   "collection": "10-bit 420",
+   "reference": "FFV1",
+   "inputs": 7,
+   "frames": 703,
    "vheng_smaller": 7,
    "vheng_bytes": 323808474,
    "reference_bytes": 354545532,
    "saved_bytes": 30737058,
    "saved_pct": 8.669425,
-   "vheng_encode_s": 13.149357,
+   "band": "<386",
+   "vheng_encode_s": 13.20201,
+   "vheng_encode_mean_s": 1.886001,
+   "vheng_encode_fps": 53.249467,
    "reference_encode_s": 6.760417,
-   "vheng_encode_multiple": 1.945051,
+   "reference_encode_mean_s": 0.965774,
+   "reference_encode_fps": 103.987668,
+   "vheng_encode_multiple": 1.95284,
    "vheng_faster_encode": 1,
-   "vheng_decode_s": 15.277952,
+   "vheng_decode_s": 12.07641,
+   "vheng_decode_mean_s": 1.725201,
+   "vheng_decode_fps": 58.212664,
    "reference_decode_s": 5.616613,
-   "vheng_decode_multiple": 2.720136,
+   "reference_decode_mean_s": 0.802373,
+   "reference_decode_fps": 125.164401,
+   "vheng_decode_multiple": 2.150123,
    "vheng_faster_decode": 1
   },
   {
    "collection": "10-bit 420",
    "reference": "x264",
    "inputs": 7,
+   "frames": 703,
    "vheng_smaller": 7,
    "vheng_bytes": 323808474,
    "reference_bytes": 339956528,
    "saved_bytes": 16148054,
    "saved_pct": 4.750035,
-   "vheng_encode_s": 13.149357,
+   "band": "<386",
+   "vheng_encode_s": 13.20201,
+   "vheng_encode_mean_s": 1.886001,
+   "vheng_encode_fps": 53.249467,
    "reference_encode_s": 7.220749,
-   "vheng_encode_multiple": 1.821052,
+   "reference_encode_mean_s": 1.031536,
+   "reference_encode_fps": 97.358321,
+   "vheng_encode_multiple": 1.828344,
    "vheng_faster_encode": 2,
-   "vheng_decode_s": 15.277952,
+   "vheng_decode_s": 12.07641,
+   "vheng_decode_mean_s": 1.725201,
+   "vheng_decode_fps": 58.212664,
    "reference_decode_s": 4.056383,
-   "vheng_decode_multiple": 3.766398,
+   "reference_decode_mean_s": 0.579483,
+   "reference_decode_fps": 173.307106,
+   "vheng_decode_multiple": 2.977138,
    "vheng_faster_decode": 1
   },
   {
    "collection": "10-bit 422",
    "reference": "FFV1",
    "inputs": 2,
+   "frames": 192,
    "vheng_smaller": 2,
    "vheng_bytes": 171898029,
    "reference_bytes": 187583048,
    "saved_bytes": 15685019,
    "saved_pct": 8.36164,
-   "vheng_encode_s": 5.357155,
+   "band": "<386",
+   "vheng_encode_s": 5.416148,
+   "vheng_encode_mean_s": 2.708074,
+   "vheng_encode_fps": 35.449548,
    "reference_encode_s": 2.482185,
-   "vheng_encode_multiple": 2.158242,
+   "reference_encode_mean_s": 1.241092,
+   "reference_encode_fps": 77.351205,
+   "vheng_encode_multiple": 2.182008,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 6.277159,
+   "vheng_decode_s": 4.820979,
+   "vheng_decode_mean_s": 2.41049,
+   "vheng_decode_fps": 39.825936,
    "reference_decode_s": 2.932298,
-   "vheng_decode_multiple": 2.140696,
+   "reference_decode_mean_s": 1.466149,
+   "reference_decode_fps": 65.477656,
+   "vheng_decode_multiple": 1.644096,
    "vheng_faster_decode": 0
   },
   {
    "collection": "10-bit 422",
    "reference": "x264",
    "inputs": 2,
+   "frames": 192,
    "vheng_smaller": 2,
    "vheng_bytes": 171898029,
    "reference_bytes": 189687169,
    "saved_bytes": 17789140,
    "saved_pct": 9.378146,
-   "vheng_encode_s": 5.357155,
+   "band": "<386",
+   "vheng_encode_s": 5.416148,
+   "vheng_encode_mean_s": 2.708074,
+   "vheng_encode_fps": 35.449548,
    "reference_encode_s": 3.414953,
-   "vheng_encode_multiple": 1.568735,
+   "reference_encode_mean_s": 1.707477,
+   "reference_encode_fps": 56.223321,
+   "vheng_encode_multiple": 1.58601,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 6.277159,
+   "vheng_decode_s": 4.820979,
+   "vheng_decode_mean_s": 2.41049,
+   "vheng_decode_fps": 39.825936,
    "reference_decode_s": 2.122837,
-   "vheng_decode_multiple": 2.956967,
+   "reference_decode_mean_s": 1.061419,
+   "reference_decode_fps": 90.445004,
+   "vheng_decode_multiple": 2.271008,
    "vheng_faster_decode": 0
   },
   {
    "collection": "16-bit grayscale",
    "reference": "FFV1",
-   "inputs": 7,
-   "vheng_smaller": 7,
-   "vheng_bytes": 302154315,
-   "reference_bytes": 344283305,
-   "saved_bytes": 42128990,
-   "saved_pct": 12.236722,
-   "vheng_encode_s": 7.683295,
-   "reference_encode_s": 7.280745,
-   "vheng_encode_multiple": 1.05529,
+   "inputs": 2,
+   "frames": 222,
+   "vheng_smaller": 2,
+   "vheng_bytes": 9992821,
+   "reference_bytes": 10697050,
+   "saved_bytes": 704229,
+   "saved_pct": 6.583394,
+   "band": "<386",
+   "vheng_encode_s": 0.492438,
+   "vheng_encode_mean_s": 0.246219,
+   "vheng_encode_fps": 450.818174,
+   "reference_encode_s": 0.239229,
+   "reference_encode_mean_s": 0.119614,
+   "reference_encode_fps": 927.981139,
+   "vheng_encode_multiple": 2.058438,
+   "vheng_faster_encode": 0,
+   "vheng_decode_s": 0.427355,
+   "vheng_decode_mean_s": 0.213677,
+   "vheng_decode_fps": 519.474442,
+   "reference_decode_s": 0.246401,
+   "reference_decode_mean_s": 0.123201,
+   "reference_decode_fps": 900.970369,
+   "vheng_decode_multiple": 1.734388,
+   "vheng_faster_decode": 0
+  },
+  {
+   "collection": "16-bit grayscale",
+   "reference": "FFV1",
+   "inputs": 5,
+   "frames": 2358,
+   "vheng_smaller": 5,
+   "vheng_bytes": 292161494,
+   "reference_bytes": 333586255,
+   "saved_bytes": 41424761,
+   "saved_pct": 12.418006,
+   "band": "386+",
+   "vheng_encode_s": 7.235097,
+   "vheng_encode_mean_s": 1.447019,
+   "vheng_encode_fps": 325.911318,
+   "reference_encode_s": 7.041516,
+   "reference_encode_mean_s": 1.408303,
+   "reference_encode_fps": 334.87107,
+   "vheng_encode_multiple": 1.027491,
    "vheng_faster_encode": 1,
-   "vheng_decode_s": 8.011946,
-   "reference_decode_s": 4.723087,
-   "vheng_decode_multiple": 1.696337,
+   "vheng_decode_s": 6.233316,
+   "vheng_decode_mean_s": 1.246663,
+   "vheng_decode_fps": 378.289822,
+   "reference_decode_s": 4.476686,
+   "reference_decode_mean_s": 0.895337,
+   "reference_decode_fps": 526.728924,
+   "vheng_decode_multiple": 1.392395,
    "vheng_faster_decode": 0
   },
   {
    "collection": "16-bit grayscale",
    "reference": "JPEG XL 9",
-   "inputs": 7,
-   "vheng_smaller": 5,
-   "vheng_bytes": 302154315,
-   "reference_bytes": 310550206,
-   "saved_bytes": 8395891,
-   "saved_pct": 2.703554,
-   "vheng_encode_s": 7.683295,
-   "reference_encode_s": 600.421454,
-   "vheng_encode_multiple": 0.012797,
-   "vheng_faster_encode": 7,
-   "vheng_decode_s": 8.011946,
-   "reference_decode_s": 31.423266,
-   "vheng_decode_multiple": 0.254969,
-   "vheng_faster_decode": 7
+   "inputs": 2,
+   "frames": 222,
+   "vheng_smaller": 2,
+   "vheng_bytes": 9992821,
+   "reference_bytes": 10331843,
+   "saved_bytes": 339022,
+   "saved_pct": 3.281331,
+   "band": "<386",
+   "vheng_encode_s": 0.492438,
+   "vheng_encode_mean_s": 0.246219,
+   "vheng_encode_fps": 450.818174,
+   "reference_encode_s": 28.164,
+   "reference_encode_mean_s": 14.082,
+   "reference_encode_fps": 7.882403,
+   "vheng_encode_multiple": 0.017485,
+   "vheng_faster_encode": 2,
+   "vheng_decode_s": 0.427355,
+   "vheng_decode_mean_s": 0.213677,
+   "vheng_decode_fps": 519.474442,
+   "reference_decode_s": 2.063,
+   "reference_decode_mean_s": 1.0315,
+   "reference_decode_fps": 107.610276,
+   "vheng_decode_multiple": 0.207152,
+   "vheng_faster_decode": 2
+  },
+  {
+   "collection": "16-bit grayscale",
+   "reference": "JPEG XL 9",
+   "inputs": 5,
+   "frames": 2358,
+   "vheng_smaller": 3,
+   "vheng_bytes": 292161494,
+   "reference_bytes": 300218363,
+   "saved_bytes": 8056869,
+   "saved_pct": 2.68367,
+   "band": "386+",
+   "vheng_encode_s": 7.235097,
+   "vheng_encode_mean_s": 1.447019,
+   "vheng_encode_fps": 325.911318,
+   "reference_encode_s": 572.257454,
+   "reference_encode_mean_s": 114.451491,
+   "reference_encode_fps": 4.120523,
+   "vheng_encode_multiple": 0.012643,
+   "vheng_faster_encode": 5,
+   "vheng_decode_s": 6.233316,
+   "vheng_decode_mean_s": 1.246663,
+   "vheng_decode_fps": 378.289822,
+   "reference_decode_s": 29.360266,
+   "reference_decode_mean_s": 5.872053,
+   "reference_decode_fps": 80.312624,
+   "vheng_decode_multiple": 0.212304,
+   "vheng_faster_decode": 5
   },
   {
    "collection": "8-bit 420",
    "reference": "FFV1",
-   "inputs": 11,
-   "vheng_smaller": 11,
-   "vheng_bytes": 779377770,
-   "reference_bytes": 830478304,
-   "saved_bytes": 51100534,
-   "saved_pct": 6.153145,
-   "vheng_encode_s": 40.474849,
-   "reference_encode_s": 15.424683,
-   "vheng_encode_multiple": 2.624031,
+   "inputs": 10,
+   "frames": 960,
+   "vheng_smaller": 10,
+   "vheng_bytes": 581601722,
+   "reference_bytes": 617308329,
+   "saved_bytes": 35706607,
+   "saved_pct": 5.784242,
+   "band": "<386",
+   "vheng_encode_s": 33.955692,
+   "vheng_encode_mean_s": 3.395569,
+   "vheng_encode_fps": 28.272138,
+   "reference_encode_s": 11.259987,
+   "reference_encode_mean_s": 1.125999,
+   "reference_encode_fps": 85.257647,
+   "vheng_encode_multiple": 3.015607,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 44.170541,
-   "reference_decode_s": 19.767642,
-   "vheng_decode_multiple": 2.234487,
+   "vheng_decode_s": 33.241815,
+   "vheng_decode_mean_s": 3.324182,
+   "vheng_decode_fps": 28.87929,
+   "reference_decode_s": 13.528552,
+   "reference_decode_mean_s": 1.352855,
+   "reference_decode_fps": 70.961031,
+   "vheng_decode_multiple": 2.45716,
+   "vheng_faster_decode": 0
+  },
+  {
+   "collection": "8-bit 420",
+   "reference": "FFV1",
+   "inputs": 1,
+   "frames": 398,
+   "vheng_smaller": 1,
+   "vheng_bytes": 197776048,
+   "reference_bytes": 213169975,
+   "saved_bytes": 15393927,
+   "saved_pct": 7.221433,
+   "band": "386+",
+   "vheng_encode_s": 6.466958,
+   "vheng_encode_mean_s": 6.466958,
+   "vheng_encode_fps": 61.543619,
+   "reference_encode_s": 4.164696,
+   "reference_encode_mean_s": 4.164696,
+   "reference_encode_fps": 95.565199,
+   "vheng_encode_multiple": 1.552804,
+   "vheng_faster_encode": 0,
+   "vheng_decode_s": 4.57032,
+   "vheng_decode_mean_s": 4.57032,
+   "vheng_decode_fps": 87.083618,
+   "reference_decode_s": 6.23909,
+   "reference_decode_mean_s": 6.23909,
+   "reference_decode_fps": 63.791354,
+   "vheng_decode_multiple": 0.73253,
    "vheng_faster_decode": 1
   },
   {
    "collection": "8-bit 420",
    "reference": "x264",
-   "inputs": 11,
-   "vheng_smaller": 11,
-   "vheng_bytes": 779377770,
-   "reference_bytes": 901758751,
-   "saved_bytes": 122380981,
-   "saved_pct": 13.571366,
-   "vheng_encode_s": 40.474849,
-   "reference_encode_s": 26.351584,
-   "vheng_encode_multiple": 1.535955,
+   "inputs": 10,
+   "frames": 960,
+   "vheng_smaller": 10,
+   "vheng_bytes": 581601722,
+   "reference_bytes": 691023160,
+   "saved_bytes": 109421438,
+   "saved_pct": 15.834699,
+   "band": "<386",
+   "vheng_encode_s": 33.955692,
+   "vheng_encode_mean_s": 3.395569,
+   "vheng_encode_fps": 28.272138,
+   "reference_encode_s": 19.964795,
+   "reference_encode_mean_s": 1.996479,
+   "reference_encode_fps": 48.084641,
+   "vheng_encode_multiple": 1.700778,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 44.170541,
-   "reference_decode_s": 9.79757,
-   "vheng_decode_multiple": 4.508316,
+   "vheng_decode_s": 33.241815,
+   "vheng_decode_mean_s": 3.324182,
+   "vheng_decode_fps": 28.87929,
+   "reference_decode_s": 8.289289,
+   "reference_decode_mean_s": 0.828929,
+   "reference_decode_fps": 115.812104,
+   "vheng_decode_multiple": 4.010213,
+   "vheng_faster_decode": 0
+  },
+  {
+   "collection": "8-bit 420",
+   "reference": "x264",
+   "inputs": 1,
+   "frames": 398,
+   "vheng_smaller": 1,
+   "vheng_bytes": 197776048,
+   "reference_bytes": 210735591,
+   "saved_bytes": 12959543,
+   "saved_pct": 6.14967,
+   "band": "386+",
+   "vheng_encode_s": 6.466958,
+   "vheng_encode_mean_s": 6.466958,
+   "vheng_encode_fps": 61.543619,
+   "reference_encode_s": 6.386789,
+   "reference_encode_mean_s": 6.386789,
+   "reference_encode_fps": 62.316134,
+   "vheng_encode_multiple": 1.012552,
+   "vheng_faster_encode": 0,
+   "vheng_decode_s": 4.57032,
+   "vheng_decode_mean_s": 4.57032,
+   "vheng_decode_fps": 87.083618,
+   "reference_decode_s": 1.508281,
+   "reference_decode_mean_s": 1.508281,
+   "reference_decode_fps": 263.876559,
+   "vheng_decode_multiple": 3.030152,
    "vheng_faster_decode": 0
   },
   {
    "collection": "8-bit 422",
    "reference": "FFV1",
    "inputs": 10,
+   "frames": 960,
    "vheng_smaller": 10,
    "vheng_bytes": 613752223,
    "reference_bytes": 658499827,
    "saved_bytes": 44747604,
    "saved_pct": 6.795386,
-   "vheng_encode_s": 33.998104,
+   "band": "<386",
+   "vheng_encode_s": 34.043484,
+   "vheng_encode_mean_s": 3.404348,
+   "vheng_encode_fps": 28.199229,
    "reference_encode_s": 12.921009,
-   "vheng_encode_multiple": 2.631227,
+   "reference_encode_mean_s": 1.292101,
+   "reference_encode_fps": 74.297603,
+   "vheng_encode_multiple": 2.634739,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 39.605054,
+   "vheng_decode_s": 33.693284,
+   "vheng_decode_mean_s": 3.369328,
+   "vheng_decode_fps": 28.492325,
    "reference_decode_s": 15.497003,
-   "vheng_decode_multiple": 2.555659,
+   "reference_decode_mean_s": 1.5497,
+   "reference_decode_fps": 61.947462,
+   "vheng_decode_multiple": 2.174181,
    "vheng_faster_decode": 0
   },
   {
    "collection": "8-bit 422",
    "reference": "x264",
    "inputs": 10,
+   "frames": 960,
    "vheng_smaller": 10,
    "vheng_bytes": 613752223,
    "reference_bytes": 767620825,
    "saved_bytes": 153868602,
    "saved_pct": 20.044871,
-   "vheng_encode_s": 33.998104,
+   "band": "<386",
+   "vheng_encode_s": 34.043484,
+   "vheng_encode_mean_s": 3.404348,
+   "vheng_encode_fps": 28.199229,
    "reference_encode_s": 22.018707,
-   "vheng_encode_multiple": 1.544055,
+   "reference_encode_mean_s": 2.201871,
+   "reference_encode_fps": 43.59929,
+   "vheng_encode_multiple": 1.546116,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 39.605054,
+   "vheng_decode_s": 33.693284,
+   "vheng_decode_mean_s": 3.369328,
+   "vheng_decode_fps": 28.492325,
    "reference_decode_s": 8.789549,
-   "vheng_decode_multiple": 4.505926,
+   "reference_decode_mean_s": 0.878955,
+   "reference_decode_fps": 109.220621,
+   "vheng_decode_multiple": 3.833335,
    "vheng_faster_decode": 0
   },
   {
    "collection": "8-bit 422 pilot",
    "reference": "FFV1",
    "inputs": 2,
+   "frames": 192,
    "vheng_smaller": 2,
    "vheng_bytes": 135116885,
    "reference_bytes": 146238646,
    "saved_bytes": 11121761,
    "saved_pct": 7.605213,
-   "vheng_encode_s": 7.001673,
+   "band": "<386",
+   "vheng_encode_s": 6.951987,
+   "vheng_encode_mean_s": 3.475993,
+   "vheng_encode_fps": 27.618003,
    "reference_encode_s": 2.6922,
-   "vheng_encode_multiple": 2.600725,
+   "reference_encode_mean_s": 1.3461,
+   "reference_encode_fps": 71.317138,
+   "vheng_encode_multiple": 2.58227,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 8.56209,
+   "vheng_decode_s": 7.22175,
+   "vheng_decode_mean_s": 3.610875,
+   "vheng_decode_fps": 26.586354,
    "reference_decode_s": 3.198,
-   "vheng_decode_multiple": 2.677326,
+   "reference_decode_mean_s": 1.599,
+   "reference_decode_fps": 60.037523,
+   "vheng_decode_multiple": 2.258208,
    "vheng_faster_decode": 0
   },
   {
    "collection": "8-bit 422 pilot",
    "reference": "x264",
    "inputs": 2,
+   "frames": 192,
    "vheng_smaller": 2,
    "vheng_bytes": 135116885,
    "reference_bytes": 165517664,
    "saved_bytes": 30400779,
    "saved_pct": 18.36709,
-   "vheng_encode_s": 7.001673,
+   "band": "<386",
+   "vheng_encode_s": 6.951987,
+   "vheng_encode_mean_s": 3.475993,
+   "vheng_encode_fps": 27.618003,
    "reference_encode_s": 4.468686,
-   "vheng_encode_multiple": 1.56683,
+   "reference_encode_mean_s": 2.234343,
+   "reference_encode_fps": 42.96565,
+   "vheng_encode_multiple": 1.555712,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 8.56209,
+   "vheng_decode_s": 7.22175,
+   "vheng_decode_mean_s": 3.610875,
+   "vheng_decode_fps": 26.586354,
    "reference_decode_s": 1.915482,
-   "vheng_decode_multiple": 4.46994,
+   "reference_decode_mean_s": 0.957741,
+   "reference_decode_fps": 100.235868,
+   "vheng_decode_multiple": 3.7702,
    "vheng_faster_decode": 0
   },
   {
    "collection": "8-bit 444",
    "reference": "FFV1",
    "inputs": 10,
+   "frames": 960,
    "vheng_smaller": 10,
    "vheng_bytes": 633690648,
    "reference_bytes": 697614185,
    "saved_bytes": 63923537,
    "saved_pct": 9.163165,
-   "vheng_encode_s": 34.787779,
+   "band": "<386",
+   "vheng_encode_s": 35.823012,
+   "vheng_encode_mean_s": 3.582301,
+   "vheng_encode_fps": 26.798417,
    "reference_encode_s": 15.281499,
-   "vheng_encode_multiple": 2.276464,
+   "reference_encode_mean_s": 1.52815,
+   "reference_encode_fps": 62.821062,
+   "vheng_encode_multiple": 2.344208,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 40.419453,
+   "vheng_decode_s": 34.432985,
+   "vheng_decode_mean_s": 3.443299,
+   "vheng_decode_fps": 27.880243,
    "reference_decode_s": 17.99296,
-   "vheng_decode_multiple": 2.246404,
+   "reference_decode_mean_s": 1.799296,
+   "reference_decode_fps": 53.354201,
+   "vheng_decode_multiple": 1.913692,
    "vheng_faster_decode": 0
   },
   {
    "collection": "8-bit 444",
    "reference": "x264",
    "inputs": 10,
+   "frames": 960,
    "vheng_smaller": 10,
    "vheng_bytes": 633690648,
    "reference_bytes": 890053245,
    "saved_bytes": 256362597,
    "saved_pct": 28.803063,
-   "vheng_encode_s": 34.787779,
+   "band": "<386",
+   "vheng_encode_s": 35.823012,
+   "vheng_encode_mean_s": 3.582301,
+   "vheng_encode_fps": 26.798417,
    "reference_encode_s": 26.115841,
-   "vheng_encode_multiple": 1.332057,
+   "reference_encode_mean_s": 2.611584,
+   "reference_encode_fps": 36.759299,
+   "vheng_encode_multiple": 1.371697,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 40.419453,
+   "vheng_decode_s": 34.432985,
+   "vheng_decode_mean_s": 3.443299,
+   "vheng_decode_fps": 27.880243,
    "reference_decode_s": 10.122356,
-   "vheng_decode_multiple": 3.993087,
+   "reference_decode_mean_s": 1.012236,
+   "reference_decode_fps": 94.839581,
+   "vheng_decode_multiple": 3.401677,
    "vheng_faster_decode": 0
   },
   {
    "collection": "UVG 1080p",
    "reference": "FFV1",
    "inputs": 6,
+   "frames": 3600,
    "vheng_smaller": 6,
    "vheng_bytes": 3651429522,
    "reference_bytes": 3697372784,
    "saved_bytes": 45943262,
    "saved_pct": 1.242592,
-   "vheng_encode_s": 70.073511,
+   "band": "386+",
+   "vheng_encode_s": 73.979364,
+   "vheng_encode_mean_s": 12.329894,
+   "vheng_encode_fps": 48.662219,
    "reference_encode_s": 60.177453,
-   "vheng_encode_multiple": 1.164448,
+   "reference_encode_mean_s": 10.029575,
+   "reference_encode_fps": 59.82307,
+   "vheng_encode_multiple": 1.229354,
    "vheng_faster_encode": 0,
-   "vheng_decode_s": 64.769371,
+   "vheng_decode_s": 58.795259,
+   "vheng_decode_mean_s": 9.79921,
+   "vheng_decode_fps": 61.229427,
    "reference_decode_s": 54.01912,
-   "vheng_decode_multiple": 1.199008,
+   "reference_decode_mean_s": 9.003187,
+   "reference_decode_fps": 66.64307,
+   "vheng_decode_multiple": 1.088416,
    "vheng_faster_decode": 0
   },
   {
    "collection": "UVG 1080p",
    "reference": "x264",
    "inputs": 6,
+   "frames": 3600,
    "vheng_smaller": 6,
    "vheng_bytes": 3651429522,
    "reference_bytes": 3956561238,
    "saved_bytes": 305131716,
    "saved_pct": 7.712043,
-   "vheng_encode_s": 70.073511,
+   "band": "386+",
+   "vheng_encode_s": 73.979364,
+   "vheng_encode_mean_s": 12.329894,
+   "vheng_encode_fps": 48.662219,
    "reference_encode_s": 99.201724,
-   "vheng_encode_multiple": 0.706374,
+   "reference_encode_mean_s": 16.533621,
+   "reference_encode_fps": 36.289692,
+   "vheng_encode_multiple": 0.745747,
    "vheng_faster_encode": 6,
-   "vheng_decode_s": 64.769371,
+   "vheng_decode_s": 58.795259,
+   "vheng_decode_mean_s": 9.79921,
+   "vheng_decode_fps": 61.229427,
    "reference_decode_s": 30.418159,
-   "vheng_decode_multiple": 2.1293,
+   "reference_decode_mean_s": 5.069693,
+   "reference_decode_fps": 118.350358,
+   "vheng_decode_multiple": 1.9329,
    "vheng_faster_decode": 0
-  },
-  {
-   "collection": "Earlier 49",
-   "reference": "FFV1",
-   "inputs": 49,
-   "vheng_smaller": 49,
-   "vheng_bytes": 2959798344,
-   "reference_bytes": 3219242847,
-   "saved_bytes": 259444503,
-   "saved_pct": 8.059178,
-   "vheng_encode_s": 142.452212,
-   "reference_encode_s": 62.842738,
-   "vheng_encode_multiple": 2.266805,
-   "vheng_faster_encode": 2,
-   "vheng_decode_s": 162.324195,
-   "reference_decode_s": 69.727603,
-   "vheng_decode_multiple": 2.327976,
-   "vheng_faster_decode": 2
-  },
-  {
-   "collection": "Earlier 49",
-   "reference": "x264",
-   "inputs": 42,
-   "vheng_smaller": 42,
-   "vheng_bytes": 2657644029,
-   "reference_bytes": 3254594182,
-   "saved_bytes": 596950153,
-   "saved_pct": 18.341769,
-   "vheng_encode_s": 134.768917,
-   "reference_encode_s": 89.59052,
-   "vheng_encode_multiple": 1.504277,
-   "vheng_faster_encode": 2,
-   "vheng_decode_s": 154.312249,
-   "reference_decode_s": 36.804177,
-   "vheng_decode_multiple": 4.192792,
-   "vheng_faster_decode": 1
-  },
-  {
-   "collection": "Earlier 49",
-   "reference": "JPEG XL 9",
-   "inputs": 7,
-   "vheng_smaller": 5,
-   "vheng_bytes": 302154315,
-   "reference_bytes": 310550206,
-   "saved_bytes": 8395891,
-   "saved_pct": 2.703554,
-   "vheng_encode_s": 7.683295,
-   "reference_encode_s": 600.421454,
-   "vheng_encode_multiple": 0.012797,
-   "vheng_faster_encode": 7,
-   "vheng_decode_s": 8.011946,
-   "reference_decode_s": 31.423266,
-   "vheng_decode_multiple": 0.254969,
-   "vheng_faster_decode": 7
-  },
-  {
-   "collection": "All",
-   "reference": "FFV1",
-   "inputs": 55,
-   "vheng_smaller": 55,
-   "vheng_bytes": 6611227866,
-   "reference_bytes": 6916615631,
-   "saved_bytes": 305387765,
-   "saved_pct": 4.415277,
-   "vheng_encode_s": 212.525723,
-   "reference_encode_s": 123.020191,
-   "vheng_encode_multiple": 1.727568,
-   "vheng_faster_encode": 2,
-   "vheng_decode_s": 227.093566,
-   "reference_decode_s": 123.746723,
-   "vheng_decode_multiple": 1.835148,
-   "vheng_faster_decode": 2
-  },
-  {
-   "collection": "All",
-   "reference": "x264",
-   "inputs": 48,
-   "vheng_smaller": 48,
-   "vheng_bytes": 6309073551,
-   "reference_bytes": 7211155420,
-   "saved_bytes": 902081869,
-   "saved_pct": 12.509533,
-   "vheng_encode_s": 204.842428,
-   "reference_encode_s": 188.792244,
-   "vheng_encode_multiple": 1.085015,
-   "vheng_faster_encode": 8,
-   "vheng_decode_s": 219.08162,
-   "reference_decode_s": 67.222336,
-   "vheng_decode_multiple": 3.25906,
-   "vheng_faster_decode": 1
-  },
-  {
-   "collection": "All",
-   "reference": "JPEG XL 9",
-   "inputs": 7,
-   "vheng_smaller": 5,
-   "vheng_bytes": 302154315,
-   "reference_bytes": 310550206,
-   "saved_bytes": 8395891,
-   "saved_pct": 2.703554,
-   "vheng_encode_s": 7.683295,
-   "reference_encode_s": 600.421454,
-   "vheng_encode_multiple": 0.012797,
-   "vheng_faster_encode": 7,
-   "vheng_decode_s": 8.011946,
-   "reference_decode_s": 31.423266,
-   "vheng_decode_multiple": 0.254969,
-   "vheng_faster_decode": 7
   }
  ]
 }

@@ -25,9 +25,9 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 .chart+p{font-size:9.6pt}
 .guide #contents + ul li{margin:.13em}
 }
-</style></head><body class="other" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="BENCHMARKS.html">Benchmark record</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG Format 50 · Stream and operating reference</h1>
-<p><strong>Format 50 · Windows x64 · User build F829E00B · 18 December 2026</strong></p>
-<p>Executable SHA-256 <code>f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66</code></p>
+@media print{ .bench .tight table{font-size:8.3pt} .bench .tight td,.bench .tight th{padding:.25em .36em} .technical #contents + ul li{margin:.12em} #test-video-2--2560-frames,#test-video-3--3182-frames{break-before:page} } @media print{.technical #contents+ul li{margin:.04em}.technical #contents+ul{font-size:9.6pt}.bench h1+ p{margin-top:0}}</style></head><body class="other" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="BENCHMARKS.html">Benchmark record</a><a href="8K.html">8K supplement</a><a href="RELEASE-NOTES.html">Release notes</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG Format 50 · Stream and operating reference</h1>
+<p><strong>Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026</strong></p>
+<p>Executable SHA-256 <code>a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9</code></p>
 <p>Frame and sample indices start at zero. Packet sizes are in bytes. See the <a href="TECHNICAL-MANUAL.html">technical manual</a> for validation, implementation details and measured results.</p>
 <h2 id="contents">Contents</h2>
 <ul class="toc">
@@ -43,6 +43,7 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 <li><a href="#10-parallel-reconstruction-throughput-and-memory">10. Parallel reconstruction, throughput and memory</a></li>
 </ul>
 <h2 id="1-release-identity-and-reconstruction-contract"><a class="return" href="#top">Back to top</a>1. Release identity and reconstruction contract</h2>
+<p>The <a href="RELEASE-NOTES.html">RC6 verification report</a> identifies the tested build and sample sets.</p>
 <div class="tw" tabindex="0"><table>
 <thead>
 <tr>
@@ -461,12 +462,17 @@ Get-FileHash 'depth.yuv','restored.yuv' -Algorithm SHA256
 <h3 id="error-direction-and-sign">Error direction and sign</h3>
 <p>Infer the sign when the magnitude fits on only one side of P. Otherwise use a sign context with the current absolute key and order. Write l and t for the signs of the reconstructed left and above errors, each in {−1, 0, +1}. Define direction as −1 for negative K and +1 otherwise. The sign slot is 4 + direction × (l + 3t). These nine slots distinguish the two neighbours independently and share mirrored gradient situations.</p>
 <p>The label is one when the actual error is negative, inverted if the expected direction is negative. On the first plane, two matching nonzero neighbour signs establish that direction. In every other case use the gradient direction. A spatial first-plane interior with L = T, D different from L and P = L uses the fitted odds from TieOdds.hpp for orders below eight. The index is 2 × (8 × abs(K) + e) plus the indicator for matching nonzero signs. With odds W, underlying counts z and o give the temporary zero count round(1023 × 65536z / (65536z + Wo)), clamped to 1–1022. The other count completes the total of 1,023. Unity odds use the original pair directly. Only the underlying pair keeps the observed label for subsequent samples.</p>
+<h3 id="rc6-decoder-implementation">RC6 decoder implementation</h3>
+<p>The first plane of 8-bit and 10-bit video uses one lookup for the two diagonal gradient contributions. Each entry contains the weighted diagonal term for the error key and the corresponding term for the zero key. Both keys reuse the axial terms. Border contexts and the causal neighbourhood are unchanged.</p>
+<p>For a known nonzero video luma error, the first magnitude decision distinguishes one from at least two. An error of magnitude one proceeds to the existing sign rule. A larger error resumes the exponent loop at the second decision. This preserves the sample bound, probability update sequence and packet order. Native 16-bit and palette decoding retain their bounded magnitude loop.</p>
 <h3 id="starting-probabilities-and-updates">Starting probabilities and updates</h3>
 <p>Each component begins a group with independent integer count pairs. Priors.hpp supplies packed high-nibble zero counts and low-nibble one counts. The zero banks come first, then exponent, suffix and sign priors for orders 0–7 per key, then the first-plane early-magnitude priors. Higher orders begin at 1 and 1. The two matching-sign slots 0 and 8 on the first plane start from the shared-sign priors. All three later magnitude bands begin from the same exponent prior for their key and order. Busy and quiet first-decision histories have identical starts. Zero bands inherit the same base prior.</p>
 <p>For first-plane zero indices with F = 0, initialize the two parity cases from the same odds. Combine the two original horizontal cases at the specified vertical activity. Round the resulting zero frequency to a total of 16, limiting the zero count to 1–15. All other initial base counts are taken directly from the tables. The exact integer expressions are in detail/spatial/Values.hpp.</p>
 <p>For each coded decision increment the selected count. At a total of 1,024, replace each count c by floor((c+1)/2). First-plane hit decisions and the first two magnitude thresholds on any plane shorten at 256 using the same rounding. Suffix and sign counts use the ordinary limit. Probability histories persist across frames within the group. Range state restarts with each packet.</p>
+<p>RC6 stores the zero count Z and total N in two unsigned 16-bit fields. The one count is N − Z. For decoded bit b, first compute N′ = N + 1 and Z′ = Z + (1 − b) in wide arithmetic. When the threshold is reached, both original counts must round up independently. The equivalent total is floor(N′ / 2) + ((Z′ OR N′) AND 1). Compute that total before replacing Z′ with floor((Z′ + 1) / 2).</p>
 <h3 id="byte-range-coding-and-termination">Byte range coding and termination</h3>
-<p>Use a 32-bit width initially 4,294,967,295 and a 64-bit low accumulator initially zero. Before a decision the width is at least 2^24. The exact split is floor(width × z / (z + o)). Both directions compute this quotient with an upward-rounded 64-bit reciprocal and a double-width product. Both outcomes have positive width. The implementation is in VHENG_Entropy.hpp and IntervalSplit.hpp.</p>
+<p>The RC6 decoder inlines the arithmetic decision. It selects the lower or upper interval with an unsigned mask derived from the comparison. The interval arithmetic, bounded input cursor and termination checks are unchanged.</p>
+<p>Use a 32-bit width initially 4,294,967,295 and a 64-bit low accumulator initially zero. Before a decision the width is at least 2^24. The exact split is floor(width × Z / N). Both directions compute this quotient with an upward-rounded 64-bit reciprocal and a double-width product. Both outcomes have positive width. The implementation is in VHENG_Entropy.hpp and IntervalSplit.hpp.</p>
 <div class="tw" tabindex="0"><table>
 <thead>
 <tr>

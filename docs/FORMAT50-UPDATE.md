@@ -1,10 +1,10 @@
 # VHENG input formats and implementation notes
 
-**Format 50 · Windows x64 · User build F829E00B · 18 December 2026**
+**Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026**
 
-Executable SHA-256 `f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66`
+Executable SHA-256 `a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9`
 
-This reference covers the installed program. For file syntax use the [stream specification](FORMAT_CURRENT.md). For measurements use the [benchmark report](BENCHMARKS.html).
+This reference covers the installed program. For file syntax use the [stream specification](FORMAT_CURRENT.md). See the [RC6 checks](RELEASE-NOTES.md) and the [RC6 benchmark report](BENCHMARKS.html).
 
 ## Using the build
 
@@ -131,4 +131,3 @@ GCC's x86 feature check includes operating-system support for the required regis
 | Fractional scoring and warp | Shared integer bilinear interpolation. AVX2 handles eight positions and AVX-512 handles sixteen. The scalar path covers edges. |
 
 See the [build log](BUILD_RESULT.txt) for the independent interpolation and range-coder checks. Build validation and timing trials answer different questions. The processor paths were tested separately during development. The release benchmark uses automatic dispatch.
-

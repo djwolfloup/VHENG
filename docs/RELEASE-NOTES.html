@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHENG · Format 50 RC6</title><style>*{box-sizing:border-box}
+:root{font:16px/1.54 "Segoe UI",Arial,sans-serif;color:#132c3b;background:#f3f6f7;font-variant-numeric:tabular-nums}
+body{margin:0}main,nav{max-width:1050px;margin:auto;background:white;padding:30px 5vw}nav{padding-top:14px;padding-bottom:15px;display:flex;gap:18px;flex-wrap:wrap;border-top:5px solid #027769;border-bottom:1px solid #c4d6de;font-weight:600;font-size:.91em}
+h1,h2,h3{line-height:1.22;break-after:avoid;color:#12344c}h1{margin:0 0 .3em;font-size:2rem;letter-spacing:-.03em}h1+p{margin:0;color:#006a62}h2{border-top:1px solid #9cb8bf;margin:2.25em 0 .6em;padding-top:.65em;font-size:1.52rem}h3{font-size:1.19em;margin:1.55em 0 .55em}
+p,ol,ul,pre,figure,.tw{margin:.68em 0 .95em}p,li{overflow-wrap:anywhere;widows:2;orphans:2}li{margin:.3em 0}ul,ol{padding-left:1.5em}a{color:#07588a;text-underline-offset:.15em}a:focus-visible{outline:3px solid #137559}
+.return{float:right;font-size:.6em;line-height:2;color:#335d66}pre,code{font:.94em/1.48 Consolas,"Courier New",monospace;overflow-wrap:anywhere}code{color:#124865}pre{padding:.7em .9em;background:#f0f6f7;white-space:pre-wrap;border-left:3px solid #17827a;break-inside:avoid}pre code{font:inherit}figure,.tw{overflow:auto}figure img{width:100%;min-width:720px;display:block;height:auto}
+table{width:100%;border-collapse:collapse;font-size:.92em;line-height:1.35;text-align:left}td,th{padding:.53em .6em;vertical-align:top;border-bottom:1px solid #cddbe0}th{background:#e5eef3;color:#14354a;border-color:#91a9b8}tr,figure{break-inside:avoid}td[style*="right"]{white-space:nowrap}tr:hover{background:#f4f9fa}
+@media(max-width:640px){main{padding:19px}table{min-width:570px}h1{font-size:1.65em}nav{gap:8px 16px}}
+@page{size:A4;margin:16mm 15mm 17mm}
+@media print{
+:root{font:10.35pt/1.365 Arial,sans-serif;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+nav,.return{display:none}body,main{margin:0;padding:0;max-width:none}a{text-decoration:none;color:inherit}
+h1{font-size:22pt}h2{font-size:15pt;margin:1.45em 0 .55em}h3{font-size:11.7pt;margin:1em 0 .5em}
+p,ol,ul,.tw,figure,pre{margin:.53em 0 .76em}li{margin:.2em 0}
+pre{font:9pt/1.32 Consolas,monospace}p code,td code{font-size:.89em}
+figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-height:1.25;min-width:0}td,th{padding:.34em .39em}th,td{overflow-wrap:anywhere}
+.page{break-before:page;margin-top:0;padding-top:0;border:none}
+.toc{break-inside:avoid}
+.tight table{font-size:8.35pt}
+.technical .tw,.guide .tw{break-inside:avoid}
+.bench .tw{break-inside:avoid}
+.bench .wide table{font-size:8.45pt}
+.bench h3:has(+.tw){break-after:avoid}
+.chart+p,.chart+p+p,.chart+figure{break-before:avoid}
+.chart+p{font-size:9.6pt}
+.guide #contents + ul li{margin:.13em}
+}
+@media print{ .bench .tight table{font-size:8.3pt} .bench .tight td,.bench .tight th{padding:.25em .36em} .technical #contents + ul li{margin:.12em} #test-video-2--2560-frames,#test-video-3--3182-frames{break-before:page} } @media print{.technical #contents+ul li{margin:.04em}.technical #contents+ul{font-size:9.6pt}.bench h1+ p{margin-top:0}}</style></head><body class="other" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="BENCHMARKS.html">Benchmark record</a><a href="8K.html">8K supplement</a><a href="FORMAT_CURRENT.html">Stream reference</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG · Format 50 RC6</h1>
+<p><strong>Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026</strong></p>
+<p>Executable SHA-256 <code>a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9</code></p>
+<p>RC6 updates the lossless decoder. It preserves the Format 50 archive grammar, 48-frame groups, physical-core scheduling, input layouts and command line. The normal Windows executable has developer instrumentation disabled.</p>
+<h2 id="seven-1080p-videos-with-at-least-386-frames"><a class="return" href="#top">Back to top</a>Seven 1080p videos with at least 386 frames</h2>
+<p><strong>VHENG RC6 produced the smallest archive on all seven videos.</strong> Across 3,998 frames, it used <strong>1.57% fewer bytes than FFV1</strong> and <strong>7.63% fewer than lossless x264</strong>.</p>
+<figure><img alt="Total archive size and mean encode and decode seconds for the seven 1080p videos" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDk2IDMyOCIgd2lkdGg9IjEwOTYiIGhlaWdodD0iMzI4IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+PHRpdGxlIGlkPSJ0aXRsZSI+U2V2ZW4gMTA4MHAgdmlkZW9zLCAzLDk5OCBmcmFtZXM8L3RpdGxlPjxkZXNjIGlkPSJkZXNjIj5SQzYgcHJvZHVjZWQgdGhlIHNtYWxsZXN0IGZpbGUgb24gYWxsIHNldmVuLiBNZWFuIGRlY29kZSB0aW1lIHdhcyA5LjA1MiBzZWNvbmRzIGZvciBSQzYsIDguNjA4IGZvciBGRlYxIGFuZCA0LjU2MSBmb3IgbG9zc2xlc3MgeDI2NC4gRWFjaCBjb2x1bW4gc3RhcnRzIGF0IHplcm8uIExvd2VyIGlzIGJldHRlci48L2Rlc2M+PHJlY3Qgd2lkdGg9IjEwOTYiIGhlaWdodD0iMzI4IiByeD0iMTIiIGZpbGw9IiNmMWY2ZjQiLz48ZyBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBzdHlsZT0iZm9udC12YXJpYW50LW51bWVyaWM6dGFidWxhci1udW1zIj48dGV4dCB4PSIyNCIgeT0iMzciIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+NyB2aWRlb3MgICAvICAgMyw5OTggZnJhbWVzPC90ZXh0Pjx0ZXh0IHg9IjEwNzAiIHk9IjM3IiBmaWxsPSIjMzY1ZTU4IiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0iZW5kIj4xOTIwIMOXIDEwODAgICAgIMK3ICAgICA4LWJpdCA0OjI6MCAgICAgwrcgICAgIDM4NisgZnJhbWVzIHBlciBmaWxlPC90ZXh0PjxwYXRoIHN0cm9rZT0iI2I2Y2VjOCIgZD0iTTI0IDU2SDEwNzJNMjQgMjcwSDEwNzIiLz48dGV4dCB4PSIyMTYiIHk9Ijg5IiBmaWxsPSIjMzU1NTRmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPlRvdGFsIHNpemUsIEdCPC90ZXh0Pjx0ZXh0IHg9IjUwOCIgeT0iODkiIGZpbGw9IiMzNTU1NGYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJzdGFydCI+TWVhbiBlbmNvZGUsIHM8L3RleHQ+PHRleHQgeD0iODAwIiB5PSI4OSIgZmlsbD0iIzM1NTU0ZiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjY1MCIgdGV4dC1hbmNob3I9InN0YXJ0Ij5NZWFuIGRlY29kZSwgczwvdGV4dD48dGV4dCB4PSIyNSIgeT0iMTMzIiBmaWxsPSIjMDA3MjVkIiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPlZIRU5HIFJDNjwvdGV4dD48cmVjdCB4PSIyMTYiIHk9IjExOSIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjIxNiIgeT0iMTE5IiB3aWR0aD0iMTYwLjcxOSIgaGVpZ2h0PSIxNiIgZmlsbD0iIzAwNzI1ZCIvPjx0ZXh0IHg9IjQ2OCIgeT0iMTM0IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj4zLjg0OTwvdGV4dD48cmVjdCB4PSI1MDgiIHk9IjExOSIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjUwOCIgeT0iMTE5IiB3aWR0aD0iMTMyLjU2OCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzAwNzI1ZCIvPjx0ZXh0IHg9Ijc2MCIgeT0iMTM0IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj4xMS40OTI8L3RleHQ+PHJlY3QgeD0iODAwIiB5PSIxMTkiIHdpZHRoPSIxNzQiIGhlaWdodD0iMTYiIGZpbGw9IiNkOGU1ZTIiLz48cmVjdCB4PSI4MDAiIHk9IjExOSIgd2lkdGg9IjE3NC4wMDAiIGhlaWdodD0iMTYiIGZpbGw9IiMwMDcyNWQiLz48dGV4dCB4PSIxMDUyIiB5PSIxMzQiIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJlbmQiPjkuMDUyPC90ZXh0Pjx0ZXh0IHg9IjI1IiB5PSIxODciIGZpbGw9IiMzODY1OTkiIGZvbnQtc2l6ZT0iMjEiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+RkZWMTwvdGV4dD48cmVjdCB4PSIyMTYiIHk9IjE3MyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjIxNiIgeT0iMTczIiB3aWR0aD0iMTYzLjI4MCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzM4NjU5OSIvPjx0ZXh0IHg9IjQ2OCIgeT0iMTg4IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj4zLjkxMTwvdGV4dD48cmVjdCB4PSI1MDgiIHk9IjE3MyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjUwOCIgeT0iMTczIiB3aWR0aD0iMTA2LjAzMCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzM4NjU5OSIvPjx0ZXh0IHg9Ijc2MCIgeT0iMTg4IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj45LjE5MjwvdGV4dD48cmVjdCB4PSI4MDAiIHk9IjE3MyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjgwMCIgeT0iMTczIiB3aWR0aD0iMTY1LjQ2NyIgaGVpZ2h0PSIxNiIgZmlsbD0iIzM4NjU5OSIvPjx0ZXh0IHg9IjEwNTIiIHk9IjE4OCIgZmlsbD0iIzE2MzYzMiIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjY1MCIgdGV4dC1hbmNob3I9ImVuZCI+OC42MDg8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI0MSIgZmlsbD0iI2E1NTUyMCIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij54MjY0IGxvc3NsZXNzPC90ZXh0PjxyZWN0IHg9IjIxNiIgeT0iMjI3IiB3aWR0aD0iMTc0IiBoZWlnaHQ9IjE2IiBmaWxsPSIjZDhlNWUyIi8+PHJlY3QgeD0iMjE2IiB5PSIyMjciIHdpZHRoPSIxNzQuMDAwIiBoZWlnaHQ9IjE2IiBmaWxsPSIjYTU1NTIwIi8+PHRleHQgeD0iNDY4IiB5PSIyNDIiIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJlbmQiPjQuMTY3PC90ZXh0PjxyZWN0IHg9IjUwOCIgeT0iMjI3IiB3aWR0aD0iMTc0IiBoZWlnaHQ9IjE2IiBmaWxsPSIjZDhlNWUyIi8+PHJlY3QgeD0iNTA4IiB5PSIyMjciIHdpZHRoPSIxNzQuMDAwIiBoZWlnaHQ9IjE2IiBmaWxsPSIjYTU1NTIwIi8+PHRleHQgeD0iNzYwIiB5PSIyNDIiIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJlbmQiPjE1LjA4NDwvdGV4dD48cmVjdCB4PSI4MDAiIHk9IjIyNyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjgwMCIgeT0iMjI3IiB3aWR0aD0iODcuNjY5IiBoZWlnaHQ9IjE2IiBmaWxsPSIjYTU1NTIwIi8+PHRleHQgeD0iMTA1MiIgeT0iMjQyIiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj40LjU2MTwvdGV4dD48dGV4dCB4PSIyNSIgeT0iMzA1IiBmaWxsPSIjMzU1NTRmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNTAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPkxvd2VyIGlzIGJldHRlciBpbiBlYWNoIGNvbHVtbi4gVGltZXMgYXZlcmFnZSB0aHJlZS1ydW4gbWVkaWFucyBwZXIgZmlsZS48L3RleHQ+PHRleHQgeD0iMTA2OCIgeT0iMzA1IiBmaWxsPSIjMzU1NTRmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0iZW5kIj5JbnRlbCBDb3JlIGk5LTExOTAwSzwvdGV4dD48L2c+PC9zdmc+"/></figure>
+<p>RC6 took <strong>5.16% longer to decode than FFV1</strong> on average across the seven videos.</p>
+<p>These are all seven videos with at least 386 frames in the main suite. The 398-frame camera recording and six 600-frame UVG clips are 8-bit 4:2:0. The comparison averages three-run medians per input on an Intel Core i9-11900K. FFV1 ran in earlier sessions on the same host. The two 8K recordings have a separate report.</p>
+<p><a href="VIDEO-386.pdf">Seven-video brief</a> · <a href="VIDEO-386.csv">Per-file results</a> · <a href="BENCHMARKS.html">Full comparison</a> · <a href="8K.html">8K supplement</a></p>
+<h2 id="decoder-changes"><a class="return" href="#top">Back to top</a>Decoder changes</h2>
+<ul>
+<li>Store the zero count and total in each four-byte probability entry. The arithmetic coder can use the total directly when splitting its interval.</li>
+<li>Inline the interval decision and use a mask to select the next offset and width.</li>
+<li>Retrieve both diagonal contributions for video luma in one gradient lookup. When a nonzero error has magnitude one, proceed directly to the sign rule. Larger errors continue with the second magnitude decision.</li>
+</ul>
+<p>The encoder and decoder use the same counting and rounding rules. All probability entries retain two 16-bit fields. The format adds no flags or packets.</p>
+<h2 id="release-verification"><a class="return" href="#top">Back to top</a>Release verification</h2>
+<p>The RC6 user build completed <strong>171 lossless round trips on 57 inputs</strong>. Every decoded length and SHA-256 matched the native source. All three runs of each input produced the same archive length and SHA-256. The installed encoder used 48-frame groups with diagnostics off.</p>
+<p>The main comparison covers <strong>48 videos and seven grayscale sequences</strong>. <a href="8K.html">Test Videos 2 and 3</a> have a separate 8K report. All headline sizes, counts of wins, mean times and throughput figures below exclude them. Each FFV1, x264 and JPEG XL result comes from the frozen comparison records for the same source hash.</p>
+<h2 id="processing-time-by-length"><a class="return" href="#top">Back to top</a>Processing time by length</h2>
+<p>Each time pair gives <strong>encode / decode seconds per input</strong>. For each input and codec, take the median of three encodes and the median of three decodes separately. Average those medians within a row, giving each input equal weight. The 386-frame boundary is a reporting rule. The codec still starts a group every 48 frames.</p>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Material</th>
+<th scope="col">Frames</th>
+<th scope="col" style="text-align:right">Files</th>
+<th scope="col" style="text-align:right">RC6 (s)</th>
+<th scope="col" style="text-align:right">FFV1 (s)</th>
+<th scope="col" style="text-align:right">Other</th>
+<th scope="col" style="text-align:right">Other (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Video</td>
+<td>Under 386</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">3.156 / 3.061</td>
+<td style="text-align:right">1.254 / 1.433</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">2.029 / 0.861</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>386+</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">11.492 / 9.052</td>
+<td style="text-align:right">9.192 / 8.608</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">15.084 / 4.561</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td>Under 386</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.246 / 0.214</td>
+<td style="text-align:right">0.120 / 0.123</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">14.082 / 1.032</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td>386+</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1.447 / 1.247</td>
+<td style="text-align:right">1.408 / 0.895</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">114.451 / 5.872</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="BENCHMARKS.html">Benchmark report</a> · <a href="8K.html">8K results</a> · <a href="evidence/runs.csv">Individual trials</a> · <a href="evidence/timings.csv">Timing groups</a></p>
+<p>The initial two-clip <a href="verification/round-trips.csv">release checks</a> and <a href="verification/compatibility.csv">13 cross-build cases</a> remain separate from this suite. The latter include 4:2:2, ten-bit padding, narrow and broad grayscale ranges, four-component storage and partial groups.</p>
+<h2 id="compatibility-and-evidence"><a class="return" href="#top">Back to top</a>Compatibility and evidence</h2>
+<p>The reader and writer use Format 50 with five storage signatures. Compatibility checks cover the listed files. Earlier experimental builds also used version 50. Retain the original reader when working with those archives.</p>
+<h2 id="installation"><a class="return" href="#top">Back to top</a>Installation</h2>
+<p>Extract the Windows x64 package and keep the four DLLs beside <code>VHENG.exe</code>. Run the <a href="README.html">known-input check</a> before using your own material. For a source build, use the supplied <code>Build.ps1</code> and the bundled FFmpeg development files. Keep source media for audio, other tracks and container metadata.</p>
+</main></body></html>

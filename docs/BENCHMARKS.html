@@ -25,30 +25,171 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 .chart+p{font-size:9.6pt}
 .guide #contents + ul li{margin:.13em}
 }
-</style></head><body class="bench" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="FORMAT_CURRENT.html">Stream reference</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG · Benchmark record</h1><p><strong><a href="8K.html">8K addendum</a></strong> · Test Videos 2 and 3. Across 5,742 frames, VHENG produced 61,303,267,617 bytes. Its combined size was 10.79% smaller than FFV1 and 5.94% smaller than lossless x264. The original results below are unchanged.</p>
-<p><strong>Format 50 · Windows x64 · User build F829E00B · 18 December 2026</strong></p>
-<p>Executable SHA-256 <code>f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66</code></p>
+@media print{ .bench .tight table{font-size:8.3pt} .bench .tight td,.bench .tight th{padding:.25em .36em} .technical #contents + ul li{margin:.12em} #test-video-2--2560-frames,#test-video-3--3182-frames{break-before:page} } @media print{.technical #contents+ul li{margin:.04em}.technical #contents+ul{font-size:9.6pt}.bench h1+ p{margin-top:0}}</style></head><body class="bench" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="8K.html">8K supplement</a><a href="RELEASE-NOTES.html">Release notes</a><a href="FORMAT_CURRENT.html">Stream reference</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG · Benchmark record</h1>
+<p><strong>Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026</strong></p>
+<p>Executable SHA-256 <code>a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9</code></p>
+<p>The RC6 user build completed <strong>171 lossless round trips on 57 inputs</strong>. Every decoded length and SHA-256 matched the native source. All three runs of each input produced the same archive length and SHA-256. The installed encoder used 48-frame groups with diagnostics off.</p>
+<p>The main comparison covers <strong>48 videos and seven grayscale sequences</strong>. <a href="8K.html">Test Videos 2 and 3</a> have a separate 8K report. All headline sizes, counts of wins, mean times and throughput figures below exclude them. Each FFV1, x264 and JPEG XL result comes from the frozen comparison records for the same source hash.</p>
+<p><strong>Seven 1080p videos with at least 386 frames</strong> · <a href="#seven-longer-1080p-videos">Compare files</a> · <a href="VIDEO-386.pdf">One-page PDF</a></p>
+<p><strong>VHENG RC6 produced the smallest archive on all seven videos.</strong> Across 3,998 frames, it used <strong>1.57% fewer bytes than FFV1</strong> and <strong>7.63% fewer than lossless x264</strong>.</p>
+<figure><img alt="Total archive size and mean encode and decode seconds for the seven 1080p videos" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDk2IDMyOCIgd2lkdGg9IjEwOTYiIGhlaWdodD0iMzI4IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+PHRpdGxlIGlkPSJ0aXRsZSI+U2V2ZW4gMTA4MHAgdmlkZW9zLCAzLDk5OCBmcmFtZXM8L3RpdGxlPjxkZXNjIGlkPSJkZXNjIj5SQzYgcHJvZHVjZWQgdGhlIHNtYWxsZXN0IGZpbGUgb24gYWxsIHNldmVuLiBNZWFuIGRlY29kZSB0aW1lIHdhcyA5LjA1MiBzZWNvbmRzIGZvciBSQzYsIDguNjA4IGZvciBGRlYxIGFuZCA0LjU2MSBmb3IgbG9zc2xlc3MgeDI2NC4gRWFjaCBjb2x1bW4gc3RhcnRzIGF0IHplcm8uIExvd2VyIGlzIGJldHRlci48L2Rlc2M+PHJlY3Qgd2lkdGg9IjEwOTYiIGhlaWdodD0iMzI4IiByeD0iMTIiIGZpbGw9IiNmMWY2ZjQiLz48ZyBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBzdHlsZT0iZm9udC12YXJpYW50LW51bWVyaWM6dGFidWxhci1udW1zIj48dGV4dCB4PSIyNCIgeT0iMzciIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+NyB2aWRlb3MgICAvICAgMyw5OTggZnJhbWVzPC90ZXh0Pjx0ZXh0IHg9IjEwNzAiIHk9IjM3IiBmaWxsPSIjMzY1ZTU4IiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0iZW5kIj4xOTIwIMOXIDEwODAgICAgIMK3ICAgICA4LWJpdCA0OjI6MCAgICAgwrcgICAgIDM4NisgZnJhbWVzIHBlciBmaWxlPC90ZXh0PjxwYXRoIHN0cm9rZT0iI2I2Y2VjOCIgZD0iTTI0IDU2SDEwNzJNMjQgMjcwSDEwNzIiLz48dGV4dCB4PSIyMTYiIHk9Ijg5IiBmaWxsPSIjMzU1NTRmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPlRvdGFsIHNpemUsIEdCPC90ZXh0Pjx0ZXh0IHg9IjUwOCIgeT0iODkiIGZpbGw9IiMzNTU1NGYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJzdGFydCI+TWVhbiBlbmNvZGUsIHM8L3RleHQ+PHRleHQgeD0iODAwIiB5PSI4OSIgZmlsbD0iIzM1NTU0ZiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjY1MCIgdGV4dC1hbmNob3I9InN0YXJ0Ij5NZWFuIGRlY29kZSwgczwvdGV4dD48dGV4dCB4PSIyNSIgeT0iMTMzIiBmaWxsPSIjMDA3MjVkIiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPlZIRU5HIFJDNjwvdGV4dD48cmVjdCB4PSIyMTYiIHk9IjExOSIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjIxNiIgeT0iMTE5IiB3aWR0aD0iMTYwLjcxOSIgaGVpZ2h0PSIxNiIgZmlsbD0iIzAwNzI1ZCIvPjx0ZXh0IHg9IjQ2OCIgeT0iMTM0IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj4zLjg0OTwvdGV4dD48cmVjdCB4PSI1MDgiIHk9IjExOSIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjUwOCIgeT0iMTE5IiB3aWR0aD0iMTMyLjU2OCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzAwNzI1ZCIvPjx0ZXh0IHg9Ijc2MCIgeT0iMTM0IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj4xMS40OTI8L3RleHQ+PHJlY3QgeD0iODAwIiB5PSIxMTkiIHdpZHRoPSIxNzQiIGhlaWdodD0iMTYiIGZpbGw9IiNkOGU1ZTIiLz48cmVjdCB4PSI4MDAiIHk9IjExOSIgd2lkdGg9IjE3NC4wMDAiIGhlaWdodD0iMTYiIGZpbGw9IiMwMDcyNWQiLz48dGV4dCB4PSIxMDUyIiB5PSIxMzQiIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJlbmQiPjkuMDUyPC90ZXh0Pjx0ZXh0IHg9IjI1IiB5PSIxODciIGZpbGw9IiMzODY1OTkiIGZvbnQtc2l6ZT0iMjEiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+RkZWMTwvdGV4dD48cmVjdCB4PSIyMTYiIHk9IjE3MyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjIxNiIgeT0iMTczIiB3aWR0aD0iMTYzLjI4MCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzM4NjU5OSIvPjx0ZXh0IHg9IjQ2OCIgeT0iMTg4IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj4zLjkxMTwvdGV4dD48cmVjdCB4PSI1MDgiIHk9IjE3MyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjUwOCIgeT0iMTczIiB3aWR0aD0iMTA2LjAzMCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzM4NjU5OSIvPjx0ZXh0IHg9Ijc2MCIgeT0iMTg4IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj45LjE5MjwvdGV4dD48cmVjdCB4PSI4MDAiIHk9IjE3MyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjgwMCIgeT0iMTczIiB3aWR0aD0iMTY1LjQ2NyIgaGVpZ2h0PSIxNiIgZmlsbD0iIzM4NjU5OSIvPjx0ZXh0IHg9IjEwNTIiIHk9IjE4OCIgZmlsbD0iIzE2MzYzMiIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjY1MCIgdGV4dC1hbmNob3I9ImVuZCI+OC42MDg8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI0MSIgZmlsbD0iI2E1NTUyMCIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij54MjY0IGxvc3NsZXNzPC90ZXh0PjxyZWN0IHg9IjIxNiIgeT0iMjI3IiB3aWR0aD0iMTc0IiBoZWlnaHQ9IjE2IiBmaWxsPSIjZDhlNWUyIi8+PHJlY3QgeD0iMjE2IiB5PSIyMjciIHdpZHRoPSIxNzQuMDAwIiBoZWlnaHQ9IjE2IiBmaWxsPSIjYTU1NTIwIi8+PHRleHQgeD0iNDY4IiB5PSIyNDIiIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJlbmQiPjQuMTY3PC90ZXh0PjxyZWN0IHg9IjUwOCIgeT0iMjI3IiB3aWR0aD0iMTc0IiBoZWlnaHQ9IjE2IiBmaWxsPSIjZDhlNWUyIi8+PHJlY3QgeD0iNTA4IiB5PSIyMjciIHdpZHRoPSIxNzQuMDAwIiBoZWlnaHQ9IjE2IiBmaWxsPSIjYTU1NTIwIi8+PHRleHQgeD0iNzYwIiB5PSIyNDIiIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJlbmQiPjE1LjA4NDwvdGV4dD48cmVjdCB4PSI4MDAiIHk9IjIyNyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjgwMCIgeT0iMjI3IiB3aWR0aD0iODcuNjY5IiBoZWlnaHQ9IjE2IiBmaWxsPSIjYTU1NTIwIi8+PHRleHQgeD0iMTA1MiIgeT0iMjQyIiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj40LjU2MTwvdGV4dD48dGV4dCB4PSIyNSIgeT0iMzA1IiBmaWxsPSIjMzU1NTRmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNTAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPkxvd2VyIGlzIGJldHRlciBpbiBlYWNoIGNvbHVtbi4gVGltZXMgYXZlcmFnZSB0aHJlZS1ydW4gbWVkaWFucyBwZXIgZmlsZS48L3RleHQ+PHRleHQgeD0iMTA2OCIgeT0iMzA1IiBmaWxsPSIjMzU1NTRmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0iZW5kIj5JbnRlbCBDb3JlIGk5LTExOTAwSzwvdGV4dD48L2c+PC9zdmc+"/></figure>
 <h2 id="contents">Contents</h2>
 <ul class="toc">
-<li><a href="#1-complete-comparison">1. Complete comparison</a></li>
-<li><a href="#2-uvg-1080p">2. UVG 1080p</a></li>
-<li><a href="#3-uvg-archive-structure">3. UVG archive structure</a></li>
-<li><a href="#4-earlier-49-inputs">4. Earlier 49 inputs</a></li>
-<li><a href="#5-protocol-and-reproduction">5. Protocol and reproduction</a></li>
+<li><a href="#1-size-by-collection">1. Size by collection</a></li>
+<li><a href="#2-processing-time">2. Processing time</a></li>
+<li><a href="#3-per-file-outcomes">3. Per-file outcomes</a></li>
+<li><a href="#4-at-least-386-frames">4. At least 386 frames</a></li>
+<li><a href="#5-fewer-than-386-frames">5. Fewer than 386 frames</a></li>
+<li><a href="#6-uvg-archive-structure">6. UVG archive structure</a></li>
+<li><a href="#7-benchmark-protocol">7. Benchmark protocol</a></li>
+<li><a href="#8-reproduction">8. Reproduction</a></li>
 </ul>
-<h2 class="page" id="1-complete-comparison"><a class="return" href="#top">Back to top</a>1. Complete comparison</h2>
+<p><strong>Full suite.</strong> RC6 saved 305,387,765 bytes against FFV1 across all 55 inputs. The 48 videos accounted for 263,258,775 of those bytes. The other 42,128,990 came from seven grayscale sequences.</p>
+<p><a href="BENCHMARKS.html">Benchmark report</a> · <a href="8K.html">8K results</a> · <a href="evidence/runs.csv">Individual trials</a> · <a href="evidence/timings.csv">Timing groups</a></p>
+<h2 class="page" id="1-size-by-collection"><a class="return" href="#top">Back to top</a>1. Size by collection</h2>
+<h3 class="chart" id="seven-longer-1080p-videos">Seven longer 1080p videos</h3>
+<p><strong>VHENG RC6 produced the smallest archive on all seven videos.</strong> Across 3,998 frames, it used <strong>1.57% fewer bytes than FFV1</strong> and <strong>7.63% fewer than lossless x264</strong>.</p>
 <div class="tw" tabindex="0"><table>
 <thead>
 <tr>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Total bytes</th>
+<th scope="col" style="text-align:right">Encode per file</th>
+<th scope="col" style="text-align:right">Decode per file</th>
+<th scope="col" style="text-align:right">Decode fps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VHENG RC6</td>
+<td style="text-align:right">3,849,205,570</td>
+<td style="text-align:right">11.492 s</td>
+<td style="text-align:right">9.052 s</td>
+<td style="text-align:right">63.1</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">3,910,542,759</td>
+<td style="text-align:right">9.192 s</td>
+<td style="text-align:right">8.608 s</td>
+<td style="text-align:right">66.3</td>
+</tr>
+<tr>
+<td>x264 lossless</td>
+<td style="text-align:right">4,167,296,829</td>
+<td style="text-align:right">15.084 s</td>
+<td style="text-align:right">4.561 s</td>
+<td style="text-align:right">125.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>RC6 took <strong>5.16% longer to decode than FFV1</strong> on average across the seven videos.</p>
+<h4>Per-file results</h4>
+<p>RC6 size in decimal MB, percentage saved against each reference and median decode seconds for each codec.</p>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Video</th>
+<th scope="col" style="text-align:right">Frames</th>
+<th scope="col" style="text-align:right">RC6 MB</th>
+<th scope="col" style="text-align:right">vs FFV1</th>
+<th scope="col" style="text-align:right">vs x264</th>
+<th scope="col" style="text-align:right">RC6 (s)</th>
+<th scope="col" style="text-align:right">FFV1 (s)</th>
+<th scope="col" style="text-align:right">x264 (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test Video 1</td>
+<td style="text-align:right">398</td>
+<td style="text-align:right">197.78</td>
+<td style="text-align:right">7.22%</td>
+<td style="text-align:right">6.15%</td>
+<td style="text-align:right">4.570</td>
+<td style="text-align:right">6.239</td>
+<td style="text-align:right">1.508</td>
+</tr>
+<tr>
+<td>Beauty</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">784.52</td>
+<td style="text-align:right">0.81%</td>
+<td style="text-align:right">6.38%</td>
+<td style="text-align:right">11.167</td>
+<td style="text-align:right">10.876</td>
+<td style="text-align:right">4.656</td>
+</tr>
+<tr>
+<td>Bosphorus</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">500.11</td>
+<td style="text-align:right">1.80%</td>
+<td style="text-align:right">8.31%</td>
+<td style="text-align:right">8.876</td>
+<td style="text-align:right">7.692</td>
+<td style="text-align:right">5.827</td>
+</tr>
+<tr>
+<td>HoneyBee</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">660.20</td>
+<td style="text-align:right">1.69%</td>
+<td style="text-align:right">6.24%</td>
+<td style="text-align:right">10.315</td>
+<td style="text-align:right">9.293</td>
+<td style="text-align:right">3.972</td>
+</tr>
+<tr>
+<td>Jockey</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">606.15</td>
+<td style="text-align:right">0.34%</td>
+<td style="text-align:right">8.43%</td>
+<td style="text-align:right">9.722</td>
+<td style="text-align:right">8.817</td>
+<td style="text-align:right">3.625</td>
+</tr>
+<tr>
+<td>ReadySteadyGo</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">557.95</td>
+<td style="text-align:right">2.56%</td>
+<td style="text-align:right">5.43%</td>
+<td style="text-align:right">9.524</td>
+<td style="text-align:right">8.968</td>
+<td style="text-align:right">5.989</td>
+</tr>
+<tr>
+<td>YachtRide</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">542.49</td>
+<td style="text-align:right">0.42%</td>
+<td style="text-align:right">12.09%</td>
+<td style="text-align:right">9.192</td>
+<td style="text-align:right">8.374</td>
+<td style="text-align:right">6.350</td>
+</tr>
+</tbody>
+</table></div>
+<p>With a 48-frame group limit, Test Video 1 has nine groups and each UVG input has thirteen. Either can supply work to all eight physical cores. A 96-frame clip supplies two groups. The 386-frame cutoff only sorts the results.</p>
+<p>These are all seven videos with at least 386 frames in the main suite. The 398-frame camera recording and six 600-frame UVG clips are 8-bit 4:2:0. The comparison averages three-run medians per input on an Intel Core i9-11900K. FFV1 ran in earlier sessions on the same host. The two 8K recordings have a separate report.</p>
+<p><a href="VIDEO-386.pdf">Seven-video brief</a> · <a href="VIDEO-386.csv">Per-file results</a> · <a href="BENCHMARKS.html">Full comparison</a> · <a href="8K.html">8K supplement</a></p>
+<h3 class="page" id="all-55-main-inputs">All 55 main inputs</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Inputs</th>
 <th scope="col">Reference</th>
-<th scope="col" style="text-align:right">Smaller files</th>
-<th scope="col" style="text-align:right">VHENG bytes</th>
+<th scope="col" style="text-align:right">RC6 smaller</th>
+<th scope="col" style="text-align:right">RC6 bytes</th>
 <th scope="col" style="text-align:right">Reference bytes</th>
 <th scope="col" style="text-align:right">Saved</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>All 55</td>
 <td>FFV1</td>
 <td style="text-align:right">55/55</td>
 <td style="text-align:right">6,611,227,866</td>
@@ -56,6 +197,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 <td style="text-align:right">4.42%</td>
 </tr>
 <tr>
+<td>Video</td>
+<td>FFV1</td>
+<td style="text-align:right">48/48</td>
+<td style="text-align:right">6,309,073,551</td>
+<td style="text-align:right">6,572,332,326</td>
+<td style="text-align:right">4.01%</td>
+</tr>
+<tr>
+<td>Video</td>
 <td>x264</td>
 <td style="text-align:right">48/48</td>
 <td style="text-align:right">6,309,073,551</td>
@@ -63,6 +213,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 <td style="text-align:right">12.51%</td>
 </tr>
 <tr>
+<td>Grayscale</td>
+<td>FFV1</td>
+<td style="text-align:right">7/7</td>
+<td style="text-align:right">302,154,315</td>
+<td style="text-align:right">344,283,305</td>
+<td style="text-align:right">12.24%</td>
+</tr>
+<tr>
+<td>Grayscale</td>
 <td>JPEG XL 9</td>
 <td style="text-align:right">5/7</td>
 <td style="text-align:right">302,154,315</td>
@@ -71,224 +230,359 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 </tbody>
 </table></div>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Reference</th>
-<th scope="col" style="text-align:right">VHENG encode</th>
-<th scope="col" style="text-align:right">Ref. encode</th>
-<th scope="col" style="text-align:right">VHENG decode</th>
-<th scope="col" style="text-align:right">Ref. decode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FFV1</td>
-<td style="text-align:right">212.526</td>
-<td style="text-align:right">123.020</td>
-<td style="text-align:right">227.094</td>
-<td style="text-align:right">123.747</td>
-</tr>
-<tr>
-<td>x264</td>
-<td style="text-align:right">204.842</td>
-<td style="text-align:right">188.792</td>
-<td style="text-align:right">219.082</td>
-<td style="text-align:right">67.222</td>
-</tr>
-<tr>
-<td>JPEG XL 9</td>
-<td style="text-align:right">7.683</td>
-<td style="text-align:right">600.421</td>
-<td style="text-align:right">8.012</td>
-<td style="text-align:right">31.423</td>
-</tr>
-</tbody>
-</table></div>
-<p>Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.</p>
-<p>The comparison uses calibrated settings and locally measured processes. It does not measure camera capture, original-container reconstruction or simultaneous multi-file workloads. The AVX paths use the same file grammar. No CPU utilization or per-stage instrumentation was enabled. Differences between 96- and 600-frame inputs can reflect both content and parallelism.</p>
-<h3 id="by-collection">By collection</h3>
+<p>Each input contributes one complete archive per codec. Savings divide the total bytes saved by the corresponding reference total. The video and grayscale rows partition the first row. The x264 rows cover video, and JPEG XL effort 9 covers grayscale. JPEG XL was smaller on CT colonography and the 448-slice brain MRI.</p>
+<h3 id="complete-files-by-source-and-layout">Complete files by source and layout</h3>
 <div class="tw wide tight" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">Collection</th>
-<th scope="col">Ref.</th>
-<th scope="col" style="text-align:right">Smaller</th>
-<th scope="col" style="text-align:right">Saved</th>
-<th scope="col" style="text-align:right">Encode ×</th>
-<th scope="col" style="text-align:right">Decode ×</th>
+<th scope="col" style="text-align:right">Files</th>
+<th scope="col" style="text-align:right">RC6 bytes</th>
+<th scope="col" style="text-align:right">vs FFV1</th>
+<th scope="col" style="text-align:right">Other</th>
+<th scope="col" style="text-align:right">vs other</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>10-bit 420</td>
-<td>FFV1</td>
-<td style="text-align:right">7/7</td>
-<td style="text-align:right">8.67%</td>
-<td style="text-align:right">1.95</td>
-<td style="text-align:right">2.72</td>
-</tr>
-<tr>
-<td>10-bit 420</td>
-<td>x264</td>
-<td style="text-align:right">7/7</td>
-<td style="text-align:right">4.75%</td>
-<td style="text-align:right">1.82</td>
-<td style="text-align:right">3.77</td>
-</tr>
-<tr>
-<td>10-bit 422</td>
-<td>FFV1</td>
-<td style="text-align:right">2/2</td>
-<td style="text-align:right">8.36%</td>
-<td style="text-align:right">2.16</td>
-<td style="text-align:right">2.14</td>
-</tr>
-<tr>
-<td>10-bit 422</td>
-<td>x264</td>
-<td style="text-align:right">2/2</td>
-<td style="text-align:right">9.38%</td>
-<td style="text-align:right">1.57</td>
-<td style="text-align:right">2.96</td>
-</tr>
-<tr>
-<td>16-bit grayscale</td>
-<td>FFV1</td>
-<td style="text-align:right">7/7</td>
-<td style="text-align:right">12.24%</td>
-<td style="text-align:right">1.06</td>
-<td style="text-align:right">1.70</td>
-</tr>
-<tr>
-<td>16-bit grayscale</td>
-<td>JPEG XL 9</td>
-<td style="text-align:right">5/7</td>
-<td style="text-align:right">2.70%</td>
-<td style="text-align:right">0.01</td>
-<td style="text-align:right">0.25</td>
-</tr>
-<tr>
-<td>8-bit 420</td>
-<td>FFV1</td>
-<td style="text-align:right">11/11</td>
+<td>8-bit 4:2:0</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">779,377,770</td>
 <td style="text-align:right">6.15%</td>
-<td style="text-align:right">2.62</td>
-<td style="text-align:right">2.23</td>
-</tr>
-<tr>
-<td>8-bit 420</td>
-<td>x264</td>
-<td style="text-align:right">11/11</td>
+<td style="text-align:right">x264</td>
 <td style="text-align:right">13.57%</td>
-<td style="text-align:right">1.54</td>
-<td style="text-align:right">4.51</td>
 </tr>
 <tr>
-<td>8-bit 422</td>
-<td>FFV1</td>
-<td style="text-align:right">10/10</td>
+<td>8-bit 4:2:2</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">613,752,223</td>
 <td style="text-align:right">6.80%</td>
-<td style="text-align:right">2.63</td>
-<td style="text-align:right">2.56</td>
-</tr>
-<tr>
-<td>8-bit 422</td>
-<td>x264</td>
-<td style="text-align:right">10/10</td>
+<td style="text-align:right">x264</td>
 <td style="text-align:right">20.04%</td>
-<td style="text-align:right">1.54</td>
-<td style="text-align:right">4.51</td>
 </tr>
 <tr>
-<td>8-bit 422 pilot</td>
-<td>FFV1</td>
-<td style="text-align:right">2/2</td>
+<td>8-bit 4:2:2 pilot</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">135,116,885</td>
 <td style="text-align:right">7.61%</td>
-<td style="text-align:right">2.60</td>
-<td style="text-align:right">2.68</td>
-</tr>
-<tr>
-<td>8-bit 422 pilot</td>
-<td>x264</td>
-<td style="text-align:right">2/2</td>
+<td style="text-align:right">x264</td>
 <td style="text-align:right">18.37%</td>
-<td style="text-align:right">1.57</td>
-<td style="text-align:right">4.47</td>
 </tr>
 <tr>
-<td>8-bit 444</td>
-<td>FFV1</td>
-<td style="text-align:right">10/10</td>
+<td>8-bit 4:4:4</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">633,690,648</td>
 <td style="text-align:right">9.16%</td>
-<td style="text-align:right">2.28</td>
-<td style="text-align:right">2.25</td>
-</tr>
-<tr>
-<td>8-bit 444</td>
-<td>x264</td>
-<td style="text-align:right">10/10</td>
+<td style="text-align:right">x264</td>
 <td style="text-align:right">28.80%</td>
-<td style="text-align:right">1.33</td>
-<td style="text-align:right">3.99</td>
 </tr>
 <tr>
 <td>UVG 1080p</td>
-<td>FFV1</td>
-<td style="text-align:right">6/6</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">3,651,429,522</td>
 <td style="text-align:right">1.24%</td>
-<td style="text-align:right">1.16</td>
-<td style="text-align:right">1.20</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">7.71%</td>
 </tr>
 <tr>
-<td>UVG 1080p</td>
-<td>x264</td>
-<td style="text-align:right">6/6</td>
-<td style="text-align:right">7.71%</td>
-<td style="text-align:right">0.71</td>
-<td style="text-align:right">2.13</td>
+<td>10-bit 4:2:0</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">323,808,474</td>
+<td style="text-align:right">8.67%</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">4.75%</td>
+</tr>
+<tr>
+<td>10-bit 4:2:2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">171,898,029</td>
+<td style="text-align:right">8.36%</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">9.38%</td>
+</tr>
+<tr>
+<td>16-bit grayscale</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">302,154,315</td>
+<td style="text-align:right">12.24%</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">2.70%</td>
 </tr>
 </tbody>
 </table></div>
-<p>Time multiples divide VHENG elapsed seconds by the reference time. A value below 1 means VHENG took less time.</p>
-<h2 class="page" id="2-uvg-1080p"><a class="return" href="#top">Back to top</a>2. UVG 1080p</h2>
-<p>Compared with FFV1, VHENG used 1.24% fewer bytes, took 16.4% more time to encode and took 19.9% more time to decode. Compared with x264, VHENG used 7.71% fewer bytes, took 29.4% less time to encode and took 112.9% more time to decode.</p>
-<div class="tw" tabindex="0"><table>
+<p>The 8-bit 4:2:0 row combines ten USTC videos and Test Video 1. The six UVG files have a separate row. The 4:2:2 pilot inputs use a different conversion filter from the other 4:2:2 files. Each row compares matching input digests. For example, the 8-bit 4:4:4 row saved 63,923,537 bytes against FFV1.</p>
+<h2 class="page" id="2-processing-time"><a class="return" href="#top">Back to top</a>2. Processing time</h2>
+<p>Each time pair gives <strong>encode / decode seconds per input</strong>. For each input and codec, take the median of three encodes and the median of three decodes separately. Average those medians within a row, giving each input equal weight. The 386-frame boundary is a reporting rule. The codec still starts a group every 48 frames.</p>
+<div class="tw wide tight" tabindex="0"><table>
 <thead>
 <tr>
-<th scope="col">Codec</th>
-<th scope="col" style="text-align:right">Total bytes</th>
-<th scope="col" style="text-align:right">Encode (fps)</th>
-<th scope="col" style="text-align:right">Decode (fps)</th>
+<th scope="col">Material</th>
+<th scope="col">Frames</th>
+<th scope="col" style="text-align:right">Files</th>
+<th scope="col" style="text-align:right">RC6 (s)</th>
+<th scope="col" style="text-align:right">FFV1 (s)</th>
+<th scope="col" style="text-align:right">Other</th>
+<th scope="col" style="text-align:right">Other (s)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VHENG</td>
-<td style="text-align:right">3,651,429,522</td>
-<td style="text-align:right">51.37</td>
-<td style="text-align:right">55.58</td>
+<td>Video</td>
+<td>Under 386</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">3.156 / 3.061</td>
+<td style="text-align:right">1.254 / 1.433</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">2.029 / 0.861</td>
 </tr>
 <tr>
-<td>FFV1</td>
-<td style="text-align:right">3,697,372,784</td>
-<td style="text-align:right">59.82</td>
-<td style="text-align:right">66.64</td>
+<td>Video</td>
+<td>386+</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">11.492 / 9.052</td>
+<td style="text-align:right">9.192 / 8.608</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">15.084 / 4.561</td>
 </tr>
 <tr>
-<td>x264</td>
-<td style="text-align:right">3,956,561,238</td>
-<td style="text-align:right">36.29</td>
-<td style="text-align:right">118.35</td>
+<td>Grayscale</td>
+<td>Under 386</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.246 / 0.214</td>
+<td style="text-align:right">0.120 / 0.123</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">14.082 / 1.032</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td>386+</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1.447 / 1.247</td>
+<td style="text-align:right">1.408 / 0.895</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">114.451 / 5.872</td>
 </tr>
 </tbody>
 </table></div>
-<p>Throughput divides 3,600 frames by the sum of the six median times. The source rate of 120 fps describes playback. The benchmark processes files as fast as each program permits.</p>
-<h3 id="per-input-results">Per-input results</h3>
+<figure><img alt="Mean encode and decode seconds by sequence length and material" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNTY1IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik1lYW4gZW5jb2RlIGFuZCBkZWNvZGUgc2Vjb25kcyBieSBzZXF1ZW5jZSBsZW5ndGggYW5kIG1hdGVyaWFsIiB2aWV3Qm94PSIwIDAgOTYwIDU2NSI+PHRpdGxlPk1lYW4gZW5jb2RlIGFuZCBkZWNvZGUgc2Vjb25kcyBieSBzZXF1ZW5jZSBsZW5ndGggYW5kIG1hdGVyaWFsPC90aXRsZT48cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU2NSIgZmlsbD0id2hpdGUiLz48ZyBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIHN0eWxlPSJmb250LXZhcmlhbnQtbnVtZXJpYzp0YWJ1bGFyLW51bXMiPjx0ZXh0IHg9IjQiIHk9IjIxIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPkZpbGVzIGFuZCBmcmFtZSBjb3VudDwvdGV4dD48dGV4dCB4PSIzMTEiIHk9IjIxIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPk1lYW4gZW5jb2RlIHNlY29uZHM8L3RleHQ+PHRleHQgeD0iNjU0IiB5PSIyMSIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5NZWFuIGRlY29kZSBzZWNvbmRzPC90ZXh0PjxyZWN0IHg9IjAiIHk9IjQxIiB3aWR0aD0iOTYwLjAwIiBoZWlnaHQ9IjM0IiBmaWxsPSIjZWFmMWY0Ii8+PHRleHQgeD0iOCIgeT0iNjQiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+VmlkZW8gICAgLyAgICBVbmRlciAzODYgZnJhbWVzPC90ZXh0Pjx0ZXh0IHg9Ijk0NyIgeT0iNjQiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMzYjU2NjYiPjQxIGlucHV0cyAgICAvICAgIDMsOTY3IGZyYW1lczwvdGV4dD48cmVjdCB4PSI4IiB5PSI4NiIgd2lkdGg9IjcuMDAiIGhlaWdodD0iMTUiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSIyMyIgeT0iMTAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPlJDNjwvdGV4dD48cmVjdCB4PSIzMTEiIHk9Ijg4IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iMzExIiB5PSI4OCIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9IjYwNiIgeT0iMTAwIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj4zLjE1NjwvdGV4dD48cmVjdCB4PSI2NTQiIHk9Ijg4IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNjU0IiB5PSI4OCIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9Ijk0OSIgeT0iMTAwIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj4zLjA2MTwvdGV4dD48cmVjdCB4PSI4IiB5PSIxMTMiIHdpZHRoPSI3LjAwIiBoZWlnaHQ9IjE1IiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iMjMiIHk9IjEyNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj5GRlYxPC90ZXh0PjxyZWN0IHg9IjMxMSIgeT0iMTE1IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iMzExIiB5PSIxMTUiIHdpZHRoPSI4NC4yMSIgaGVpZ2h0PSIxMSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjYwNiIgeT0iMTI3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj4xLjI1NDwvdGV4dD48cmVjdCB4PSI2NTQiIHk9IjExNSIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjY1NCIgeT0iMTE1IiB3aWR0aD0iOTkuMjgiIGhlaWdodD0iMTEiIGZpbGw9IiMyMDVkOWEiLz48dGV4dCB4PSI5NDkiIHk9IjEyNyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+MS40MzM8L3RleHQ+PHJlY3QgeD0iOCIgeT0iMTQwIiB3aWR0aD0iNy4wMCIgaGVpZ2h0PSIxNSIgZmlsbD0iI2FiNTIxOCIvPjx0ZXh0IHg9IjIzIiB5PSIxNTQiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+eDI2NCBsb3NzbGVzczwvdGV4dD48cmVjdCB4PSIzMTEiIHk9IjE0MiIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjMxMSIgeT0iMTQyIiB3aWR0aD0iMTM2LjMyIiBoZWlnaHQ9IjExIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iNjA2IiB5PSIxNTQiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjIuMDI5PC90ZXh0PjxyZWN0IHg9IjY1NCIgeT0iMTQyIiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNjU0IiB5PSIxNDIiIHdpZHRoPSI1OS42MyIgaGVpZ2h0PSIxMSIgZmlsbD0iI2FiNTIxOCIvPjx0ZXh0IHg9Ijk0OSIgeT0iMTU0IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj4wLjg2MTwvdGV4dD48cmVjdCB4PSIwIiB5PSIxNzIiIHdpZHRoPSI5NjAuMDAiIGhlaWdodD0iMzQiIGZpbGw9IiNlYWYxZjQiLz48dGV4dCB4PSI4IiB5PSIxOTUiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+VmlkZW8gICAgLyAgICAzODYrIGZyYW1lczwvdGV4dD48dGV4dCB4PSI5NDciIHk9IjE5NSIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzNiNTY2NiI+NyBpbnB1dHMgICAgLyAgICAzLDk5OCBmcmFtZXM8L3RleHQ+PHJlY3QgeD0iOCIgeT0iMjE3IiB3aWR0aD0iNy4wMCIgaGVpZ2h0PSIxNSIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9IjIzIiB5PSIyMzEiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+UkM2PC90ZXh0PjxyZWN0IHg9IjMxMSIgeT0iMjE5IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iMzExIiB5PSIyMTkiIHdpZHRoPSIxNjEuNTIiIGhlaWdodD0iMTEiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSI2MDYiIHk9IjIzMSIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+MTEuNDkyPC90ZXh0PjxyZWN0IHg9IjY1NCIgeT0iMjE5IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNjU0IiB5PSIyMTkiIHdpZHRoPSIyMTIuMDAiIGhlaWdodD0iMTEiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSI5NDkiIHk9IjIzMSIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+OS4wNTI8L3RleHQ+PHJlY3QgeD0iOCIgeT0iMjQ0IiB3aWR0aD0iNy4wMCIgaGVpZ2h0PSIxNSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjIzIiB5PSIyNTgiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+RkZWMTwvdGV4dD48cmVjdCB4PSIzMTEiIHk9IjI0NiIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjMxMSIgeT0iMjQ2IiB3aWR0aD0iMTI5LjE5IiBoZWlnaHQ9IjExIiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iNjA2IiB5PSIyNTgiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjkuMTkyPC90ZXh0PjxyZWN0IHg9IjY1NCIgeT0iMjQ2IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNjU0IiB5PSIyNDYiIHdpZHRoPSIyMDEuNjAiIGhlaWdodD0iMTEiIGZpbGw9IiMyMDVkOWEiLz48dGV4dCB4PSI5NDkiIHk9IjI1OCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+OC42MDg8L3RleHQ+PHJlY3QgeD0iOCIgeT0iMjcxIiB3aWR0aD0iNy4wMCIgaGVpZ2h0PSIxNSIgZmlsbD0iI2FiNTIxOCIvPjx0ZXh0IHg9IjIzIiB5PSIyODUiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+eDI2NCBsb3NzbGVzczwvdGV4dD48cmVjdCB4PSIzMTEiIHk9IjI3MyIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjMxMSIgeT0iMjczIiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iNjA2IiB5PSIyODUiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjE1LjA4NDwvdGV4dD48cmVjdCB4PSI2NTQiIHk9IjI3MyIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjY1NCIgeT0iMjczIiB3aWR0aD0iMTA2LjgyIiBoZWlnaHQ9IjExIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iOTQ5IiB5PSIyODUiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjQuNTYxPC90ZXh0PjxyZWN0IHg9IjAiIHk9IjMwMyIgd2lkdGg9Ijk2MC4wMCIgaGVpZ2h0PSIzNCIgZmlsbD0iI2VhZjFmNCIvPjx0ZXh0IHg9IjgiIHk9IjMyNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5HcmF5c2NhbGUgICAgLyAgICBVbmRlciAzODYgZnJhbWVzPC90ZXh0Pjx0ZXh0IHg9Ijk0NyIgeT0iMzI2IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjM2I1NjY2Ij4yIGlucHV0cyAgICAvICAgIDIyMiBmcmFtZXM8L3RleHQ+PHJlY3QgeD0iOCIgeT0iMzQ4IiB3aWR0aD0iNy4wMCIgaGVpZ2h0PSIxNSIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9IjIzIiB5PSIzNjIiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+UkM2PC90ZXh0PjxyZWN0IHg9IjMxMSIgeT0iMzUwIiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iMzExIiB5PSIzNTAiIHdpZHRoPSIzLjcxIiBoZWlnaHQ9IjExIiBmaWxsPSIjMDA3NjY4Ii8+PHRleHQgeD0iNjA2IiB5PSIzNjIiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPjAuMjQ2PC90ZXh0PjxyZWN0IHg9IjY1NCIgeT0iMzUwIiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNjU0IiB5PSIzNTAiIHdpZHRoPSI0My45MiIgaGVpZ2h0PSIxMSIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9Ijk0OSIgeT0iMzYyIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj4wLjIxNDwvdGV4dD48cmVjdCB4PSI4IiB5PSIzNzUiIHdpZHRoPSI3LjAwIiBoZWlnaHQ9IjE1IiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iMjMiIHk9IjM4OSIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj5GRlYxPC90ZXh0PjxyZWN0IHg9IjMxMSIgeT0iMzc3IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iMzExIiB5PSIzNzciIHdpZHRoPSIxLjgwIiBoZWlnaHQ9IjExIiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iNjA2IiB5PSIzODkiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjAuMTIwPC90ZXh0PjxyZWN0IHg9IjY1NCIgeT0iMzc3IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNjU0IiB5PSIzNzciIHdpZHRoPSIyNS4zMiIgaGVpZ2h0PSIxMSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9Ijk0OSIgeT0iMzg5IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj4wLjEyMzwvdGV4dD48cmVjdCB4PSI4IiB5PSI0MDIiIHdpZHRoPSI3LjAwIiBoZWlnaHQ9IjE1IiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iMjMiIHk9IjQxNiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj5KUEVHIFhMIDk8L3RleHQ+PHJlY3QgeD0iMzExIiB5PSI0MDQiIHdpZHRoPSIyMTIuMDAiIGhlaWdodD0iMTEiIGZpbGw9IiNlNmVkZjAiLz48cmVjdCB4PSIzMTEiIHk9IjQwNCIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2FiNTIxOCIvPjx0ZXh0IHg9IjYwNiIgeT0iNDE2IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj4xNC4wODI8L3RleHQ+PHJlY3QgeD0iNjU0IiB5PSI0MDQiIHdpZHRoPSIyMTIuMDAiIGhlaWdodD0iMTEiIGZpbGw9IiNlNmVkZjAiLz48cmVjdCB4PSI2NTQiIHk9IjQwNCIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2FiNTIxOCIvPjx0ZXh0IHg9Ijk0OSIgeT0iNDE2IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj4xLjAzMjwvdGV4dD48cmVjdCB4PSIwIiB5PSI0MzQiIHdpZHRoPSI5NjAuMDAiIGhlaWdodD0iMzQiIGZpbGw9IiNlYWYxZjQiLz48dGV4dCB4PSI4IiB5PSI0NTciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+R3JheXNjYWxlICAgIC8gICAgMzg2KyBmcmFtZXM8L3RleHQ+PHRleHQgeD0iOTQ3IiB5PSI0NTciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMzYjU2NjYiPjUgaW5wdXRzICAgIC8gICAgMiwzNTggZnJhbWVzPC90ZXh0PjxyZWN0IHg9IjgiIHk9IjQ3OSIgd2lkdGg9IjcuMDAiIGhlaWdodD0iMTUiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSIyMyIgeT0iNDkzIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPlJDNjwvdGV4dD48cmVjdCB4PSIzMTEiIHk9IjQ4MSIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjMxMSIgeT0iNDgxIiB3aWR0aD0iMi42OCIgaGVpZ2h0PSIxMSIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9IjYwNiIgeT0iNDkzIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj4xLjQ0NzwvdGV4dD48cmVjdCB4PSI2NTQiIHk9IjQ4MSIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjY1NCIgeT0iNDgxIiB3aWR0aD0iNDUuMDEiIGhlaWdodD0iMTEiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSI5NDkiIHk9IjQ5MyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+MS4yNDc8L3RleHQ+PHJlY3QgeD0iOCIgeT0iNTA2IiB3aWR0aD0iNy4wMCIgaGVpZ2h0PSIxNSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjIzIiB5PSI1MjAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+RkZWMTwvdGV4dD48cmVjdCB4PSIzMTEiIHk9IjUwOCIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjMxMSIgeT0iNTA4IiB3aWR0aD0iMi42MSIgaGVpZ2h0PSIxMSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjYwNiIgeT0iNTIwIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj4xLjQwODwvdGV4dD48cmVjdCB4PSI2NTQiIHk9IjUwOCIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjY1NCIgeT0iNTA4IiB3aWR0aD0iMzIuMzIiIGhlaWdodD0iMTEiIGZpbGw9IiMyMDVkOWEiLz48dGV4dCB4PSI5NDkiIHk9IjUyMCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+MC44OTU8L3RleHQ+PHJlY3QgeD0iOCIgeT0iNTMzIiB3aWR0aD0iNy4wMCIgaGVpZ2h0PSIxNSIgZmlsbD0iI2FiNTIxOCIvPjx0ZXh0IHg9IjIzIiB5PSI1NDciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+SlBFRyBYTCA5PC90ZXh0PjxyZWN0IHg9IjMxMSIgeT0iNTM1IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iMzExIiB5PSI1MzUiIHdpZHRoPSIyMTIuMDAiIGhlaWdodD0iMTEiIGZpbGw9IiNhYjUyMTgiLz48dGV4dCB4PSI2MDYiIHk9IjU0NyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+MTE0LjQ1MTwvdGV4dD48cmVjdCB4PSI2NTQiIHk9IjUzNSIgd2lkdGg9IjIxMi4wMCIgaGVpZ2h0PSIxMSIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjY1NCIgeT0iNTM1IiB3aWR0aD0iMjEyLjAwIiBoZWlnaHQ9IjExIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iOTQ5IiB5PSI1NDciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjUuODcyPC90ZXh0PjwvZz48L3N2Zz4K"/></figure>
+<p>On the seven longer videos, RC6 averaged 9.052 seconds to decode, compared with 8.608 for FFV1 and 4.561 for x264. RC6 encoded these files in less time than x264 on average. On the 41 shorter videos, both reference codecs were faster in both directions. All nine 10-bit videos are in this shorter set.</p>
+<h3 class="" id="throughput">Throughput</h3>
+<p>Frames per second, <strong>encode / decode</strong>, calculated as total frames divided by the sum of per-input median seconds in that row. One grayscale slice counts as one frame.</p>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Material</th>
+<th scope="col">Length</th>
+<th scope="col" style="text-align:right">Frames</th>
+<th scope="col" style="text-align:right">RC6</th>
+<th scope="col" style="text-align:right">FFV1</th>
+<th scope="col" style="text-align:right">Other</th>
+<th scope="col" style="text-align:right">Other rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Video</td>
+<td>Under 386</td>
+<td style="text-align:right">3,967</td>
+<td style="text-align:right">30.66 / 31.61</td>
+<td style="text-align:right">77.18 / 67.51</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">47.68 / 112.39</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>386+</td>
+<td style="text-align:right">3,998</td>
+<td style="text-align:right">49.70 / 63.09</td>
+<td style="text-align:right">62.14 / 66.35</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">37.86 / 125.23</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td>Under 386</td>
+<td style="text-align:right">222</td>
+<td style="text-align:right">450.82 / 519.47</td>
+<td style="text-align:right">927.98 / 900.97</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">7.88 / 107.61</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td>386+</td>
+<td style="text-align:right">2,358</td>
+<td style="text-align:right">325.91 / 378.29</td>
+<td style="text-align:right">334.87 / 526.73</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">4.12 / 80.31</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="page" id="3-per-file-outcomes"><a class="return" href="#top">Back to top</a>3. Per-file outcomes</h2>
+<p>Each count shows how many times RC6 produced a smaller archive, finished encoding sooner or finished decoding sooner than the named codec. Each input contributes one comparison per reference. Smaller files and shorter times are counted independently. The two 8K files appear only in the supplement.</p>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Material</th>
+<th scope="col" style="text-align:right">Frames</th>
+<th scope="col" style="text-align:right">Reference</th>
+<th scope="col" style="text-align:right">Files</th>
+<th scope="col" style="text-align:right">Smaller</th>
+<th scope="col" style="text-align:right">Faster encode</th>
+<th scope="col" style="text-align:right">Faster decode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Video</td>
+<td style="text-align:right">386+</td>
+<td style="text-align:right">FFV1</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Video</td>
+<td style="text-align:right">386+</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td style="text-align:right">386+</td>
+<td style="text-align:right">FFV1</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td style="text-align:right">386+</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>Video</td>
+<td style="text-align:right">Under 386</td>
+<td style="text-align:right">FFV1</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Video</td>
+<td style="text-align:right">Under 386</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td style="text-align:right">Under 386</td>
+<td style="text-align:right">FFV1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td style="text-align:right">Under 386</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="seven-longer-videos">Seven longer videos</h3>
+<p>The camera recording and six UVG clips each contain at least 386 frames. The table reports decimal MB. Each column lists complete files, including container and signaling bytes.</p>
 <div class="tw" tabindex="0"><table>
 <thead>
 <tr>
 <th scope="col">Input</th>
+<th scope="col" style="text-align:right">Frames</th>
+<th scope="col" style="text-align:right">RC6 MB</th>
+<th scope="col" style="text-align:right">FFV1 MB</th>
+<th scope="col" style="text-align:right">x264 MB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test Video 1</td>
+<td style="text-align:right">398</td>
+<td style="text-align:right">197.776</td>
+<td style="text-align:right">213.170</td>
+<td style="text-align:right">210.736</td>
+</tr>
+<tr>
+<td>Beauty</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">784.525</td>
+<td style="text-align:right">790.913</td>
+<td style="text-align:right">837.947</td>
+</tr>
+<tr>
+<td>Bosphorus</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">500.113</td>
+<td style="text-align:right">509.298</td>
+<td style="text-align:right">545.457</td>
+</tr>
+<tr>
+<td>HoneyBee</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">660.200</td>
+<td style="text-align:right">671.532</td>
+<td style="text-align:right">704.156</td>
+</tr>
+<tr>
+<td>Jockey</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">606.149</td>
+<td style="text-align:right">608.235</td>
+<td style="text-align:right">661.933</td>
+</tr>
+<tr>
+<td>ReadySteadyGo</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">557.953</td>
+<td style="text-align:right">572.633</td>
+<td style="text-align:right">589.998</td>
+</tr>
+<tr>
+<td>YachtRide</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">542.490</td>
+<td style="text-align:right">544.762</td>
+<td style="text-align:right">617.070</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="VIDEO-386.csv">per-file CSV</a> includes the three median encode and decode times per title and the recorded hashes. The <a href="evidence/timings.csv">matched timing table</a> gives counts, seconds and frame rates for each material and length group.</p>
+<h3 id="scope">Scope</h3>
+<p>The 386-frame reporting threshold leaves a 398-frame camera recording and six 600-frame sequences in the longer video set. All seven are 8-bit 4:2:0. The grayscale and shorter video collections differ in resolution, content and storage layout. Performance on the featured inputs cannot establish throughput for other workloads.</p>
+<h2 class="page" id="4-at-least-386-frames"><a class="return" href="#top">Back to top</a>4. At least 386 frames</h2>
+<p>Complete archive bytes and elapsed seconds. Encode and decode are independent medians of three trials. All three methods reconstructed identical samples on each input. The labels match the input identifiers in the CSV files.</p>
+<h3 id="uvg-1080p--120-fps">UVG 1080p · 120 fps</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
 <th scope="col">Codec</th>
 <th scope="col" style="text-align:right">Bytes</th>
 <th scope="col" style="text-align:right">Encode (s)</th>
@@ -298,13 +592,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 <tbody>
 <tr>
 <td>Beauty</td>
-<td>VHENG</td>
+<td>600</td>
+<td>RC6</td>
 <td style="text-align:right">784,524,735</td>
-<td style="text-align:right">12.760</td>
-<td style="text-align:right">12.594</td>
+<td style="text-align:right">12.672</td>
+<td style="text-align:right">11.167</td>
 </tr>
 <tr>
 <td>Beauty</td>
+<td>600</td>
 <td>FFV1</td>
 <td style="text-align:right">790,912,768</td>
 <td style="text-align:right">10.893</td>
@@ -312,6 +608,7 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>Beauty</td>
+<td>600</td>
 <td>x264</td>
 <td style="text-align:right">837,947,412</td>
 <td style="text-align:right">21.312</td>
@@ -319,13 +616,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>Bosphorus</td>
-<td>VHENG</td>
+<td>600</td>
+<td>RC6</td>
 <td style="text-align:right">500,112,630</td>
-<td style="text-align:right">11.710</td>
-<td style="text-align:right">9.727</td>
+<td style="text-align:right">12.659</td>
+<td style="text-align:right">8.876</td>
 </tr>
 <tr>
 <td>Bosphorus</td>
+<td>600</td>
 <td>FFV1</td>
 <td style="text-align:right">509,297,986</td>
 <td style="text-align:right">9.974</td>
@@ -333,6 +632,7 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>Bosphorus</td>
+<td>600</td>
 <td>x264</td>
 <td style="text-align:right">545,456,922</td>
 <td style="text-align:right">14.183</td>
@@ -340,13 +640,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>HoneyBee</td>
-<td>VHENG</td>
+<td>600</td>
+<td>RC6</td>
 <td style="text-align:right">660,200,268</td>
-<td style="text-align:right">11.746</td>
-<td style="text-align:right">11.348</td>
+<td style="text-align:right">12.586</td>
+<td style="text-align:right">10.315</td>
 </tr>
 <tr>
 <td>HoneyBee</td>
+<td>600</td>
 <td>FFV1</td>
 <td style="text-align:right">671,531,929</td>
 <td style="text-align:right">9.056</td>
@@ -354,6 +656,7 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>HoneyBee</td>
+<td>600</td>
 <td>x264</td>
 <td style="text-align:right">704,155,980</td>
 <td style="text-align:right">16.985</td>
@@ -361,13 +664,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>Jockey</td>
-<td>VHENG</td>
+<td>600</td>
+<td>RC6</td>
 <td style="text-align:right">606,149,462</td>
-<td style="text-align:right">10.553</td>
-<td style="text-align:right">10.540</td>
+<td style="text-align:right">11.278</td>
+<td style="text-align:right">9.722</td>
 </tr>
 <tr>
 <td>Jockey</td>
+<td>600</td>
 <td>FFV1</td>
 <td style="text-align:right">608,234,769</td>
 <td style="text-align:right">8.396</td>
@@ -375,6 +680,7 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>Jockey</td>
+<td>600</td>
 <td>x264</td>
 <td style="text-align:right">661,933,373</td>
 <td style="text-align:right">17.992</td>
@@ -382,13 +688,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>ReadySteadyGo</td>
-<td>VHENG</td>
+<td>600</td>
+<td>RC6</td>
 <td style="text-align:right">557,952,748</td>
-<td style="text-align:right">11.791</td>
-<td style="text-align:right">10.438</td>
+<td style="text-align:right">12.661</td>
+<td style="text-align:right">9.524</td>
 </tr>
 <tr>
 <td>ReadySteadyGo</td>
+<td>600</td>
 <td>FFV1</td>
 <td style="text-align:right">572,632,864</td>
 <td style="text-align:right">11.189</td>
@@ -396,6 +704,7 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>ReadySteadyGo</td>
+<td>600</td>
 <td>x264</td>
 <td style="text-align:right">589,998,047</td>
 <td style="text-align:right">13.420</td>
@@ -403,13 +712,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>YachtRide</td>
-<td>VHENG</td>
+<td>600</td>
+<td>RC6</td>
 <td style="text-align:right">542,489,679</td>
-<td style="text-align:right">11.514</td>
-<td style="text-align:right">10.122</td>
+<td style="text-align:right">12.125</td>
+<td style="text-align:right">9.192</td>
 </tr>
 <tr>
 <td>YachtRide</td>
+<td>600</td>
 <td>FFV1</td>
 <td style="text-align:right">544,762,468</td>
 <td style="text-align:right">10.670</td>
@@ -417,6 +728,7 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 <tr>
 <td>YachtRide</td>
+<td>600</td>
 <td>x264</td>
 <td style="text-align:right">617,069,504</td>
 <td style="text-align:right">15.311</td>
@@ -424,8 +736,1366 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 </tbody>
 </table></div>
-<h2 class="page" id="3-uvg-archive-structure"><a class="return" href="#top">Back to top</a>3. UVG archive structure</h2>
-<p>The charts use the first verified archive for each UVG input. Its two repeats have the same SHA-256. Y zero packets encode whether the first-plane prediction matched. Y error packets specify the magnitude and, when necessary, the direction of a miss. Cb and Cr include both packet types. Other bytes cover vector fields, maps, metadata, lengths and headers.</p>
+<h3 id="8-bit-420--test-video-1">8-bit 4:2:0 · Test Video 1</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TV1</td>
+<td>398</td>
+<td>RC6</td>
+<td style="text-align:right">197,776,048</td>
+<td style="text-align:right">6.467</td>
+<td style="text-align:right">4.570</td>
+</tr>
+<tr>
+<td>TV1</td>
+<td>398</td>
+<td>FFV1</td>
+<td style="text-align:right">213,169,975</td>
+<td style="text-align:right">4.165</td>
+<td style="text-align:right">6.239</td>
+</tr>
+<tr>
+<td>TV1</td>
+<td>398</td>
+<td>x264</td>
+<td style="text-align:right">210,735,591</td>
+<td style="text-align:right">6.387</td>
+<td style="text-align:right">1.508</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="page" id="16-bit--depth-and-larger-volumes">16-bit · Depth and larger volumes</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Freiburg</td>
+<td>595</td>
+<td>RC6</td>
+<td style="text-align:right">18,438,586</td>
+<td style="text-align:right">0.735</td>
+<td style="text-align:right">0.764</td>
+</tr>
+<tr>
+<td>Freiburg</td>
+<td>595</td>
+<td>FFV1</td>
+<td style="text-align:right">39,651,468</td>
+<td style="text-align:right">0.726</td>
+<td style="text-align:right">0.696</td>
+</tr>
+<tr>
+<td>Freiburg</td>
+<td>595</td>
+<td>JPEG XL 9</td>
+<td style="text-align:right">18,951,151</td>
+<td style="text-align:right">144.060</td>
+<td style="text-align:right">6.547</td>
+</tr>
+<tr>
+<td>CT-Colon</td>
+<td>432</td>
+<td>RC6</td>
+<td style="text-align:right">86,636,623</td>
+<td style="text-align:right">2.135</td>
+<td style="text-align:right">1.710</td>
+</tr>
+<tr>
+<td>CT-Colon</td>
+<td>432</td>
+<td>FFV1</td>
+<td style="text-align:right">89,854,273</td>
+<td style="text-align:right">1.102</td>
+<td style="text-align:right">1.137</td>
+</tr>
+<tr>
+<td>CT-Colon</td>
+<td>432</td>
+<td>JPEG XL 9</td>
+<td style="text-align:right">85,027,859</td>
+<td style="text-align:right">106.312</td>
+<td style="text-align:right">5.854</td>
+</tr>
+<tr>
+<td>CT-Lung</td>
+<td>493</td>
+<td>RC6</td>
+<td style="text-align:right">84,146,672</td>
+<td style="text-align:right">1.816</td>
+<td style="text-align:right">1.595</td>
+</tr>
+<tr>
+<td>CT-Lung</td>
+<td>493</td>
+<td>FFV1</td>
+<td style="text-align:right">95,116,686</td>
+<td style="text-align:right">3.810</td>
+<td style="text-align:right">1.193</td>
+</tr>
+<tr>
+<td>CT-Lung</td>
+<td>493</td>
+<td>JPEG XL 9</td>
+<td style="text-align:right">91,107,870</td>
+<td style="text-align:right">156.804</td>
+<td style="text-align:right">6.141</td>
+</tr>
+<tr>
+<td>MR-Brain</td>
+<td>448</td>
+<td>RC6</td>
+<td style="text-align:right">85,193,476</td>
+<td style="text-align:right">2.113</td>
+<td style="text-align:right">1.726</td>
+</tr>
+<tr>
+<td>MR-Brain</td>
+<td>448</td>
+<td>FFV1</td>
+<td style="text-align:right">87,100,530</td>
+<td style="text-align:right">1.050</td>
+<td style="text-align:right">1.095</td>
+</tr>
+<tr>
+<td>MR-Brain</td>
+<td>448</td>
+<td>JPEG XL 9</td>
+<td style="text-align:right">84,474,149</td>
+<td style="text-align:right">117.257</td>
+<td style="text-align:right">5.962</td>
+</tr>
+<tr>
+<td>MR-Breast</td>
+<td>390</td>
+<td>RC6</td>
+<td style="text-align:right">17,746,137</td>
+<td style="text-align:right">0.437</td>
+<td style="text-align:right">0.438</td>
+</tr>
+<tr>
+<td>MR-Breast</td>
+<td>390</td>
+<td>FFV1</td>
+<td style="text-align:right">21,863,298</td>
+<td style="text-align:right">0.354</td>
+<td style="text-align:right">0.356</td>
+</tr>
+<tr>
+<td>MR-Breast</td>
+<td>390</td>
+<td>JPEG XL 9</td>
+<td style="text-align:right">20,657,334</td>
+<td style="text-align:right">47.824</td>
+<td style="text-align:right">4.856</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="page" id="5-fewer-than-386-frames"><a class="return" href="#top">Back to top</a>5. Fewer than 386 frames</h2>
+<p>Complete archive bytes and elapsed seconds. Encode and decode are independent medians of three trials. All three methods reconstructed identical samples on each input. The labels match the input identifiers in the CSV files.</p>
+<h3 id="8-bit-420--ustc-first-set">8-bit 4:2:0 · USTC, first set</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badminton420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">56,659,821</td>
+<td style="text-align:right">3.350</td>
+<td style="text-align:right">3.255</td>
+</tr>
+<tr>
+<td>Badminton420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">57,723,786</td>
+<td style="text-align:right">1.069</td>
+<td style="text-align:right">1.316</td>
+</tr>
+<tr>
+<td>Badminton420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">67,482,226</td>
+<td style="text-align:right">2.000</td>
+<td style="text-align:right">0.811</td>
+</tr>
+<tr>
+<td>BasketballDrill420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">63,868,494</td>
+<td style="text-align:right">3.587</td>
+<td style="text-align:right">3.308</td>
+</tr>
+<tr>
+<td>BasketballDrill420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">66,415,377</td>
+<td style="text-align:right">1.231</td>
+<td style="text-align:right">1.520</td>
+</tr>
+<tr>
+<td>BasketballDrill420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">75,011,146</td>
+<td style="text-align:right">2.010</td>
+<td style="text-align:right">0.879</td>
+</tr>
+<tr>
+<td>BasketballPass420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">65,355,815</td>
+<td style="text-align:right">3.345</td>
+<td style="text-align:right">3.385</td>
+</tr>
+<tr>
+<td>BasketballPass420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">66,500,882</td>
+<td style="text-align:right">1.231</td>
+<td style="text-align:right">1.406</td>
+</tr>
+<tr>
+<td>BasketballPass420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">75,929,042</td>
+<td style="text-align:right">2.050</td>
+<td style="text-align:right">0.862</td>
+</tr>
+<tr>
+<td>BicycleDriving420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">44,092,338</td>
+<td style="text-align:right">2.729</td>
+<td style="text-align:right">2.951</td>
+</tr>
+<tr>
+<td>BicycleDriving420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">44,819,920</td>
+<td style="text-align:right">0.922</td>
+<td style="text-align:right">1.029</td>
+</tr>
+<tr>
+<td>BicycleDriving420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">59,940,000</td>
+<td style="text-align:right">2.117</td>
+<td style="text-align:right">0.709</td>
+</tr>
+<tr>
+<td>Dancing420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">61,679,832</td>
+<td style="text-align:right">3.585</td>
+<td style="text-align:right">3.327</td>
+</tr>
+<tr>
+<td>Dancing420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">68,620,764</td>
+<td style="text-align:right">1.212</td>
+<td style="text-align:right">1.471</td>
+</tr>
+<tr>
+<td>Dancing420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">72,883,694</td>
+<td style="text-align:right">2.073</td>
+<td style="text-align:right">0.835</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="8-bit-420--ustc-second-set">8-bit 4:2:0 · USTC, second set</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FourPeople420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">59,537,620</td>
+<td style="text-align:right">3.750</td>
+<td style="text-align:right">3.408</td>
+</tr>
+<tr>
+<td>FourPeople420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">65,922,106</td>
+<td style="text-align:right">1.162</td>
+<td style="text-align:right">1.397</td>
+</tr>
+<tr>
+<td>FourPeople420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">69,781,978</td>
+<td style="text-align:right">2.002</td>
+<td style="text-align:right">0.793</td>
+</tr>
+<tr>
+<td>ParkWalking420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">50,463,145</td>
+<td style="text-align:right">3.053</td>
+<td style="text-align:right">3.083</td>
+</tr>
+<tr>
+<td>ParkWalking420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">54,694,207</td>
+<td style="text-align:right">1.055</td>
+<td style="text-align:right">1.276</td>
+</tr>
+<tr>
+<td>ParkWalking420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">62,571,867</td>
+<td style="text-align:right">1.914</td>
+<td style="text-align:right">0.836</td>
+</tr>
+<tr>
+<td>Running420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">66,675,012</td>
+<td style="text-align:right">3.584</td>
+<td style="text-align:right">3.588</td>
+</tr>
+<tr>
+<td>Running420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">69,899,900</td>
+<td style="text-align:right">1.185</td>
+<td style="text-align:right">1.457</td>
+</tr>
+<tr>
+<td>Running420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">74,829,263</td>
+<td style="text-align:right">1.997</td>
+<td style="text-align:right">0.865</td>
+</tr>
+<tr>
+<td>ShakingHands420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">65,365,507</td>
+<td style="text-align:right">3.559</td>
+<td style="text-align:right">3.737</td>
+</tr>
+<tr>
+<td>ShakingHands420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">73,427,367</td>
+<td style="text-align:right">1.211</td>
+<td style="text-align:right">1.466</td>
+</tr>
+<tr>
+<td>ShakingHands420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">74,872,741</td>
+<td style="text-align:right">1.922</td>
+<td style="text-align:right">0.935</td>
+</tr>
+<tr>
+<td>Snooker420</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">47,904,138</td>
+<td style="text-align:right">3.414</td>
+<td style="text-align:right">3.200</td>
+</tr>
+<tr>
+<td>Snooker420</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">49,284,020</td>
+<td style="text-align:right">0.982</td>
+<td style="text-align:right">1.191</td>
+</tr>
+<tr>
+<td>Snooker420</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">57,721,203</td>
+<td style="text-align:right">1.880</td>
+<td style="text-align:right">0.765</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="page" id="8-bit-422--ustc-first-set">8-bit 4:2:2 · USTC, first set</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badminton422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">58,613,529</td>
+<td style="text-align:right">3.284</td>
+<td style="text-align:right">3.295</td>
+</tr>
+<tr>
+<td>Badminton422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">60,721,261</td>
+<td style="text-align:right">1.222</td>
+<td style="text-align:right">1.441</td>
+</tr>
+<tr>
+<td>Badminton422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">73,884,343</td>
+<td style="text-align:right">2.131</td>
+<td style="text-align:right">0.823</td>
+</tr>
+<tr>
+<td>BasketballDrill422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">67,689,279</td>
+<td style="text-align:right">3.554</td>
+<td style="text-align:right">3.356</td>
+</tr>
+<tr>
+<td>BasketballDrill422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">71,272,064</td>
+<td style="text-align:right">1.404</td>
+<td style="text-align:right">1.704</td>
+</tr>
+<tr>
+<td>BasketballDrill422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">87,165,296</td>
+<td style="text-align:right">2.208</td>
+<td style="text-align:right">0.944</td>
+</tr>
+<tr>
+<td>BasketballPass422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">68,057,921</td>
+<td style="text-align:right">3.398</td>
+<td style="text-align:right">3.415</td>
+</tr>
+<tr>
+<td>BasketballPass422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">70,482,335</td>
+<td style="text-align:right">1.313</td>
+<td style="text-align:right">1.573</td>
+</tr>
+<tr>
+<td>BasketballPass422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">84,903,009</td>
+<td style="text-align:right">2.211</td>
+<td style="text-align:right">0.905</td>
+</tr>
+<tr>
+<td>BicycleDriving422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">47,090,830</td>
+<td style="text-align:right">2.777</td>
+<td style="text-align:right">3.070</td>
+</tr>
+<tr>
+<td>BicycleDriving422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">48,933,767</td>
+<td style="text-align:right">1.034</td>
+<td style="text-align:right">1.256</td>
+</tr>
+<tr>
+<td>BicycleDriving422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">66,795,074</td>
+<td style="text-align:right">2.322</td>
+<td style="text-align:right">0.799</td>
+</tr>
+<tr>
+<td>Dancing422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">68,188,700</td>
+<td style="text-align:right">3.631</td>
+<td style="text-align:right">3.359</td>
+</tr>
+<tr>
+<td>Dancing422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">75,931,068</td>
+<td style="text-align:right">1.461</td>
+<td style="text-align:right">1.845</td>
+</tr>
+<tr>
+<td>Dancing422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">83,079,951</td>
+<td style="text-align:right">2.336</td>
+<td style="text-align:right">0.907</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="8-bit-422--ustc-second-set">8-bit 4:2:2 · USTC, second set</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FourPeople422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">62,649,775</td>
+<td style="text-align:right">3.849</td>
+<td style="text-align:right">3.466</td>
+</tr>
+<tr>
+<td>FourPeople422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">69,354,236</td>
+<td style="text-align:right">1.332</td>
+<td style="text-align:right">1.594</td>
+</tr>
+<tr>
+<td>FourPeople422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">76,472,679</td>
+<td style="text-align:right">2.205</td>
+<td style="text-align:right">0.874</td>
+</tr>
+<tr>
+<td>ParkWalking422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">54,219,009</td>
+<td style="text-align:right">2.902</td>
+<td style="text-align:right">3.104</td>
+</tr>
+<tr>
+<td>ParkWalking422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">59,447,776</td>
+<td style="text-align:right">1.245</td>
+<td style="text-align:right">1.435</td>
+</tr>
+<tr>
+<td>ParkWalking422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">70,677,804</td>
+<td style="text-align:right">2.210</td>
+<td style="text-align:right">0.855</td>
+</tr>
+<tr>
+<td>Running422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">70,488,835</td>
+<td style="text-align:right">3.691</td>
+<td style="text-align:right">3.666</td>
+</tr>
+<tr>
+<td>Running422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">74,531,168</td>
+<td style="text-align:right">1.367</td>
+<td style="text-align:right">1.635</td>
+</tr>
+<tr>
+<td>Running422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">82,535,933</td>
+<td style="text-align:right">2.187</td>
+<td style="text-align:right">0.905</td>
+</tr>
+<tr>
+<td>ShakingHands422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">67,576,857</td>
+<td style="text-align:right">3.736</td>
+<td style="text-align:right">3.760</td>
+</tr>
+<tr>
+<td>ShakingHands422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">76,358,649</td>
+<td style="text-align:right">1.409</td>
+<td style="text-align:right">1.667</td>
+</tr>
+<tr>
+<td>ShakingHands422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">80,867,238</td>
+<td style="text-align:right">2.145</td>
+<td style="text-align:right">0.993</td>
+</tr>
+<tr>
+<td>Snooker422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">49,177,488</td>
+<td style="text-align:right">3.221</td>
+<td style="text-align:right">3.203</td>
+</tr>
+<tr>
+<td>Snooker422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">51,467,503</td>
+<td style="text-align:right">1.136</td>
+<td style="text-align:right">1.348</td>
+</tr>
+<tr>
+<td>Snooker422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">61,239,498</td>
+<td style="text-align:right">2.066</td>
+<td style="text-align:right">0.784</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="422--separate-conversion-tests">4:2:2 · Separate conversion tests</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BasketballPass422pilot</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">67,695,596</td>
+<td style="text-align:right">3.484</td>
+<td style="text-align:right">3.435</td>
+</tr>
+<tr>
+<td>BasketballPass422pilot</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">70,063,301</td>
+<td style="text-align:right">1.316</td>
+<td style="text-align:right">1.575</td>
+</tr>
+<tr>
+<td>BasketballPass422pilot</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">84,736,023</td>
+<td style="text-align:right">2.293</td>
+<td style="text-align:right">0.918</td>
+</tr>
+<tr>
+<td>ShakingHands422pilot</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">67,421,289</td>
+<td style="text-align:right">3.468</td>
+<td style="text-align:right">3.787</td>
+</tr>
+<tr>
+<td>ShakingHands422pilot</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">76,175,345</td>
+<td style="text-align:right">1.376</td>
+<td style="text-align:right">1.623</td>
+</tr>
+<tr>
+<td>ShakingHands422pilot</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">80,781,641</td>
+<td style="text-align:right">2.176</td>
+<td style="text-align:right">0.997</td>
+</tr>
+<tr>
+<td>DrivingPOV422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">91,995,312</td>
+<td style="text-align:right">2.898</td>
+<td style="text-align:right">2.542</td>
+</tr>
+<tr>
+<td>DrivingPOV422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">101,744,924</td>
+<td style="text-align:right">1.295</td>
+<td style="text-align:right">1.517</td>
+</tr>
+<tr>
+<td>DrivingPOV422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">102,026,540</td>
+<td style="text-align:right">1.750</td>
+<td style="text-align:right">1.139</td>
+</tr>
+<tr>
+<td>RollerCoaster422</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">79,902,717</td>
+<td style="text-align:right">2.518</td>
+<td style="text-align:right">2.279</td>
+</tr>
+<tr>
+<td>RollerCoaster422</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">85,838,124</td>
+<td style="text-align:right">1.188</td>
+<td style="text-align:right">1.415</td>
+</tr>
+<tr>
+<td>RollerCoaster422</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">87,660,629</td>
+<td style="text-align:right">1.665</td>
+<td style="text-align:right">0.984</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="page" id="8-bit-444--ustc-first-set">8-bit 4:4:4 · USTC, first set</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badminton444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">59,400,849</td>
+<td style="text-align:right">3.649</td>
+<td style="text-align:right">3.355</td>
+</tr>
+<tr>
+<td>Badminton444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">63,470,971</td>
+<td style="text-align:right">1.480</td>
+<td style="text-align:right">1.682</td>
+</tr>
+<tr>
+<td>Badminton444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">83,061,352</td>
+<td style="text-align:right">2.533</td>
+<td style="text-align:right">0.964</td>
+</tr>
+<tr>
+<td>BasketballDrill444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">70,453,740</td>
+<td style="text-align:right">3.545</td>
+<td style="text-align:right">3.439</td>
+</tr>
+<tr>
+<td>BasketballDrill444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">76,105,680</td>
+<td style="text-align:right">1.687</td>
+<td style="text-align:right">2.001</td>
+</tr>
+<tr>
+<td>BasketballDrill444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">101,966,406</td>
+<td style="text-align:right">2.646</td>
+<td style="text-align:right">1.113</td>
+</tr>
+<tr>
+<td>BasketballPass444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">69,878,746</td>
+<td style="text-align:right">3.568</td>
+<td style="text-align:right">3.550</td>
+</tr>
+<tr>
+<td>BasketballPass444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">74,447,416</td>
+<td style="text-align:right">1.582</td>
+<td style="text-align:right">1.873</td>
+</tr>
+<tr>
+<td>BasketballPass444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">98,675,857</td>
+<td style="text-align:right">2.893</td>
+<td style="text-align:right">1.043</td>
+</tr>
+<tr>
+<td>BicycleDriving444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">47,681,947</td>
+<td style="text-align:right">3.181</td>
+<td style="text-align:right">3.129</td>
+</tr>
+<tr>
+<td>BicycleDriving444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">51,221,292</td>
+<td style="text-align:right">1.260</td>
+<td style="text-align:right">1.520</td>
+</tr>
+<tr>
+<td>BicycleDriving444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">76,472,162</td>
+<td style="text-align:right">2.513</td>
+<td style="text-align:right">0.899</td>
+</tr>
+<tr>
+<td>Dancing444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">73,707,773</td>
+<td style="text-align:right">3.801</td>
+<td style="text-align:right">3.453</td>
+</tr>
+<tr>
+<td>Dancing444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">83,515,646</td>
+<td style="text-align:right">1.747</td>
+<td style="text-align:right">2.070</td>
+</tr>
+<tr>
+<td>Dancing444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">100,509,787</td>
+<td style="text-align:right">2.656</td>
+<td style="text-align:right">1.021</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="8-bit-444--ustc-second-set">8-bit 4:4:4 · USTC, second set</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FourPeople444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">64,471,443</td>
+<td style="text-align:right">3.927</td>
+<td style="text-align:right">3.559</td>
+</tr>
+<tr>
+<td>FourPeople444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">72,996,213</td>
+<td style="text-align:right">1.574</td>
+<td style="text-align:right">1.847</td>
+</tr>
+<tr>
+<td>FourPeople444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">87,935,409</td>
+<td style="text-align:right">2.536</td>
+<td style="text-align:right">1.024</td>
+</tr>
+<tr>
+<td>ParkWalking444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">56,746,258</td>
+<td style="text-align:right">3.010</td>
+<td style="text-align:right">3.165</td>
+</tr>
+<tr>
+<td>ParkWalking444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">63,856,975</td>
+<td style="text-align:right">1.442</td>
+<td style="text-align:right">1.695</td>
+</tr>
+<tr>
+<td>ParkWalking444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">84,151,072</td>
+<td style="text-align:right">2.608</td>
+<td style="text-align:right">1.028</td>
+</tr>
+<tr>
+<td>Running444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">73,198,744</td>
+<td style="text-align:right">3.783</td>
+<td style="text-align:right">3.725</td>
+</tr>
+<tr>
+<td>Running444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">79,226,263</td>
+<td style="text-align:right">1.605</td>
+<td style="text-align:right">1.895</td>
+</tr>
+<tr>
+<td>Running444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">96,702,641</td>
+<td style="text-align:right">2.700</td>
+<td style="text-align:right">1.011</td>
+</tr>
+<tr>
+<td>ShakingHands444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">68,545,388</td>
+<td style="text-align:right">3.785</td>
+<td style="text-align:right">3.801</td>
+</tr>
+<tr>
+<td>ShakingHands444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">78,932,321</td>
+<td style="text-align:right">1.595</td>
+<td style="text-align:right">1.864</td>
+</tr>
+<tr>
+<td>ShakingHands444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">93,412,788</td>
+<td style="text-align:right">2.668</td>
+<td style="text-align:right">1.115</td>
+</tr>
+<tr>
+<td>Snooker444</td>
+<td>96</td>
+<td>RC6</td>
+<td style="text-align:right">49,605,760</td>
+<td style="text-align:right">3.575</td>
+<td style="text-align:right">3.256</td>
+</tr>
+<tr>
+<td>Snooker444</td>
+<td>96</td>
+<td>FFV1</td>
+<td style="text-align:right">53,841,408</td>
+<td style="text-align:right">1.310</td>
+<td style="text-align:right">1.546</td>
+</tr>
+<tr>
+<td>Snooker444</td>
+<td>96</td>
+<td>x264</td>
+<td style="text-align:right">67,165,771</td>
+<td style="text-align:right">2.364</td>
+<td style="text-align:right">0.904</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="page" id="10-bit-420--video">10-bit 4:2:0 · Video</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bear</td>
+<td>82</td>
+<td>RC6</td>
+<td style="text-align:right">31,290,949</td>
+<td style="text-align:right">1.980</td>
+<td style="text-align:right">1.653</td>
+</tr>
+<tr>
+<td>Bear</td>
+<td>82</td>
+<td>FFV1</td>
+<td style="text-align:right">39,182,268</td>
+<td style="text-align:right">0.545</td>
+<td style="text-align:right">0.664</td>
+</tr>
+<tr>
+<td>Bear</td>
+<td>82</td>
+<td>x264</td>
+<td style="text-align:right">38,383,524</td>
+<td style="text-align:right">1.042</td>
+<td style="text-align:right">0.503</td>
+</tr>
+<tr>
+<td>DrivingPOV</td>
+<td>130</td>
+<td>RC6</td>
+<td style="text-align:right">111,533,007</td>
+<td style="text-align:right">3.018</td>
+<td style="text-align:right">2.583</td>
+</tr>
+<tr>
+<td>DrivingPOV</td>
+<td>130</td>
+<td>FFV1</td>
+<td style="text-align:right">120,829,475</td>
+<td style="text-align:right">1.441</td>
+<td style="text-align:right">1.617</td>
+</tr>
+<tr>
+<td>DrivingPOV</td>
+<td>130</td>
+<td>x264</td>
+<td style="text-align:right">111,671,296</td>
+<td style="text-align:right">1.764</td>
+<td style="text-align:right">1.157</td>
+</tr>
+<tr>
+<td>MeridianShore</td>
+<td>49</td>
+<td>RC6</td>
+<td style="text-align:right">78,411,312</td>
+<td style="text-align:right">5.041</td>
+<td style="text-align:right">5.110</td>
+</tr>
+<tr>
+<td>MeridianShore</td>
+<td>49</td>
+<td>FFV1</td>
+<td style="text-align:right">81,648,200</td>
+<td style="text-align:right">3.097</td>
+<td style="text-align:right">1.475</td>
+</tr>
+<tr>
+<td>MeridianShore</td>
+<td>49</td>
+<td>x264</td>
+<td style="text-align:right">84,527,896</td>
+<td style="text-align:right">1.871</td>
+<td style="text-align:right">1.052</td>
+</tr>
+<tr>
+<td>RollerCoaster</td>
+<td>130</td>
+<td>RC6</td>
+<td style="text-align:right">95,941,795</td>
+<td style="text-align:right">2.620</td>
+<td style="text-align:right">2.301</td>
+</tr>
+<tr>
+<td>RollerCoaster</td>
+<td>130</td>
+<td>FFV1</td>
+<td style="text-align:right">100,296,864</td>
+<td style="text-align:right">1.347</td>
+<td style="text-align:right">1.508</td>
+</tr>
+<tr>
+<td>RollerCoaster</td>
+<td>130</td>
+<td>x264</td>
+<td style="text-align:right">97,207,582</td>
+<td style="text-align:right">1.803</td>
+<td style="text-align:right">1.028</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="10-bit-420--conformance-clips">10-bit 4:2:0 · Conformance clips</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DBLK</td>
+<td>8</td>
+<td>RC6</td>
+<td style="text-align:right">178,280</td>
+<td style="text-align:right">0.045</td>
+<td style="text-align:right">0.038</td>
+</tr>
+<tr>
+<td>DBLK</td>
+<td>8</td>
+<td>FFV1</td>
+<td style="text-align:right">217,213</td>
+<td style="text-align:right">0.053</td>
+<td style="text-align:right">0.056</td>
+</tr>
+<tr>
+<td>DBLK</td>
+<td>8</td>
+<td>x264</td>
+<td style="text-align:right">178,750</td>
+<td style="text-align:right">0.057</td>
+<td style="text-align:right">0.065</td>
+</tr>
+<tr>
+<td>WP</td>
+<td>256</td>
+<td>RC6</td>
+<td style="text-align:right">4,800,946</td>
+<td style="text-align:right">0.291</td>
+<td style="text-align:right">0.205</td>
+</tr>
+<tr>
+<td>WP</td>
+<td>256</td>
+<td>FFV1</td>
+<td style="text-align:right">9,209,173</td>
+<td style="text-align:right">0.184</td>
+<td style="text-align:right">0.188</td>
+</tr>
+<tr>
+<td>WP</td>
+<td>256</td>
+<td>x264</td>
+<td style="text-align:right">6,007,451</td>
+<td style="text-align:right">0.545</td>
+<td style="text-align:right">0.140</td>
+</tr>
+<tr>
+<td>WPP</td>
+<td>48</td>
+<td>RC6</td>
+<td style="text-align:right">1,652,185</td>
+<td style="text-align:right">0.208</td>
+<td style="text-align:right">0.187</td>
+</tr>
+<tr>
+<td>WPP</td>
+<td>48</td>
+<td>FFV1</td>
+<td style="text-align:right">3,162,339</td>
+<td style="text-align:right">0.093</td>
+<td style="text-align:right">0.108</td>
+</tr>
+<tr>
+<td>WPP</td>
+<td>48</td>
+<td>x264</td>
+<td style="text-align:right">1,980,029</td>
+<td style="text-align:right">0.139</td>
+<td style="text-align:right">0.111</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="16-bit--stanford-ct-and-mri">16-bit · Stanford CT and MRI</h3>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col">Frames</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CThead</td>
+<td>113</td>
+<td>RC6</td>
+<td style="text-align:right">4,185,552</td>
+<td style="text-align:right">0.236</td>
+<td style="text-align:right">0.195</td>
+</tr>
+<tr>
+<td>CThead</td>
+<td>113</td>
+<td>FFV1</td>
+<td style="text-align:right">4,610,425</td>
+<td style="text-align:right">0.109</td>
+<td style="text-align:right">0.112</td>
+</tr>
+<tr>
+<td>CThead</td>
+<td>113</td>
+<td>JPEG XL 9</td>
+<td style="text-align:right">4,283,929</td>
+<td style="text-align:right">12.405</td>
+<td style="text-align:right">1.046</td>
+</tr>
+<tr>
+<td>MRbrain</td>
+<td>109</td>
+<td>RC6</td>
+<td style="text-align:right">5,807,269</td>
+<td style="text-align:right">0.256</td>
+<td style="text-align:right">0.232</td>
+</tr>
+<tr>
+<td>MRbrain</td>
+<td>109</td>
+<td>FFV1</td>
+<td style="text-align:right">6,086,625</td>
+<td style="text-align:right">0.130</td>
+<td style="text-align:right">0.134</td>
+</tr>
+<tr>
+<td>MRbrain</td>
+<td>109</td>
+<td>JPEG XL 9</td>
+<td style="text-align:right">6,047,914</td>
+<td style="text-align:right">15.759</td>
+<td style="text-align:right">1.017</td>
+</tr>
+</tbody>
+</table></div>
+<h2 class="page" id="6-uvg-archive-structure"><a class="return" href="#top">Back to top</a>6. UVG archive structure</h2>
+<p>The archived packet counts apply to all three runs of each UVG input. Each archive matched the length and SHA-256 of the inspected file. Y zero packets record whether prediction was exact. Error packets encode nonzero magnitudes and any required sign. Cb and Cr include both packet types. Other bytes cover vectors, maps and framing.</p>
 <p>The lower chart counts frame commands. A temporal command allows a mix of temporal and spatial tiles. These counts do not measure the fraction of pixels predicted temporally.</p>
 <figure><img alt="UVG archive composition and luma prediction commands" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNTYxIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlVWRyBhcmNoaXZlIGNvbXBvc2l0aW9uIGFuZCBsdW1hIHByZWRpY3Rpb24gY29tbWFuZHMiIHZpZXdCb3g9IjAgMCA5NjAgNTYxIj48dGl0bGU+VVZHIGFyY2hpdmUgY29tcG9zaXRpb24gYW5kIGx1bWEgcHJlZGljdGlvbiBjb21tYW5kczwvdGl0bGU+PHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NjEiIGZpbGw9IndoaXRlIi8+PGcgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBzdHlsZT0iZm9udC12YXJpYW50LW51bWVyaWM6dGFidWxhci1udW1zIj48dGV4dCB4PSIwIiB5PSIyMiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5TaGFyZSBvZiBjb21wbGV0ZSBhcmNoaXZlPC90ZXh0PjxyZWN0IHg9IjAiIHk9IjQwIiB3aWR0aD0iMTQuMDAiIGhlaWdodD0iMTQiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSIyMSIgeT0iNTMiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+WSB6ZXJvIGRlY2lzaW9uczwvdGV4dD48cmVjdCB4PSIyNDUiIHk9IjQwIiB3aWR0aD0iMTQuMDAiIGhlaWdodD0iMTQiIGZpbGw9IiMyMDVkOWEiLz48dGV4dCB4PSIyNjYiIHk9IjUzIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPlkgbm9uemVybyBlcnJvcnM8L3RleHQ+PHJlY3QgeD0iNDkzIiB5PSI0MCIgd2lkdGg9IjE0LjAwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iNTE0IiB5PSI1MyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj5DYiBhbmQgQ3I8L3RleHQ+PHJlY3QgeD0iNjg3IiB5PSI0MCIgd2lkdGg9IjE0LjAwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjNjY1Mjk1Ii8+PHRleHQgeD0iNzA4IiB5PSI1MyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj5PdGhlcjwvdGV4dD48dGV4dCB4PSIwIiB5PSI5NCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5CZWF1dHk8L3RleHQ+PHJlY3QgeD0iMTczIiB5PSI3OCIgd2lkdGg9Ijc1Ljg4IiBoZWlnaHQ9IjIxIiBmaWxsPSIjMDA3NjY4Ii8+PHRleHQgeD0iMjEwLjk0MDU2NzUyNzE2NjYyIiB5PSI5NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+MTEuNiU8L3RleHQ+PHJlY3QgeD0iMjQ4Ljg4MTEzNTA1NDMzMzI0IiB5PSI3OCIgd2lkdGg9IjM3Mi4xNSIgaGVpZ2h0PSIyMSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjQzNC45NTU3NTYxMjQxMjAxNyIgeT0iOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPjU2LjglPC90ZXh0PjxyZWN0IHg9IjYyMS4wMzAzNzcxOTM5MDciIHk9Ijc4IiB3aWR0aD0iMjA2Ljg3IiBoZWlnaHQ9IjIxIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iNzI0LjQ2MzQ0Njg5ODIwMzkiIHk9Ijk0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj4zMS42JTwvdGV4dD48cmVjdCB4PSI4MjcuODk2NTE2NjAyNTAwNyIgeT0iNzgiIHdpZHRoPSIwLjEwIiBoZWlnaHQ9IjIxIiBmaWxsPSIjNjY1Mjk1Ii8+PHRleHQgeD0iOTU3IiB5PSI5NCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+Nzg0LjUyIE1CPC90ZXh0Pjx0ZXh0IHg9IjAiIHk9IjEyOCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5Cb3NwaG9ydXM8L3RleHQ+PHJlY3QgeD0iMTczIiB5PSIxMTIiIHdpZHRoPSIxNzkuMTMiIGhlaWdodD0iMjEiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSIyNjIuNTY0MDMzOTgwNzA1NSIgeT0iMTI4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj4yNy4zJTwvdGV4dD48cmVjdCB4PSIzNTIuMTI4MDY3OTYxNDExMDMiIHk9IjExMiIgd2lkdGg9IjI4OS43MSIgaGVpZ2h0PSIyMSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjQ5Ni45ODA4NjEzNjYxNjg3IiB5PSIxMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPjQ0LjIlPC90ZXh0PjxyZWN0IHg9IjY0MS44MzM2NTQ3NzA5MjY0IiB5PSIxMTIiIHdpZHRoPSIxODQuNzgiIGhlaWdodD0iMjEiIGZpbGw9IiNhYjUyMTgiLz48dGV4dCB4PSI3MzQuMjIxNjc5ODU5Mzk1IiB5PSIxMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPjI4LjIlPC90ZXh0PjxyZWN0IHg9IjgyNi42MDk3MDQ5NDc4NjM1IiB5PSIxMTIiIHdpZHRoPSIxLjM5IiBoZWlnaHQ9IjIxIiBmaWxsPSIjNjY1Mjk1Ii8+PHRleHQgeD0iOTU3IiB5PSIxMjgiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjUwMC4xMSBNQjwvdGV4dD48dGV4dCB4PSIwIiB5PSIxNjIiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+SG9uZXlCZWU8L3RleHQ+PHJlY3QgeD0iMTczIiB5PSIxNDYiIHdpZHRoPSIxMDkuNTUiIGhlaWdodD0iMjEiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSIyMjcuNzczNzY5ODkyNjUzMjMiIHk9IjE2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+MTYuNyU8L3RleHQ+PHJlY3QgeD0iMjgyLjU0NzUzOTc4NTMwNjQ3IiB5PSIxNDYiIHdpZHRoPSIzNDcuNjAiIGhlaWdodD0iMjEiIGZpbGw9IiMyMDVkOWEiLz48dGV4dCB4PSI0NTYuMzQ3MTMxMTU3OTM1MiIgeT0iMTYyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj41My4xJTwvdGV4dD48cmVjdCB4PSI2MzAuMTQ2NzIyNTMwNTYzOSIgeT0iMTQ2IiB3aWR0aD0iMTk3LjMzIiBoZWlnaHQ9IjIxIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iNzI4LjgxMzQ0MzM0MjE2NDYiIHk9IjE2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+MzAuMSU8L3RleHQ+PHJlY3QgeD0iODI3LjQ4MDE2NDE1Mzc2NTUiIHk9IjE0NiIgd2lkdGg9IjAuNTIiIGhlaWdodD0iMjEiIGZpbGw9IiM2NjUyOTUiLz48dGV4dCB4PSI5NTciIHk9IjE2MiIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+NjYwLjIwIE1CPC90ZXh0Pjx0ZXh0IHg9IjAiIHk9IjE5NiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5Kb2NrZXk8L3RleHQ+PHJlY3QgeD0iMTczIiB5PSIxODAiIHdpZHRoPSIxMjkuMTUiIGhlaWdodD0iMjEiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSIyMzcuNTc1OTQ5MTkwNTY0NDciIHk9IjE5NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+MTkuNyU8L3RleHQ+PHJlY3QgeD0iMzAyLjE1MTg5ODM4MTEyODk0IiB5PSIxODAiIHdpZHRoPSIzMzAuOTMiIGhlaWdodD0iMjEiIGZpbGw9IiMyMDVkOWEiLz48dGV4dCB4PSI0NjcuNjE4Mjk3NjA3MjY1NyIgeT0iMTk2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj41MC41JTwvdGV4dD48cmVjdCB4PSI2MzMuMDg0Njk2ODMzNDAyNCIgeT0iMTgwIiB3aWR0aD0iMTk0Ljc0IiBoZWlnaHQ9IjIxIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iNzMwLjQ1NjUwMzUyMDc0MzgiIHk9IjE5NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+MjkuNyU8L3RleHQ+PHJlY3QgeD0iODI3LjgyODMxMDIwODA4NTIiIHk9IjE4MCIgd2lkdGg9IjAuMTciIGhlaWdodD0iMjEiIGZpbGw9IiM2NjUyOTUiLz48dGV4dCB4PSI5NTciIHk9IjE5NiIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+NjA2LjE1IE1CPC90ZXh0Pjx0ZXh0IHg9IjAiIHk9IjIzMCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5SZWFkeVN0ZWFkeUdvPC90ZXh0PjxyZWN0IHg9IjE3MyIgeT0iMjE0IiB3aWR0aD0iMTQ5LjY3IiBoZWlnaHQ9IjIxIiBmaWxsPSIjMDA3NjY4Ii8+PHRleHQgeD0iMjQ3LjgzMzQ3NjUyMTM4NDU3IiB5PSIyMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPjIyLjglPC90ZXh0PjxyZWN0IHg9IjMyMi42NjY5NTMwNDI3NjkxNCIgeT0iMjE0IiB3aWR0aD0iMzExLjk2IiBoZWlnaHQ9IjIxIiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iNDc4LjY0NTcxMzYxNzg0OTIiIHk9IjIzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+NDcuNiU8L3RleHQ+PHJlY3QgeD0iNjM0LjYyNDQ3NDE5MjkyOTMiIHk9IjIxNCIgd2lkdGg9IjE5Mi4yOSIgaGVpZ2h0PSIyMSIgZmlsbD0iI2FiNTIxOCIvPjx0ZXh0IHg9IjczMC43Njc3MjUxNzEyMzYxIiB5PSIyMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPjI5LjQlPC90ZXh0PjxyZWN0IHg9IjgyNi45MTA5NzYxNDk1NDMiIHk9IjIxNCIgd2lkdGg9IjEuMDkiIGhlaWdodD0iMjEiIGZpbGw9IiM2NjUyOTUiLz48dGV4dCB4PSI5NTciIHk9IjIzMCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+NTU3Ljk1IE1CPC90ZXh0Pjx0ZXh0IHg9IjAiIHk9IjI2NCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5ZYWNodFJpZGU8L3RleHQ+PHJlY3QgeD0iMTczIiB5PSIyNDgiIHdpZHRoPSIxNTMuOTUiIGhlaWdodD0iMjEiIGZpbGw9IiMwMDc2NjgiLz48dGV4dCB4PSIyNDkuOTc0ODUxMzIyNDcwOTUiIHk9IjI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+MjMuNSU8L3RleHQ+PHJlY3QgeD0iMzI2Ljk0OTcwMjY0NDk0MTkiIHk9IjI0OCIgd2lkdGg9IjMxMy43MSIgaGVpZ2h0PSIyMSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjQ4My44MDcyMDE4MDg1MzQzIiB5PSIyNjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPjQ3LjklPC90ZXh0PjxyZWN0IHg9IjY0MC42NjQ3MDA5NzIxMjY2IiB5PSIyNDgiIHdpZHRoPSIxODUuODkiIGhlaWdodD0iMjEiIGZpbGw9IiNhYjUyMTgiLz48dGV4dCB4PSI3MzMuNjEwNTAzMjA5MjIzMiIgeT0iMjY0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj4yOC40JTwvdGV4dD48cmVjdCB4PSI4MjYuNTU2MzA1NDQ2MzE5OCIgeT0iMjQ4IiB3aWR0aD0iMS40NCIgaGVpZ2h0PSIyMSIgZmlsbD0iIzY2NTI5NSIvPjx0ZXh0IHg9Ijk1NyIgeT0iMjY0IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj41NDIuNDkgTUI8L3RleHQ+PHRleHQgeD0iMCIgeT0iMzA1IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPkZpcnN0LXBsYW5lIGNvbW1hbmQgcGVyIGZyYW1lPC90ZXh0PjxyZWN0IHg9IjAiIHk9IjMyMSIgd2lkdGg9IjE0LjAwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjNjY1Mjk1Ii8+PHRleHQgeD0iMjEiIHk9IjMzNCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj5TcGF0aWFsICgwKTwvdGV4dD48cmVjdCB4PSIyNTAiIHk9IjMyMSIgd2lkdGg9IjE0LjAwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjMDA3NjY4Ii8+PHRleHQgeD0iMjcxIiB5PSIzMzQiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+U2FtZSBwb3NpdGlvbiAoNSk8L3RleHQ+PHJlY3QgeD0iNTEyIiB5PSIzMjEiIHdpZHRoPSIxNC4wMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjUzMyIgeT0iMzM0IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPlF1YXJ0ZXItcGl4ZWwgZmllbGQgKDYpPC90ZXh0Pjx0ZXh0IHg9IjAiIHk9IjM3MyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5CZWF1dHk8L3RleHQ+PHJlY3QgeD0iMTczIiB5PSIzNTciIHdpZHRoPSIxMi44MCIgaGVpZ2h0PSIyMSIgZmlsbD0iIzY2NTI5NSIvPjxyZWN0IHg9IjE4NS44MDUiIHk9IjM1NyIgd2lkdGg9IjUyNS4wMCIgaGVpZ2h0PSIyMSIgZmlsbD0iIzAwNzY2OCIvPjxyZWN0IHg9IjcxMC44MSIgeT0iMzU3IiB3aWR0aD0iNTMuMTkiIGhlaWdodD0iMjEiIGZpbGw9IiMyMDVkOWEiLz48dGV4dCB4PSI5NTciIHk9IjM3MyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzNiNTY2NiI+MTMgIC8gIDUzMyAgLyAgNTQ8L3RleHQ+PHRleHQgeD0iMCIgeT0iNDA3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPkJvc3Bob3J1czwvdGV4dD48cmVjdCB4PSIxNzMiIHk9IjM5MSIgd2lkdGg9IjEyLjgwIiBoZWlnaHQ9IjIxIiBmaWxsPSIjNjY1Mjk1Ii8+PHJlY3QgeD0iMTg1LjgwNSIgeT0iMzkxIiB3aWR0aD0iMC4wMCIgaGVpZ2h0PSIyMSIgZmlsbD0iIzAwNzY2OCIvPjxyZWN0IHg9IjE4NS44MDUiIHk9IjM5MSIgd2lkdGg9IjU3OC4yMCIgaGVpZ2h0PSIyMSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9Ijk1NyIgeT0iNDA3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjM2I1NjY2Ij4xMyAgLyAgMCAgLyAgNTg3PC90ZXh0Pjx0ZXh0IHg9IjAiIHk9IjQ0MSIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5Ib25leUJlZTwvdGV4dD48cmVjdCB4PSIxNzMiIHk9IjQyNSIgd2lkdGg9IjEyLjgwIiBoZWlnaHQ9IjIxIiBmaWxsPSIjNjY1Mjk1Ii8+PHJlY3QgeD0iMTg1LjgwNSIgeT0iNDI1IiB3aWR0aD0iNTc2LjIzIiBoZWlnaHQ9IjIxIiBmaWxsPSIjMDA3NjY4Ii8+PHJlY3QgeD0iNzYyLjAzIiB5PSI0MjUiIHdpZHRoPSIxLjk3IiBoZWlnaHQ9IjIxIiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iOTU3IiB5PSI0NDEiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMzYjU2NjYiPjEzICAvICA1ODUgIC8gIDI8L3RleHQ+PHRleHQgeD0iMCIgeT0iNDc1IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPkpvY2tleTwvdGV4dD48cmVjdCB4PSIxNzMiIHk9IjQ1OSIgd2lkdGg9IjEyLjgwIiBoZWlnaHQ9IjIxIiBmaWxsPSIjNjY1Mjk1Ii8+PHJlY3QgeD0iMTg1LjgwNSIgeT0iNDU5IiB3aWR0aD0iNDYwLjk4IiBoZWlnaHQ9IjIxIiBmaWxsPSIjMDA3NjY4Ii8+PHJlY3QgeD0iNjQ2Ljc4NTAwMDAwMDAwMDEiIHk9IjQ1OSIgd2lkdGg9IjExNy4yMiIgaGVpZ2h0PSIyMSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9Ijk1NyIgeT0iNDc1IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjM2I1NjY2Ij4xMyAgLyAgNDY4ICAvICAxMTk8L3RleHQ+PHRleHQgeD0iMCIgeT0iNTA5IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPlJlYWR5U3RlYWR5R288L3RleHQ+PHJlY3QgeD0iMTczIiB5PSI0OTMiIHdpZHRoPSIxMi44MCIgaGVpZ2h0PSIyMSIgZmlsbD0iIzY2NTI5NSIvPjxyZWN0IHg9IjE4NS44MDUiIHk9IjQ5MyIgd2lkdGg9IjYuODkiIGhlaWdodD0iMjEiIGZpbGw9IiMwMDc2NjgiLz48cmVjdCB4PSIxOTIuNzAwMDAwMDAwMDAwMDIiIHk9IjQ5MyIgd2lkdGg9IjU3MS4zMCIgaGVpZ2h0PSIyMSIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9Ijk1NyIgeT0iNTA5IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjM2I1NjY2Ij4xMyAgLyAgNyAgLyAgNTgwPC90ZXh0Pjx0ZXh0IHg9IjAiIHk9IjU0MyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5ZYWNodFJpZGU8L3RleHQ+PHJlY3QgeD0iMTczIiB5PSI1MjciIHdpZHRoPSIxMi44MCIgaGVpZ2h0PSIyMSIgZmlsbD0iIzY2NTI5NSIvPjxyZWN0IHg9IjE4NS44MDUiIHk9IjUyNyIgd2lkdGg9IjAuMDAiIGhlaWdodD0iMjEiIGZpbGw9IiMwMDc2NjgiLz48cmVjdCB4PSIxODUuODA1IiB5PSI1MjciIHdpZHRoPSI1NzguMjAiIGhlaWdodD0iMjEiIGZpbGw9IiMyMDVkOWEiLz48dGV4dCB4PSI5NTciIHk9IjU0MyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzNiNTY2NiI+MTMgIC8gIDAgIC8gIDU4NzwvdGV4dD48L2c+PC9zdmc+"/></figure>
 <div class="tw wide tight" tabindex="0"><table>
@@ -498,1214 +2168,19 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tbody>
 </table></div>
 <p>Field and map columns include their payloads. Framing includes all four-byte blob lengths, per-frame commands, metadata, packet lengths, role selectors, group extents and the file header. All columns sum to complete archive bytes. See <a href="evidence/packets.csv">packet totals</a>, <a href="evidence/frames.csv">3,600 frame records</a> and <a href="evidence/groups.csv">78 indexed groups</a>.</p>
-<h2 class="page" id="4-earlier-49-inputs"><a class="return" href="#top">Back to top</a>4. Earlier 49 inputs</h2>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Reference</th>
-<th scope="col" style="text-align:right">Smaller files</th>
-<th scope="col" style="text-align:right">VHENG bytes</th>
-<th scope="col" style="text-align:right">Reference bytes</th>
-<th scope="col" style="text-align:right">Saved</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FFV1</td>
-<td style="text-align:right">49/49</td>
-<td style="text-align:right">2,959,798,344</td>
-<td style="text-align:right">3,219,242,847</td>
-<td style="text-align:right">8.06%</td>
-</tr>
-<tr>
-<td>x264</td>
-<td style="text-align:right">42/42</td>
-<td style="text-align:right">2,657,644,029</td>
-<td style="text-align:right">3,254,594,182</td>
-<td style="text-align:right">18.34%</td>
-</tr>
-<tr>
-<td>JPEG XL 9</td>
-<td style="text-align:right">5/7</td>
-<td style="text-align:right">302,154,315</td>
-<td style="text-align:right">310,550,206</td>
-<td style="text-align:right">2.70%</td>
-</tr>
-</tbody>
-</table></div>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Reference</th>
-<th scope="col" style="text-align:right">VHENG encode</th>
-<th scope="col" style="text-align:right">Ref. encode</th>
-<th scope="col" style="text-align:right">VHENG decode</th>
-<th scope="col" style="text-align:right">Ref. decode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FFV1</td>
-<td style="text-align:right">142.452</td>
-<td style="text-align:right">62.843</td>
-<td style="text-align:right">162.324</td>
-<td style="text-align:right">69.728</td>
-</tr>
-<tr>
-<td>x264</td>
-<td style="text-align:right">134.769</td>
-<td style="text-align:right">89.591</td>
-<td style="text-align:right">154.312</td>
-<td style="text-align:right">36.804</td>
-</tr>
-<tr>
-<td>JPEG XL 9</td>
-<td style="text-align:right">7.683</td>
-<td style="text-align:right">600.421</td>
-<td style="text-align:right">8.012</td>
-<td style="text-align:right">31.423</td>
-</tr>
-</tbody>
-</table></div>
-<p>Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.</p>
-<h3 id="10-bit-420">10-bit 420</h3>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Input</th>
-<th scope="col">Codec</th>
-<th scope="col" style="text-align:right">Bytes</th>
-<th scope="col" style="text-align:right">Encode (s)</th>
-<th scope="col" style="text-align:right">Decode (s)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Bear</td>
-<td>VHENG</td>
-<td style="text-align:right">31,290,949</td>
-<td style="text-align:right">1.833</td>
-<td style="text-align:right">1.953</td>
-</tr>
-<tr>
-<td>Bear</td>
-<td>FFV1</td>
-<td style="text-align:right">39,182,268</td>
-<td style="text-align:right">0.545</td>
-<td style="text-align:right">0.664</td>
-</tr>
-<tr>
-<td>Bear</td>
-<td>x264</td>
-<td style="text-align:right">38,383,524</td>
-<td style="text-align:right">1.042</td>
-<td style="text-align:right">0.503</td>
-</tr>
-<tr>
-<td>DBLK</td>
-<td>VHENG</td>
-<td style="text-align:right">178,280</td>
-<td style="text-align:right">0.049</td>
-<td style="text-align:right">0.049</td>
-</tr>
-<tr>
-<td>DBLK</td>
-<td>FFV1</td>
-<td style="text-align:right">217,213</td>
-<td style="text-align:right">0.053</td>
-<td style="text-align:right">0.056</td>
-</tr>
-<tr>
-<td>DBLK</td>
-<td>x264</td>
-<td style="text-align:right">178,750</td>
-<td style="text-align:right">0.057</td>
-<td style="text-align:right">0.065</td>
-</tr>
-<tr>
-<td>DrivingPOV</td>
-<td>VHENG</td>
-<td style="text-align:right">111,533,007</td>
-<td style="text-align:right">2.987</td>
-<td style="text-align:right">3.361</td>
-</tr>
-<tr>
-<td>DrivingPOV</td>
-<td>FFV1</td>
-<td style="text-align:right">120,829,475</td>
-<td style="text-align:right">1.441</td>
-<td style="text-align:right">1.617</td>
-</tr>
-<tr>
-<td>DrivingPOV</td>
-<td>x264</td>
-<td style="text-align:right">111,671,296</td>
-<td style="text-align:right">1.764</td>
-<td style="text-align:right">1.157</td>
-</tr>
-<tr>
-<td>MeridianShore</td>
-<td>VHENG</td>
-<td style="text-align:right">78,411,312</td>
-<td style="text-align:right">5.262</td>
-<td style="text-align:right">6.564</td>
-</tr>
-<tr>
-<td>MeridianShore</td>
-<td>FFV1</td>
-<td style="text-align:right">81,648,200</td>
-<td style="text-align:right">3.097</td>
-<td style="text-align:right">1.475</td>
-</tr>
-<tr>
-<td>MeridianShore</td>
-<td>x264</td>
-<td style="text-align:right">84,527,896</td>
-<td style="text-align:right">1.871</td>
-<td style="text-align:right">1.052</td>
-</tr>
-<tr>
-<td>RollerCoaster</td>
-<td>VHENG</td>
-<td style="text-align:right">95,941,795</td>
-<td style="text-align:right">2.527</td>
-<td style="text-align:right">2.896</td>
-</tr>
-<tr>
-<td>RollerCoaster</td>
-<td>FFV1</td>
-<td style="text-align:right">100,296,864</td>
-<td style="text-align:right">1.347</td>
-<td style="text-align:right">1.508</td>
-</tr>
-<tr>
-<td>RollerCoaster</td>
-<td>x264</td>
-<td style="text-align:right">97,207,582</td>
-<td style="text-align:right">1.803</td>
-<td style="text-align:right">1.028</td>
-</tr>
-<tr>
-<td>WP</td>
-<td>VHENG</td>
-<td style="text-align:right">4,800,946</td>
-<td style="text-align:right">0.282</td>
-<td style="text-align:right">0.228</td>
-</tr>
-<tr>
-<td>WP</td>
-<td>FFV1</td>
-<td style="text-align:right">9,209,173</td>
-<td style="text-align:right">0.184</td>
-<td style="text-align:right">0.188</td>
-</tr>
-<tr>
-<td>WP</td>
-<td>x264</td>
-<td style="text-align:right">6,007,451</td>
-<td style="text-align:right">0.545</td>
-<td style="text-align:right">0.140</td>
-</tr>
-<tr>
-<td>WPP</td>
-<td>VHENG</td>
-<td style="text-align:right">1,652,185</td>
-<td style="text-align:right">0.210</td>
-<td style="text-align:right">0.227</td>
-</tr>
-<tr>
-<td>WPP</td>
-<td>FFV1</td>
-<td style="text-align:right">3,162,339</td>
-<td style="text-align:right">0.093</td>
-<td style="text-align:right">0.108</td>
-</tr>
-<tr>
-<td>WPP</td>
-<td>x264</td>
-<td style="text-align:right">1,980,029</td>
-<td style="text-align:right">0.139</td>
-<td style="text-align:right">0.111</td>
-</tr>
-</tbody>
-</table></div>
-<h3 class="page" id="10-bit-422">10-bit 422</h3>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Input</th>
-<th scope="col">Codec</th>
-<th scope="col" style="text-align:right">Bytes</th>
-<th scope="col" style="text-align:right">Encode (s)</th>
-<th scope="col" style="text-align:right">Decode (s)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>DrivingPOV422</td>
-<td>VHENG</td>
-<td style="text-align:right">91,995,312</td>
-<td style="text-align:right">2.876</td>
-<td style="text-align:right">3.369</td>
-</tr>
-<tr>
-<td>DrivingPOV422</td>
-<td>FFV1</td>
-<td style="text-align:right">101,744,924</td>
-<td style="text-align:right">1.295</td>
-<td style="text-align:right">1.517</td>
-</tr>
-<tr>
-<td>DrivingPOV422</td>
-<td>x264</td>
-<td style="text-align:right">102,026,540</td>
-<td style="text-align:right">1.750</td>
-<td style="text-align:right">1.139</td>
-</tr>
-<tr>
-<td>RollerCoaster422</td>
-<td>VHENG</td>
-<td style="text-align:right">79,902,717</td>
-<td style="text-align:right">2.481</td>
-<td style="text-align:right">2.908</td>
-</tr>
-<tr>
-<td>RollerCoaster422</td>
-<td>FFV1</td>
-<td style="text-align:right">85,838,124</td>
-<td style="text-align:right">1.188</td>
-<td style="text-align:right">1.415</td>
-</tr>
-<tr>
-<td>RollerCoaster422</td>
-<td>x264</td>
-<td style="text-align:right">87,660,629</td>
-<td style="text-align:right">1.665</td>
-<td style="text-align:right">0.984</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="16-bit-grayscale">16-bit grayscale</h3>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Input</th>
-<th scope="col">Codec</th>
-<th scope="col" style="text-align:right">Bytes</th>
-<th scope="col" style="text-align:right">Encode (s)</th>
-<th scope="col" style="text-align:right">Decode (s)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>CT-Colon</td>
-<td>VHENG</td>
-<td style="text-align:right">86,636,623</td>
-<td style="text-align:right">2.066</td>
-<td style="text-align:right">2.171</td>
-</tr>
-<tr>
-<td>CT-Colon</td>
-<td>FFV1</td>
-<td style="text-align:right">89,854,273</td>
-<td style="text-align:right">1.102</td>
-<td style="text-align:right">1.137</td>
-</tr>
-<tr>
-<td>CT-Colon</td>
-<td>JPEG XL 9</td>
-<td style="text-align:right">85,027,859</td>
-<td style="text-align:right">106.312</td>
-<td style="text-align:right">5.854</td>
-</tr>
-<tr>
-<td>CT-Lung</td>
-<td>VHENG</td>
-<td style="text-align:right">84,146,672</td>
-<td style="text-align:right">1.848</td>
-<td style="text-align:right">2.026</td>
-</tr>
-<tr>
-<td>CT-Lung</td>
-<td>FFV1</td>
-<td style="text-align:right">95,116,686</td>
-<td style="text-align:right">3.810</td>
-<td style="text-align:right">1.193</td>
-</tr>
-<tr>
-<td>CT-Lung</td>
-<td>JPEG XL 9</td>
-<td style="text-align:right">91,107,870</td>
-<td style="text-align:right">156.804</td>
-<td style="text-align:right">6.141</td>
-</tr>
-<tr>
-<td>CThead</td>
-<td>VHENG</td>
-<td style="text-align:right">4,185,552</td>
-<td style="text-align:right">0.250</td>
-<td style="text-align:right">0.250</td>
-</tr>
-<tr>
-<td>CThead</td>
-<td>FFV1</td>
-<td style="text-align:right">4,610,425</td>
-<td style="text-align:right">0.109</td>
-<td style="text-align:right">0.112</td>
-</tr>
-<tr>
-<td>CThead</td>
-<td>JPEG XL 9</td>
-<td style="text-align:right">4,283,929</td>
-<td style="text-align:right">12.405</td>
-<td style="text-align:right">1.046</td>
-</tr>
-<tr>
-<td>Freiburg</td>
-<td>VHENG</td>
-<td style="text-align:right">18,438,586</td>
-<td style="text-align:right">0.757</td>
-<td style="text-align:right">0.780</td>
-</tr>
-<tr>
-<td>Freiburg</td>
-<td>FFV1</td>
-<td style="text-align:right">39,651,468</td>
-<td style="text-align:right">0.726</td>
-<td style="text-align:right">0.696</td>
-</tr>
-<tr>
-<td>Freiburg</td>
-<td>JPEG XL 9</td>
-<td style="text-align:right">18,951,151</td>
-<td style="text-align:right">144.060</td>
-<td style="text-align:right">6.547</td>
-</tr>
-<tr>
-<td>MR-Brain</td>
-<td>VHENG</td>
-<td style="text-align:right">85,193,476</td>
-<td style="text-align:right">2.043</td>
-<td style="text-align:right">1.990</td>
-</tr>
-<tr>
-<td>MR-Brain</td>
-<td>FFV1</td>
-<td style="text-align:right">87,100,530</td>
-<td style="text-align:right">1.050</td>
-<td style="text-align:right">1.095</td>
-</tr>
-<tr>
-<td>MR-Brain</td>
-<td>JPEG XL 9</td>
-<td style="text-align:right">84,474,149</td>
-<td style="text-align:right">117.257</td>
-<td style="text-align:right">5.962</td>
-</tr>
-<tr>
-<td>MR-Breast</td>
-<td>VHENG</td>
-<td style="text-align:right">17,746,137</td>
-<td style="text-align:right">0.449</td>
-<td style="text-align:right">0.501</td>
-</tr>
-<tr>
-<td>MR-Breast</td>
-<td>FFV1</td>
-<td style="text-align:right">21,863,298</td>
-<td style="text-align:right">0.354</td>
-<td style="text-align:right">0.356</td>
-</tr>
-<tr>
-<td>MR-Breast</td>
-<td>JPEG XL 9</td>
-<td style="text-align:right">20,657,334</td>
-<td style="text-align:right">47.824</td>
-<td style="text-align:right">4.856</td>
-</tr>
-<tr>
-<td>MRbrain</td>
-<td>VHENG</td>
-<td style="text-align:right">5,807,269</td>
-<td style="text-align:right">0.270</td>
-<td style="text-align:right">0.295</td>
-</tr>
-<tr>
-<td>MRbrain</td>
-<td>FFV1</td>
-<td style="text-align:right">6,086,625</td>
-<td style="text-align:right">0.130</td>
-<td style="text-align:right">0.134</td>
-</tr>
-<tr>
-<td>MRbrain</td>
-<td>JPEG XL 9</td>
-<td style="text-align:right">6,047,914</td>
-<td style="text-align:right">15.759</td>
-<td style="text-align:right">1.017</td>
-</tr>
-</tbody>
-</table></div>
-<h3 class="page" id="8-bit-420">8-bit 420</h3>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Input</th>
-<th scope="col">Codec</th>
-<th scope="col" style="text-align:right">Bytes</th>
-<th scope="col" style="text-align:right">Encode (s)</th>
-<th scope="col" style="text-align:right">Decode (s)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Badminton420</td>
-<td>VHENG</td>
-<td style="text-align:right">56,659,821</td>
-<td style="text-align:right">3.593</td>
-<td style="text-align:right">3.802</td>
-</tr>
-<tr>
-<td>Badminton420</td>
-<td>FFV1</td>
-<td style="text-align:right">57,723,786</td>
-<td style="text-align:right">1.069</td>
-<td style="text-align:right">1.316</td>
-</tr>
-<tr>
-<td>Badminton420</td>
-<td>x264</td>
-<td style="text-align:right">67,482,226</td>
-<td style="text-align:right">2.000</td>
-<td style="text-align:right">0.811</td>
-</tr>
-<tr>
-<td>BasketballDrill420</td>
-<td>VHENG</td>
-<td style="text-align:right">63,868,494</td>
-<td style="text-align:right">3.419</td>
-<td style="text-align:right">3.864</td>
-</tr>
-<tr>
-<td>BasketballDrill420</td>
-<td>FFV1</td>
-<td style="text-align:right">66,415,377</td>
-<td style="text-align:right">1.231</td>
-<td style="text-align:right">1.520</td>
-</tr>
-<tr>
-<td>BasketballDrill420</td>
-<td>x264</td>
-<td style="text-align:right">75,011,146</td>
-<td style="text-align:right">2.010</td>
-<td style="text-align:right">0.879</td>
-</tr>
-<tr>
-<td>BasketballPass420</td>
-<td>VHENG</td>
-<td style="text-align:right">65,355,815</td>
-<td style="text-align:right">3.258</td>
-<td style="text-align:right">3.962</td>
-</tr>
-<tr>
-<td>BasketballPass420</td>
-<td>FFV1</td>
-<td style="text-align:right">66,500,882</td>
-<td style="text-align:right">1.231</td>
-<td style="text-align:right">1.406</td>
-</tr>
-<tr>
-<td>BasketballPass420</td>
-<td>x264</td>
-<td style="text-align:right">75,929,042</td>
-<td style="text-align:right">2.050</td>
-<td style="text-align:right">0.862</td>
-</tr>
-<tr>
-<td>BicycleDriving420</td>
-<td>VHENG</td>
-<td style="text-align:right">44,092,338</td>
-<td style="text-align:right">2.932</td>
-<td style="text-align:right">3.347</td>
-</tr>
-<tr>
-<td>BicycleDriving420</td>
-<td>FFV1</td>
-<td style="text-align:right">44,819,920</td>
-<td style="text-align:right">0.922</td>
-<td style="text-align:right">1.029</td>
-</tr>
-<tr>
-<td>BicycleDriving420</td>
-<td>x264</td>
-<td style="text-align:right">59,940,000</td>
-<td style="text-align:right">2.117</td>
-<td style="text-align:right">0.709</td>
-</tr>
-<tr>
-<td>Dancing420</td>
-<td>VHENG</td>
-<td style="text-align:right">61,679,832</td>
-<td style="text-align:right">3.580</td>
-<td style="text-align:right">3.869</td>
-</tr>
-<tr>
-<td>Dancing420</td>
-<td>FFV1</td>
-<td style="text-align:right">68,620,764</td>
-<td style="text-align:right">1.212</td>
-<td style="text-align:right">1.471</td>
-</tr>
-<tr>
-<td>Dancing420</td>
-<td>x264</td>
-<td style="text-align:right">72,883,694</td>
-<td style="text-align:right">2.073</td>
-<td style="text-align:right">0.835</td>
-</tr>
-<tr>
-<td>FourPeople420</td>
-<td>VHENG</td>
-<td style="text-align:right">59,537,620</td>
-<td style="text-align:right">3.590</td>
-<td style="text-align:right">3.971</td>
-</tr>
-<tr>
-<td>FourPeople420</td>
-<td>FFV1</td>
-<td style="text-align:right">65,922,106</td>
-<td style="text-align:right">1.162</td>
-<td style="text-align:right">1.397</td>
-</tr>
-<tr>
-<td>FourPeople420</td>
-<td>x264</td>
-<td style="text-align:right">69,781,978</td>
-<td style="text-align:right">2.002</td>
-<td style="text-align:right">0.793</td>
-</tr>
-<tr>
-<td>ParkWalking420</td>
-<td>VHENG</td>
-<td style="text-align:right">50,463,145</td>
-<td style="text-align:right">3.006</td>
-<td style="text-align:right">3.558</td>
-</tr>
-<tr>
-<td>ParkWalking420</td>
-<td>FFV1</td>
-<td style="text-align:right">54,694,207</td>
-<td style="text-align:right">1.055</td>
-<td style="text-align:right">1.276</td>
-</tr>
-<tr>
-<td>ParkWalking420</td>
-<td>x264</td>
-<td style="text-align:right">62,571,867</td>
-<td style="text-align:right">1.914</td>
-<td style="text-align:right">0.836</td>
-</tr>
-<tr>
-<td>Running420</td>
-<td>VHENG</td>
-<td style="text-align:right">66,675,012</td>
-<td style="text-align:right">3.344</td>
-<td style="text-align:right">4.331</td>
-</tr>
-<tr>
-<td>Running420</td>
-<td>FFV1</td>
-<td style="text-align:right">69,899,900</td>
-<td style="text-align:right">1.185</td>
-<td style="text-align:right">1.457</td>
-</tr>
-<tr>
-<td>Running420</td>
-<td>x264</td>
-<td style="text-align:right">74,829,263</td>
-<td style="text-align:right">1.997</td>
-<td style="text-align:right">0.865</td>
-</tr>
-<tr>
-<td>ShakingHands420</td>
-<td>VHENG</td>
-<td style="text-align:right">65,365,507</td>
-<td style="text-align:right">3.545</td>
-<td style="text-align:right">4.480</td>
-</tr>
-<tr>
-<td>ShakingHands420</td>
-<td>FFV1</td>
-<td style="text-align:right">73,427,367</td>
-<td style="text-align:right">1.211</td>
-<td style="text-align:right">1.466</td>
-</tr>
-<tr>
-<td>ShakingHands420</td>
-<td>x264</td>
-<td style="text-align:right">74,872,741</td>
-<td style="text-align:right">1.922</td>
-<td style="text-align:right">0.935</td>
-</tr>
-<tr>
-<td>Snooker420</td>
-<td>VHENG</td>
-<td style="text-align:right">47,904,138</td>
-<td style="text-align:right">3.481</td>
-<td style="text-align:right">3.700</td>
-</tr>
-<tr>
-<td>Snooker420</td>
-<td>FFV1</td>
-<td style="text-align:right">49,284,020</td>
-<td style="text-align:right">0.982</td>
-<td style="text-align:right">1.191</td>
-</tr>
-<tr>
-<td>Snooker420</td>
-<td>x264</td>
-<td style="text-align:right">57,721,203</td>
-<td style="text-align:right">1.880</td>
-<td style="text-align:right">0.765</td>
-</tr>
-<tr>
-<td>TV1</td>
-<td>VHENG</td>
-<td style="text-align:right">197,776,048</td>
-<td style="text-align:right">6.726</td>
-<td style="text-align:right">5.286</td>
-</tr>
-<tr>
-<td>TV1</td>
-<td>FFV1</td>
-<td style="text-align:right">213,169,975</td>
-<td style="text-align:right">4.165</td>
-<td style="text-align:right">6.239</td>
-</tr>
-<tr>
-<td>TV1</td>
-<td>x264</td>
-<td style="text-align:right">210,735,591</td>
-<td style="text-align:right">6.387</td>
-<td style="text-align:right">1.508</td>
-</tr>
-</tbody>
-</table></div>
-<h3 class="page" id="8-bit-422">8-bit 422</h3>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Input</th>
-<th scope="col">Codec</th>
-<th scope="col" style="text-align:right">Bytes</th>
-<th scope="col" style="text-align:right">Encode (s)</th>
-<th scope="col" style="text-align:right">Decode (s)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Badminton422</td>
-<td>VHENG</td>
-<td style="text-align:right">58,613,529</td>
-<td style="text-align:right">3.252</td>
-<td style="text-align:right">3.843</td>
-</tr>
-<tr>
-<td>Badminton422</td>
-<td>FFV1</td>
-<td style="text-align:right">60,721,261</td>
-<td style="text-align:right">1.222</td>
-<td style="text-align:right">1.441</td>
-</tr>
-<tr>
-<td>Badminton422</td>
-<td>x264</td>
-<td style="text-align:right">73,884,343</td>
-<td style="text-align:right">2.131</td>
-<td style="text-align:right">0.823</td>
-</tr>
-<tr>
-<td>BasketballDrill422</td>
-<td>VHENG</td>
-<td style="text-align:right">67,689,279</td>
-<td style="text-align:right">3.572</td>
-<td style="text-align:right">3.898</td>
-</tr>
-<tr>
-<td>BasketballDrill422</td>
-<td>FFV1</td>
-<td style="text-align:right">71,272,064</td>
-<td style="text-align:right">1.404</td>
-<td style="text-align:right">1.704</td>
-</tr>
-<tr>
-<td>BasketballDrill422</td>
-<td>x264</td>
-<td style="text-align:right">87,165,296</td>
-<td style="text-align:right">2.208</td>
-<td style="text-align:right">0.944</td>
-</tr>
-<tr>
-<td>BasketballPass422</td>
-<td>VHENG</td>
-<td style="text-align:right">68,057,921</td>
-<td style="text-align:right">3.278</td>
-<td style="text-align:right">4.051</td>
-</tr>
-<tr>
-<td>BasketballPass422</td>
-<td>FFV1</td>
-<td style="text-align:right">70,482,335</td>
-<td style="text-align:right">1.313</td>
-<td style="text-align:right">1.573</td>
-</tr>
-<tr>
-<td>BasketballPass422</td>
-<td>x264</td>
-<td style="text-align:right">84,903,009</td>
-<td style="text-align:right">2.211</td>
-<td style="text-align:right">0.905</td>
-</tr>
-<tr>
-<td>BicycleDriving422</td>
-<td>VHENG</td>
-<td style="text-align:right">47,090,830</td>
-<td style="text-align:right">2.785</td>
-<td style="text-align:right">3.507</td>
-</tr>
-<tr>
-<td>BicycleDriving422</td>
-<td>FFV1</td>
-<td style="text-align:right">48,933,767</td>
-<td style="text-align:right">1.034</td>
-<td style="text-align:right">1.256</td>
-</tr>
-<tr>
-<td>BicycleDriving422</td>
-<td>x264</td>
-<td style="text-align:right">66,795,074</td>
-<td style="text-align:right">2.322</td>
-<td style="text-align:right">0.799</td>
-</tr>
-<tr>
-<td>Dancing422</td>
-<td>VHENG</td>
-<td style="text-align:right">68,188,700</td>
-<td style="text-align:right">3.676</td>
-<td style="text-align:right">3.950</td>
-</tr>
-<tr>
-<td>Dancing422</td>
-<td>FFV1</td>
-<td style="text-align:right">75,931,068</td>
-<td style="text-align:right">1.461</td>
-<td style="text-align:right">1.845</td>
-</tr>
-<tr>
-<td>Dancing422</td>
-<td>x264</td>
-<td style="text-align:right">83,079,951</td>
-<td style="text-align:right">2.336</td>
-<td style="text-align:right">0.907</td>
-</tr>
-<tr>
-<td>FourPeople422</td>
-<td>VHENG</td>
-<td style="text-align:right">62,649,775</td>
-<td style="text-align:right">3.736</td>
-<td style="text-align:right">4.086</td>
-</tr>
-<tr>
-<td>FourPeople422</td>
-<td>FFV1</td>
-<td style="text-align:right">69,354,236</td>
-<td style="text-align:right">1.332</td>
-<td style="text-align:right">1.594</td>
-</tr>
-<tr>
-<td>FourPeople422</td>
-<td>x264</td>
-<td style="text-align:right">76,472,679</td>
-<td style="text-align:right">2.205</td>
-<td style="text-align:right">0.874</td>
-</tr>
-<tr>
-<td>ParkWalking422</td>
-<td>VHENG</td>
-<td style="text-align:right">54,219,009</td>
-<td style="text-align:right">3.113</td>
-<td style="text-align:right">3.671</td>
-</tr>
-<tr>
-<td>ParkWalking422</td>
-<td>FFV1</td>
-<td style="text-align:right">59,447,776</td>
-<td style="text-align:right">1.245</td>
-<td style="text-align:right">1.435</td>
-</tr>
-<tr>
-<td>ParkWalking422</td>
-<td>x264</td>
-<td style="text-align:right">70,677,804</td>
-<td style="text-align:right">2.210</td>
-<td style="text-align:right">0.855</td>
-</tr>
-<tr>
-<td>Running422</td>
-<td>VHENG</td>
-<td style="text-align:right">70,488,835</td>
-<td style="text-align:right">3.658</td>
-<td style="text-align:right">4.324</td>
-</tr>
-<tr>
-<td>Running422</td>
-<td>FFV1</td>
-<td style="text-align:right">74,531,168</td>
-<td style="text-align:right">1.367</td>
-<td style="text-align:right">1.635</td>
-</tr>
-<tr>
-<td>Running422</td>
-<td>x264</td>
-<td style="text-align:right">82,535,933</td>
-<td style="text-align:right">2.187</td>
-<td style="text-align:right">0.905</td>
-</tr>
-<tr>
-<td>ShakingHands422</td>
-<td>VHENG</td>
-<td style="text-align:right">67,576,857</td>
-<td style="text-align:right">3.658</td>
-<td style="text-align:right">4.534</td>
-</tr>
-<tr>
-<td>ShakingHands422</td>
-<td>FFV1</td>
-<td style="text-align:right">76,358,649</td>
-<td style="text-align:right">1.409</td>
-<td style="text-align:right">1.667</td>
-</tr>
-<tr>
-<td>ShakingHands422</td>
-<td>x264</td>
-<td style="text-align:right">80,867,238</td>
-<td style="text-align:right">2.145</td>
-<td style="text-align:right">0.993</td>
-</tr>
-<tr>
-<td>Snooker422</td>
-<td>VHENG</td>
-<td style="text-align:right">49,177,488</td>
-<td style="text-align:right">3.271</td>
-<td style="text-align:right">3.741</td>
-</tr>
-<tr>
-<td>Snooker422</td>
-<td>FFV1</td>
-<td style="text-align:right">51,467,503</td>
-<td style="text-align:right">1.136</td>
-<td style="text-align:right">1.348</td>
-</tr>
-<tr>
-<td>Snooker422</td>
-<td>x264</td>
-<td style="text-align:right">61,239,498</td>
-<td style="text-align:right">2.066</td>
-<td style="text-align:right">0.784</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="8-bit-422-pilot">8-bit 422 pilot</h3>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Input</th>
-<th scope="col">Codec</th>
-<th scope="col" style="text-align:right">Bytes</th>
-<th scope="col" style="text-align:right">Encode (s)</th>
-<th scope="col" style="text-align:right">Decode (s)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>BasketballPass422pilot</td>
-<td>VHENG</td>
-<td style="text-align:right">67,695,596</td>
-<td style="text-align:right">3.406</td>
-<td style="text-align:right">4.018</td>
-</tr>
-<tr>
-<td>BasketballPass422pilot</td>
-<td>FFV1</td>
-<td style="text-align:right">70,063,301</td>
-<td style="text-align:right">1.316</td>
-<td style="text-align:right">1.575</td>
-</tr>
-<tr>
-<td>BasketballPass422pilot</td>
-<td>x264</td>
-<td style="text-align:right">84,736,023</td>
-<td style="text-align:right">2.293</td>
-<td style="text-align:right">0.918</td>
-</tr>
-<tr>
-<td>ShakingHands422pilot</td>
-<td>VHENG</td>
-<td style="text-align:right">67,421,289</td>
-<td style="text-align:right">3.596</td>
-<td style="text-align:right">4.544</td>
-</tr>
-<tr>
-<td>ShakingHands422pilot</td>
-<td>FFV1</td>
-<td style="text-align:right">76,175,345</td>
-<td style="text-align:right">1.376</td>
-<td style="text-align:right">1.623</td>
-</tr>
-<tr>
-<td>ShakingHands422pilot</td>
-<td>x264</td>
-<td style="text-align:right">80,781,641</td>
-<td style="text-align:right">2.176</td>
-<td style="text-align:right">0.997</td>
-</tr>
-</tbody>
-</table></div>
-<h3 class="page" id="8-bit-444">8-bit 444</h3>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Input</th>
-<th scope="col">Codec</th>
-<th scope="col" style="text-align:right">Bytes</th>
-<th scope="col" style="text-align:right">Encode (s)</th>
-<th scope="col" style="text-align:right">Decode (s)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Badminton444</td>
-<td>VHENG</td>
-<td style="text-align:right">59,400,849</td>
-<td style="text-align:right">3.595</td>
-<td style="text-align:right">3.941</td>
-</tr>
-<tr>
-<td>Badminton444</td>
-<td>FFV1</td>
-<td style="text-align:right">63,470,971</td>
-<td style="text-align:right">1.480</td>
-<td style="text-align:right">1.682</td>
-</tr>
-<tr>
-<td>Badminton444</td>
-<td>x264</td>
-<td style="text-align:right">83,061,352</td>
-<td style="text-align:right">2.533</td>
-<td style="text-align:right">0.964</td>
-</tr>
-<tr>
-<td>BasketballDrill444</td>
-<td>VHENG</td>
-<td style="text-align:right">70,453,740</td>
-<td style="text-align:right">3.521</td>
-<td style="text-align:right">4.055</td>
-</tr>
-<tr>
-<td>BasketballDrill444</td>
-<td>FFV1</td>
-<td style="text-align:right">76,105,680</td>
-<td style="text-align:right">1.687</td>
-<td style="text-align:right">2.001</td>
-</tr>
-<tr>
-<td>BasketballDrill444</td>
-<td>x264</td>
-<td style="text-align:right">101,966,406</td>
-<td style="text-align:right">2.646</td>
-<td style="text-align:right">1.113</td>
-</tr>
-<tr>
-<td>BasketballPass444</td>
-<td>VHENG</td>
-<td style="text-align:right">69,878,746</td>
-<td style="text-align:right">3.511</td>
-<td style="text-align:right">4.099</td>
-</tr>
-<tr>
-<td>BasketballPass444</td>
-<td>FFV1</td>
-<td style="text-align:right">74,447,416</td>
-<td style="text-align:right">1.582</td>
-<td style="text-align:right">1.873</td>
-</tr>
-<tr>
-<td>BasketballPass444</td>
-<td>x264</td>
-<td style="text-align:right">98,675,857</td>
-<td style="text-align:right">2.893</td>
-<td style="text-align:right">1.043</td>
-</tr>
-<tr>
-<td>BicycleDriving444</td>
-<td>VHENG</td>
-<td style="text-align:right">47,681,947</td>
-<td style="text-align:right">3.081</td>
-<td style="text-align:right">3.640</td>
-</tr>
-<tr>
-<td>BicycleDriving444</td>
-<td>FFV1</td>
-<td style="text-align:right">51,221,292</td>
-<td style="text-align:right">1.260</td>
-<td style="text-align:right">1.520</td>
-</tr>
-<tr>
-<td>BicycleDriving444</td>
-<td>x264</td>
-<td style="text-align:right">76,472,162</td>
-<td style="text-align:right">2.513</td>
-<td style="text-align:right">0.899</td>
-</tr>
-<tr>
-<td>Dancing444</td>
-<td>VHENG</td>
-<td style="text-align:right">73,707,773</td>
-<td style="text-align:right">3.742</td>
-<td style="text-align:right">4.067</td>
-</tr>
-<tr>
-<td>Dancing444</td>
-<td>FFV1</td>
-<td style="text-align:right">83,515,646</td>
-<td style="text-align:right">1.747</td>
-<td style="text-align:right">2.070</td>
-</tr>
-<tr>
-<td>Dancing444</td>
-<td>x264</td>
-<td style="text-align:right">100,509,787</td>
-<td style="text-align:right">2.656</td>
-<td style="text-align:right">1.021</td>
-</tr>
-<tr>
-<td>FourPeople444</td>
-<td>VHENG</td>
-<td style="text-align:right">64,471,443</td>
-<td style="text-align:right">3.649</td>
-<td style="text-align:right">4.142</td>
-</tr>
-<tr>
-<td>FourPeople444</td>
-<td>FFV1</td>
-<td style="text-align:right">72,996,213</td>
-<td style="text-align:right">1.574</td>
-<td style="text-align:right">1.847</td>
-</tr>
-<tr>
-<td>FourPeople444</td>
-<td>x264</td>
-<td style="text-align:right">87,935,409</td>
-<td style="text-align:right">2.536</td>
-<td style="text-align:right">1.024</td>
-</tr>
-<tr>
-<td>ParkWalking444</td>
-<td>VHENG</td>
-<td style="text-align:right">56,746,258</td>
-<td style="text-align:right">3.054</td>
-<td style="text-align:right">3.702</td>
-</tr>
-<tr>
-<td>ParkWalking444</td>
-<td>FFV1</td>
-<td style="text-align:right">63,856,975</td>
-<td style="text-align:right">1.442</td>
-<td style="text-align:right">1.695</td>
-</tr>
-<tr>
-<td>ParkWalking444</td>
-<td>x264</td>
-<td style="text-align:right">84,151,072</td>
-<td style="text-align:right">2.608</td>
-<td style="text-align:right">1.028</td>
-</tr>
-<tr>
-<td>Running444</td>
-<td>VHENG</td>
-<td style="text-align:right">73,198,744</td>
-<td style="text-align:right">3.562</td>
-<td style="text-align:right">4.362</td>
-</tr>
-<tr>
-<td>Running444</td>
-<td>FFV1</td>
-<td style="text-align:right">79,226,263</td>
-<td style="text-align:right">1.605</td>
-<td style="text-align:right">1.895</td>
-</tr>
-<tr>
-<td>Running444</td>
-<td>x264</td>
-<td style="text-align:right">96,702,641</td>
-<td style="text-align:right">2.700</td>
-<td style="text-align:right">1.011</td>
-</tr>
-<tr>
-<td>ShakingHands444</td>
-<td>VHENG</td>
-<td style="text-align:right">68,545,388</td>
-<td style="text-align:right">3.743</td>
-<td style="text-align:right">4.624</td>
-</tr>
-<tr>
-<td>ShakingHands444</td>
-<td>FFV1</td>
-<td style="text-align:right">78,932,321</td>
-<td style="text-align:right">1.595</td>
-<td style="text-align:right">1.864</td>
-</tr>
-<tr>
-<td>ShakingHands444</td>
-<td>x264</td>
-<td style="text-align:right">93,412,788</td>
-<td style="text-align:right">2.668</td>
-<td style="text-align:right">1.115</td>
-</tr>
-<tr>
-<td>Snooker444</td>
-<td>VHENG</td>
-<td style="text-align:right">49,605,760</td>
-<td style="text-align:right">3.330</td>
-<td style="text-align:right">3.786</td>
-</tr>
-<tr>
-<td>Snooker444</td>
-<td>FFV1</td>
-<td style="text-align:right">53,841,408</td>
-<td style="text-align:right">1.310</td>
-<td style="text-align:right">1.546</td>
-</tr>
-<tr>
-<td>Snooker444</td>
-<td>x264</td>
-<td style="text-align:right">67,165,771</td>
-<td style="text-align:right">2.364</td>
-<td style="text-align:right">0.904</td>
-</tr>
-</tbody>
-</table></div>
-<h2 class="page" id="5-protocol-and-reproduction"><a class="return" href="#top">Back to top</a>5. Protocol and reproduction</h2>
-<h3 id="timing-and-verification">Timing and verification</h3>
-<p>The six UVG inputs each contain 600 progressive 1920 × 1080 frames in planar yuv420p at 120 fps. One frame occupies 3,110,400 bytes. Each source has 1,866,240,000 bytes and represents five seconds of video. All three encoders received that same file at the source rate. Each VHENG file contains thirteen groups, with 24 frames in the last group. FFprobe checked the corresponding frame counts, dimensions, codec, format and keyframe positions in the two Matroska files.</p>
-<p>The benchmark ran on Windows x64 with an Intel Core i9-11900K, eight physical cores and sixteen logical processors. One codec ran at a time. Across three UVG rounds, the starting input advanced by two positions and each codec took each position in the order once per input. The driver hashed the source before encoding. Each timing covers a complete child process including startup and disk I/O. Hashing, inspection and temporary-file cleanup were outside the timed calls. Standard output was redirected. The executable had developer instrumentation disabled.</p>
-<p>Every new decode had to reproduce the original byte count and SHA-256. Repeated video archives had to match in SHA-256 as well. ZIP timestamps can vary across JPEG XL runs. Their stored sizes and restored samples were checked. Archive bytes include the container, lengths and all signaling. Times use the median of three encodes and, separately, three decodes for each input and codec. Sum those medians for collection totals. Divide total bytes saved by total reference bytes for a weighted size saving. Timing ratios divide VHENG seconds by reference seconds.</p>
-<h3 id="comparison-settings">Comparison settings</h3>
+<h2 class="page" id="7-benchmark-protocol"><a class="return" href="#top">Back to top</a>7. Benchmark protocol</h2>
+<h3 id="measurement">Measurement</h3>
+<p>The host ran Windows 11 on an Intel Core i9-11900K with eight physical cores and sixteen logical processors. The RC6 user build used automatic CPU dispatch. One command ran at a time. Each timed call included startup, reads, the codec and complete file output. Source preparation, SHA-256 checks and temporary file cleanup were outside the timed calls. No stage timers were enabled.</p>
+<p>The three rounds over the 55 inputs began at offsets 0, 18 and 36 in the input list. Each encoder call was followed by a decode into a fresh raw file. The driver required a successful exit, the expected storage signature, matching raw size and SHA-256, stable archive hashes across repetitions and the expected user executable hash.</p>
+<p>The 49 original inputs used a nominal 30 fps. Six progressive UVG files used 120 fps, each with 600 frames at 1920 × 1080 in planar 8-bit 4:2:0. Conversions to 4:2:2 preceded measurement. The converted bytes define those sources. Sample identity excludes source container headers, audio, orientation tags and clinical metadata.</p>
+<h3 id="frozen-reference-measurements">Frozen reference measurements</h3>
+<p>The comparison uses three retained trials per input and reference codec. These commands ran in earlier sessions on the same machine. For the four scans with extra FFV1 trials, the original first three remain the comparison set. Four legacy JPEG XL records have no executable digest. Their source, restored and archive digests remain available. Stored ZIP timestamps may change archive hashes between JPEG XL trials.</p>
 <p>The external executable was FFmpeg 9.1 full build. FFV1 used level 3, <code>range_tab</code>, context 1, four slices, GOP 48 and slice CRC disabled. H.264 used libx264, medium preset, QP 0, GOP 48 and scene-cut detection disabled. Both preserved the source pixel format and used bitexact Matroska output. The grayscale comparison used lossless libjxl distance 0 and effort 9, one image per slice in an uncompressed ZIP. JPEG XL timings include bundling or extraction. Its overhead is 92 bytes per image plus 22 bytes per ZIP. The VHENG input DLLs and the external comparison executable are distinct dependencies.</p>
-<h3 id="scope-of-the-figures">Scope of the figures</h3>
-<p>The earlier 49-input collection uses the same installed VHENG executable and a fixed 30 fps raw-input convention. The six UVG inputs form a separate 120 fps series. The earlier reference times span more than one session. Interpreting small differences requires the individual measurements. The earlier and UVG rows use three observations per method. Four earlier scans had two additional FFV1 runs each. Their original first three trials form the baseline.</p>
-<p>The 55 inputs include different versions of the same content. They represent test files rather than 55 independent scenes. The combined byte totals give more weight to larger files. Some earlier inputs informed codec design. The results apply to this build, material and settings. They do not establish a universal codec ranking or a speedup attributable to any single optimization.</p>
-<h3 class="page" id="reproducing-one-uvg-comparison">Reproducing one UVG comparison</h3>
+<h3 id="interpretation">Interpretation</h3>
+<p>Inputs with the same subject in different pixel layouts are separate files. Some helped guide development. The three-run medians describe the recorded workloads. Input size, file caching, storage and other activity can affect these readings. A new codec or hardware configuration would require a new comparison.</p>
+<p>Test Videos 2 and 3 are excluded before grouping. The 43 shorter inputs contain 41 videos and two grayscale scans. The 12 longer inputs contain seven videos and five grayscale sequences. The <a href="8K.html">8K report</a> covers its own source preparation, FFV1 slice count and destination volume.</p>
+<h2 class="page" id="8-reproduction"><a class="return" href="#top">Back to top</a>8. Reproduction</h2>
+<h3 class="" id="reproducing-one-uvg-comparison">Reproducing one UVG comparison</h3>
 <p>Run from the runtime directory with fresh destinations. Set <code>$src</code> to the location of the extracted clip. The external commands require the comparison tools on PATH.</p>
 <pre><code class="language-powershell">$src = 'C:\EILab_WENG\VHENG\UVG\Beauty_1920x1080_120fps_420_8bit_YUV.yuv'
 .\VHENG.exe --compress $src beauty.vheng 1920x1080 yuv420p 120
