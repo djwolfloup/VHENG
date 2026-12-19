@@ -1,22 +1,20 @@
-VHENG Format 50 | Windows x64 | user build
-Installed and review executable SHA-256 f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66
-Previous local executable SHA-256 b7f0a594d380302ef422caf56435b7425beddd5bd9f475281200b623f2035a84
-Windows PowerShell 5.1, Build.ps1 -Install, -O3, VHENG_SENSORS=0, NDEBUG, stripped symbols.
-The Windows timestamp and checksum are the only differences from the retained executable.
-The user build passed the Format 50 checks including malformed archives and partial groups.
-Four reference archives matched with exact reconstruction, one completion line and empty standard error.
-An independent range coder check matched 355,440 symbols in 1,111 streams.
- 
-Benchmark record updated 18 December 2026
+VHENG Format 50 RC6 | Windows x64 | 18 December 2026
+User executable SHA-256 a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9
 
-The same installed binary produced all 165 VHENG trials in evidence/runs.csv.
-Each of the 55 source hashes has three verified round trips and a single repeated archive digest.
-The UVG extension contains 54 trials, 18 per codec. All six inputs have 600 frames.
-External codecs account for 330 trials in total. See BENCHMARKS.md for the settings.
+Build.ps1 with UCRT64 GCC, C++20, -O3, NDEBUG and VHENG_SENSORS=0.
+The release executable is stripped. Developer builds use the separate -Sensors switch.
+The Windows package contains the same executable as the retained stored-total and inlined control.
+Locally linked executable hashes can differ with the compiler, dependency paths and import order.
+Check archive bytes and restored hashes separately.
 
-Implementation checks performed during development
+The regular and developer builds passed the native sample checks, including 4:2:2, invalid
+inputs, packet lengths, partial groups and the known 49-frame grayscale vector.
+The independent range-coder reference matched 355,440 symbols in 1,111 streams.
+The retained control passed 1,110,276 probability transitions and 3,330,828 interval checks.
+The packet fixture accepted 2,044 valid packets and rejected 5,620 altered endings.
+All samples, model states, column histories and packet endings matched in 11 luma snapshots.
 
-The interpolation trial compared the portable, AVX2 and AVX-512 paths on 11,868 selected
-vectors, 3,011,568 warped samples and 457,326 additional edge and phase samples.
-The integer search trial checked 3,003 vectors including 225 on the boundary path.
-These focused comparisons used earlier builds. They are separate from release timings.
+All thirteen small compatibility cases passed. See verification/compatibility.csv.
+The two focused checks in verification/round-trips.csv preceded the release benchmarks.
+The 55-input suite and two 8K videos passed all 171 RC6 round trips.
+See evidence/runs.csv, 8K-RUNS.csv and VIDEO-386.csv.

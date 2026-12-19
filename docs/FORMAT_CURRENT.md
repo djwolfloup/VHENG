@@ -1,8 +1,8 @@
 # VHENG Format 50 · Stream and operating reference
 
-**Format 50 · Windows x64 · User build F829E00B · 18 December 2026**
+**Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026**
 
-Executable SHA-256 `f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66`
+Executable SHA-256 `a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9`
 
 Frame and sample indices start at zero. Packet sizes are in bytes. See the [technical manual](TECHNICAL-MANUAL.html) for validation, implementation details and measured results.
 
@@ -20,6 +20,8 @@ Frame and sample indices start at zero. Packet sizes are in bytes. See the [tech
 - [10. Parallel reconstruction, throughput and memory](#10-parallel-reconstruction-throughput-and-memory)
 
 ## 1. Release identity and reconstruction contract
+
+The [RC6 verification report](RELEASE-NOTES.md) identifies the tested build and sample sets.
 
 | Stream signature | Sample domain | Group options |
 |---|---|---|
@@ -324,6 +326,12 @@ Infer the sign when the magnitude fits on only one side of P. Otherwise use a si
 
 The label is one when the actual error is negative, inverted if the expected direction is negative. On the first plane, two matching nonzero neighbour signs establish that direction. In every other case use the gradient direction. A spatial first-plane interior with L = T, D different from L and P = L uses the fitted odds from TieOdds.hpp for orders below eight. The index is 2 × (8 × abs(K) + e) plus the indicator for matching nonzero signs. With odds W, underlying counts z and o give the temporary zero count round(1023 × 65536z / (65536z + Wo)), clamped to 1–1022. The other count completes the total of 1,023. Unity odds use the original pair directly. Only the underlying pair keeps the observed label for subsequent samples.
 
+### RC6 decoder implementation
+
+The first plane of 8-bit and 10-bit video uses one lookup for the two diagonal gradient contributions. Each entry contains the weighted diagonal term for the error key and the corresponding term for the zero key. Both keys reuse the axial terms. Border contexts and the causal neighbourhood are unchanged.
+
+For a known nonzero video luma error, the first magnitude decision distinguishes one from at least two. An error of magnitude one proceeds to the existing sign rule. A larger error resumes the exponent loop at the second decision. This preserves the sample bound, probability update sequence and packet order. Native 16-bit and palette decoding retain their bounded magnitude loop.
+
 ### Starting probabilities and updates
 
 Each component begins a group with independent integer count pairs. Priors.hpp supplies packed high-nibble zero counts and low-nibble one counts. The zero banks come first, then exponent, suffix and sign priors for orders 0–7 per key, then the first-plane early-magnitude priors. Higher orders begin at 1 and 1. The two matching-sign slots 0 and 8 on the first plane start from the shared-sign priors. All three later magnitude bands begin from the same exponent prior for their key and order. Busy and quiet first-decision histories have identical starts. Zero bands inherit the same base prior.
@@ -332,9 +340,13 @@ For first-plane zero indices with F = 0, initialize the two parity cases from th
 
 For each coded decision increment the selected count. At a total of 1,024, replace each count c by floor((c+1)/2). First-plane hit decisions and the first two magnitude thresholds on any plane shorten at 256 using the same rounding. Suffix and sign counts use the ordinary limit. Probability histories persist across frames within the group. Range state restarts with each packet.
 
+RC6 stores the zero count Z and total N in two unsigned 16-bit fields. The one count is N − Z. For decoded bit b, first compute N′ = N + 1 and Z′ = Z + (1 − b) in wide arithmetic. When the threshold is reached, both original counts must round up independently. The equivalent total is floor(N′ / 2) + ((Z′ OR N′) AND 1). Compute that total before replacing Z′ with floor((Z′ + 1) / 2).
+
 ### Byte range coding and termination
 
-Use a 32-bit width initially 4,294,967,295 and a 64-bit low accumulator initially zero. Before a decision the width is at least 2^24. The exact split is floor(width × z / (z + o)). Both directions compute this quotient with an upward-rounded 64-bit reciprocal and a double-width product. Both outcomes have positive width. The implementation is in VHENG_Entropy.hpp and IntervalSplit.hpp.
+The RC6 decoder inlines the arithmetic decision. It selects the lower or upper interval with an unsigned mask derived from the comparison. The interval arithmetic, bounded input cursor and termination checks are unchanged.
+
+Use a 32-bit width initially 4,294,967,295 and a 64-bit low accumulator initially zero. Before a decision the width is at least 2^24. The exact split is floor(width × Z / N). Both directions compute this quotient with an upward-rounded 64-bit reciprocal and a double-width product. Both outcomes have positive width. The implementation is in VHENG_Entropy.hpp and IntervalSplit.hpp.
 
 | Operation | Zero | One |
 |---|---|---|
@@ -396,4 +408,3 @@ Windows CPU sets and process restrictions determine the eligible physical core c
 Encoding can overlap secondary planes with the first plane. For H logical processors available to the process according to Windows, the motion band pool is enabled above six and can use H − 6 workers. A borrowing task can claim an unused reserved role and process still-unclaimed bands until the six-role allowance is occupied. Jobs drain before their inputs are recycled. The physical-core limit controls groups. The source decoder receives H divided by four, rounded down and limited to 1–16 threads. One capacity reading at operation entry supplies the decoder, group and motion limits. The source decoder, motion workers, plane tasks and luma helper have distinct lifetimes.
 
 The command-line application refuses an existing output. It writes a temporary file beside the intended destination and publishes a completed result. Leave enough storage for the output, including a complete raw sequence on restore. On error, inspect the return code and diagnostic before retrying with an unused destination.
-

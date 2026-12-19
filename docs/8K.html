@@ -1,169 +1,359 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHENG RC5 · 8K results against FFV1 and lossless x264</title><link href="release.css" rel="stylesheet"><style>main{max-width:960px;margin:4rem auto;padding:0 5%}h1{font-size:2.6rem}h2{font-size:1.6rem;margin-top:2.2rem}td,th{padding:10px}.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}.charts p{margin:5px 0 0;font-size:.9em}.charts span{float:right}.bar{height:7px}@media(max-width:730px){table{display:block;overflow:auto}.charts{grid-template-columns:1fr}}@page{size:A4;margin:13mm}@media print{body{font:10pt/1.36 "Segoe UI";background:white;print-color-adjust:exact}main{margin:0;padding:0}h1{font-size:22pt}h2{font-size:15pt;margin:14pt 0 6pt}th,td,thead th{padding:5px;font-size:9pt}.charts{grid-template-columns:repeat(3,1fr)}.charts p{font-size:9pt}h2:last-of-type{break-before:page}a{text-decoration:none;color:inherit}}</style><main><h1>VHENG RC5 · 8K benchmark addendum</h1>
-<p><strong>Format 50 · F829E00B · 2026-12-18 · Windows x64</strong></p>
-<p>Across 5,742 frames, VHENG produced 61,303,267,617 bytes. Its combined size was 10.79% smaller than FFV1 and 5.94% smaller than lossless x264. All 18 decoded outputs matched the raw source length and SHA-256. These two inputs are separate from the <a href="BENCHMARKS.html">55-input report</a>.</p>
-<p><a href="8K-RUNS.csv">Download the 18 trial records</a> · <a href="8K.pdf">Print edition</a> · <a href="index.html">Project page</a></p>
-<h2>Combined results</h2>
-<table>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHENG · 8K benchmark supplement</title><style>*{box-sizing:border-box}
+:root{font:16px/1.54 "Segoe UI",Arial,sans-serif;color:#132c3b;background:#f3f6f7;font-variant-numeric:tabular-nums}
+body{margin:0}main,nav{max-width:1050px;margin:auto;background:white;padding:30px 5vw}nav{padding-top:14px;padding-bottom:15px;display:flex;gap:18px;flex-wrap:wrap;border-top:5px solid #027769;border-bottom:1px solid #c4d6de;font-weight:600;font-size:.91em}
+h1,h2,h3{line-height:1.22;break-after:avoid;color:#12344c}h1{margin:0 0 .3em;font-size:2rem;letter-spacing:-.03em}h1+p{margin:0;color:#006a62}h2{border-top:1px solid #9cb8bf;margin:2.25em 0 .6em;padding-top:.65em;font-size:1.52rem}h3{font-size:1.19em;margin:1.55em 0 .55em}
+p,ol,ul,pre,figure,.tw{margin:.68em 0 .95em}p,li{overflow-wrap:anywhere;widows:2;orphans:2}li{margin:.3em 0}ul,ol{padding-left:1.5em}a{color:#07588a;text-underline-offset:.15em}a:focus-visible{outline:3px solid #137559}
+.return{float:right;font-size:.6em;line-height:2;color:#335d66}pre,code{font:.94em/1.48 Consolas,"Courier New",monospace;overflow-wrap:anywhere}code{color:#124865}pre{padding:.7em .9em;background:#f0f6f7;white-space:pre-wrap;border-left:3px solid #17827a;break-inside:avoid}pre code{font:inherit}figure,.tw{overflow:auto}figure img{width:100%;min-width:720px;display:block;height:auto}
+table{width:100%;border-collapse:collapse;font-size:.92em;line-height:1.35;text-align:left}td,th{padding:.53em .6em;vertical-align:top;border-bottom:1px solid #cddbe0}th{background:#e5eef3;color:#14354a;border-color:#91a9b8}tr,figure{break-inside:avoid}td[style*="right"]{white-space:nowrap}tr:hover{background:#f4f9fa}
+@media(max-width:640px){main{padding:19px}table{min-width:570px}h1{font-size:1.65em}nav{gap:8px 16px}}
+@page{size:A4;margin:16mm 15mm 17mm}
+@media print{
+:root{font:10.35pt/1.365 Arial,sans-serif;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+nav,.return{display:none}body,main{margin:0;padding:0;max-width:none}a{text-decoration:none;color:inherit}
+h1{font-size:22pt}h2{font-size:15pt;margin:1.45em 0 .55em}h3{font-size:11.7pt;margin:1em 0 .5em}
+p,ol,ul,.tw,figure,pre{margin:.53em 0 .76em}li{margin:.2em 0}
+pre{font:9pt/1.32 Consolas,monospace}p code,td code{font-size:.89em}
+figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-height:1.25;min-width:0}td,th{padding:.34em .39em}th,td{overflow-wrap:anywhere}
+.page{break-before:page;margin-top:0;padding-top:0;border:none}
+.toc{break-inside:avoid}
+.tight table{font-size:8.35pt}
+.technical .tw,.guide .tw{break-inside:avoid}
+.bench .tw{break-inside:avoid}
+.bench .wide table{font-size:8.45pt}
+.bench h3:has(+.tw){break-after:avoid}
+.chart+p,.chart+p+p,.chart+figure{break-before:avoid}
+.chart+p{font-size:9.6pt}
+.guide #contents + ul li{margin:.13em}
+}
+@media print{ .bench .tight table{font-size:8.3pt} .bench .tight td,.bench .tight th{padding:.25em .36em} .technical #contents + ul li{margin:.12em} #test-video-2--2560-frames,#test-video-3--3182-frames{break-before:page} } @media print{.technical #contents+ul li{margin:.04em}.technical #contents+ul{font-size:9.6pt}.bench h1+ p{margin-top:0}}</style></head><body class="other" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="BENCHMARKS.html">Benchmark record</a><a href="RELEASE-NOTES.html">Release notes</a><a href="FORMAT_CURRENT.html">Stream reference</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG · 8K benchmark supplement</h1>
+<p><strong>Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026</strong></p>
+<p>Executable SHA-256 <code>a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9</code></p>
+<p><strong>Test Videos 2 and 3 are excluded from every main total and timing average.</strong> Both are 7680 × 4320 recordings. Each of the six new RC6 runs restored the source length and SHA-256. The twelve external measurements are frozen comparison trials.</p>
+<h2 id="complete-files"><a class="return" href="#top">Back to top</a>Complete files</h2>
+<div class="tw" tabindex="0"><table>
 <thead>
 <tr>
-<th>Codec</th>
-<th style="text-align:right">Archive bytes</th>
-<th style="text-align:right">Encode (s)</th>
-<th style="text-align:right">Decode (s)</th>
-<th style="text-align:right">VHENG vs. reference size</th>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Video 2 bytes</th>
+<th scope="col" style="text-align:right">Video 3 bytes</th>
+<th scope="col" style="text-align:right">Combined bytes</th>
+<th scope="col" style="text-align:right">RC6 saved</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>VHENG</td>
-<td style="text-align:right">61,303,267,617</td>
-<td style="text-align:right">1,535.48</td>
-<td style="text-align:right">1,893.90</td>
-<td style="text-align:right">—</td>
-</tr>
-<tr>
-<td>FFV1</td>
-<td style="text-align:right">68,719,447,258</td>
-<td style="text-align:right">542.89</td>
-<td style="text-align:right">924.68</td>
-<td style="text-align:right">10.79% smaller</td>
-</tr>
-<tr>
-<td>x264</td>
-<td style="text-align:right">65,175,558,642</td>
-<td style="text-align:right">1,572.32</td>
-<td style="text-align:right">882.73</td>
-<td style="text-align:right">5.94% smaller</td>
-</tr>
-</tbody>
-</table>
-<p>Bytes count each complete archive once. Times sum the two per-video medians for each operation. Relative size uses the reference codec's byte count as the denominator. Lower values are better for both size and elapsed time.</p>
-<div class="charts"><div><b>Archive size · GB</b><p>VHENG<span>61.30</span></p><div class="bar" style="width:89.2080%;background:#00785a"></div><p>FFV1<span>68.72</span></p><div class="bar" style="width:100.0000%;background:#68888b"></div><p>x264<span>65.18</span></p><div class="bar" style="width:94.8430%;background:#68888b"></div></div><div><b>Encode · seconds</b><p>VHENG<span>1,535.48</span></p><div class="bar" style="width:97.6570%;background:#00785a"></div><p>FFV1<span>542.89</span></p><div class="bar" style="width:34.5281%;background:#68888b"></div><p>x264<span>1,572.32</span></p><div class="bar" style="width:100.0000%;background:#68888b"></div></div><div><b>Decode · seconds</b><p>VHENG<span>1,893.90</span></p><div class="bar" style="width:100.0000%;background:#00785a"></div><p>FFV1<span>924.68</span></p><div class="bar" style="width:48.8242%;background:#68888b"></div><p>x264<span>882.73</span></p><div class="bar" style="width:46.6093%;background:#68888b"></div></div></div><h2>Test Video 2 · 2,560 frames</h2>
-<table>
-<thead>
-<tr>
-<th>Codec</th>
-<th style="text-align:right">Archive bytes</th>
-<th style="text-align:right">Encode (s)</th>
-<th style="text-align:right">Decode (s)</th>
-<th style="text-align:right">VHENG vs. reference size</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VHENG</td>
+<td>RC6</td>
 <td style="text-align:right">29,499,391,066</td>
-<td style="text-align:right">692.79</td>
-<td style="text-align:right">891.40</td>
+<td style="text-align:right">31,803,876,551</td>
+<td style="text-align:right">61,303,267,617</td>
 <td style="text-align:right">—</td>
 </tr>
 <tr>
 <td>FFV1</td>
 <td style="text-align:right">34,861,905,077</td>
-<td style="text-align:right">269.92</td>
-<td style="text-align:right">309.36</td>
-<td style="text-align:right">15.38% smaller</td>
+<td style="text-align:right">33,857,542,181</td>
+<td style="text-align:right">68,719,447,258</td>
+<td style="text-align:right">10.79%</td>
 </tr>
 <tr>
 <td>x264</td>
 <td style="text-align:right">30,102,844,307</td>
-<td style="text-align:right">678.84</td>
-<td style="text-align:right">308.40</td>
-<td style="text-align:right">2.00% smaller</td>
-</tr>
-</tbody>
-</table>
-<h2>Test Video 3 · 3,182 frames</h2>
-<table>
-<thead>
-<tr>
-<th>Codec</th>
-<th style="text-align:right">Archive bytes</th>
-<th style="text-align:right">Encode (s)</th>
-<th style="text-align:right">Decode (s)</th>
-<th style="text-align:right">VHENG vs. reference size</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VHENG</td>
-<td style="text-align:right">31,803,876,551</td>
-<td style="text-align:right">842.69</td>
-<td style="text-align:right">1,002.50</td>
-<td style="text-align:right">—</td>
-</tr>
-<tr>
-<td>FFV1</td>
-<td style="text-align:right">33,857,542,181</td>
-<td style="text-align:right">272.97</td>
-<td style="text-align:right">615.33</td>
-<td style="text-align:right">6.07% smaller</td>
-</tr>
-<tr>
-<td>x264</td>
 <td style="text-align:right">35,072,714,335</td>
-<td style="text-align:right">893.48</td>
-<td style="text-align:right">574.34</td>
-<td style="text-align:right">9.32% smaller</td>
+<td style="text-align:right">65,175,558,642</td>
+<td style="text-align:right">5.94%</td>
 </tr>
 </tbody>
-</table>
-<h2>Protocol</h2>
-<table>
+</table></div>
+<h2 id="median-times-by-recording"><a class="return" href="#top">Back to top</a>Median times by recording</h2>
+<p>Each row gives the median and range of three complete process times, in seconds.</p>
+<div class="tw wide tight" tabindex="0"><table>
 <thead>
 <tr>
-<th>Video</th>
-<th>Codec</th>
-<th style="text-align:right">Encode 1 / 2 / 3 (s)</th>
-<th style="text-align:right">Decode 1 / 2 / 3 (s)</th>
+<th scope="col">Video</th>
+<th scope="col" style="text-align:right">Codec</th>
+<th scope="col" style="text-align:right">Encode</th>
+<th scope="col" style="text-align:right">Encode range</th>
+<th scope="col" style="text-align:right">Decode</th>
+<th scope="col" style="text-align:right">Decode range</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>2</td>
-<td>VHENG</td>
-<td style="text-align:right">715.29 / 692.79 / 688.80</td>
-<td style="text-align:right">629.97 / 891.40 / 904.81</td>
+<td style="text-align:right">VHENG RC6</td>
+<td style="text-align:right">695.80</td>
+<td style="text-align:right">691.4–705.1</td>
+<td style="text-align:right">993.34</td>
+<td style="text-align:right">831.9–1,005.2</td>
 </tr>
 <tr>
 <td>2</td>
-<td>FFV1</td>
-<td style="text-align:right">271.95 / 267.34 / 269.92</td>
-<td style="text-align:right">309.36 / 306.96 / 468.94</td>
+<td style="text-align:right">FFV1</td>
+<td style="text-align:right">269.92</td>
+<td style="text-align:right">267.3–271.9</td>
+<td style="text-align:right">309.36</td>
+<td style="text-align:right">307.0–468.9</td>
 </tr>
 <tr>
 <td>2</td>
-<td>x264</td>
-<td style="text-align:right">678.52 / 678.84 / 681.80</td>
-<td style="text-align:right">364.74 / 308.40 / 303.00</td>
+<td style="text-align:right">x264 lossless</td>
+<td style="text-align:right">678.84</td>
+<td style="text-align:right">678.5–681.8</td>
+<td style="text-align:right">308.40</td>
+<td style="text-align:right">303.0–364.7</td>
 </tr>
 <tr>
 <td>3</td>
-<td>VHENG</td>
-<td style="text-align:right">837.90 / 843.13 / 842.69</td>
-<td style="text-align:right">824.14 / 1002.50 / 1139.17</td>
+<td style="text-align:right">VHENG RC6</td>
+<td style="text-align:right">808.23</td>
+<td style="text-align:right">799.2–845.3</td>
+<td style="text-align:right">1,130.11</td>
+<td style="text-align:right">974.7–1,137.3</td>
 </tr>
 <tr>
 <td>3</td>
-<td>FFV1</td>
-<td style="text-align:right">274.11 / 272.97 / 272.32</td>
-<td style="text-align:right">648.18 / 615.33 / 299.93</td>
+<td style="text-align:right">FFV1</td>
+<td style="text-align:right">272.97</td>
+<td style="text-align:right">272.3–274.1</td>
+<td style="text-align:right">615.33</td>
+<td style="text-align:right">299.9–648.2</td>
 </tr>
 <tr>
 <td>3</td>
-<td>x264</td>
-<td style="text-align:right">894.27 / 893.48 / 888.11</td>
-<td style="text-align:right">509.85 / 745.96 / 574.34</td>
+<td style="text-align:right">x264 lossless</td>
+<td style="text-align:right">893.48</td>
+<td style="text-align:right">888.1–894.3</td>
+<td style="text-align:right">574.34</td>
+<td style="text-align:right">509.9–746.0</td>
 </tr>
 </tbody>
-</table>
-<p>Decode timings varied considerably across rounds. For example, FFV1 took 299.93 to 648.18 seconds on Video 3. These wall times include large sequential file transfers. They do not isolate CPU throughput. FFV1 had the lowest median encode time and x264 the lowest median decode time on each input.</p>
-<p>Both HEVC sources were decoded once without autorotation to 7680 × 4320 planar 8-bit 4:2:0. All codecs read identical raw samples at a nominal 30 fps. The comparison excludes source extraction, audio, metadata and file hashing. Each encode and decode includes process startup and file I/O. Input and compressed files used the C drive and restored frames used the G drive.</p>
-<ul>
-<li>VHENG used the released Windows executable, diagnostics off, automatic CPU dispatch and 48-frame groups.</li>
-<li>FFV1 used level 3, range_tab, context 1, 16 slices, a 48-frame interval and no slice CRC. An initial four-slice start failed before writing any frames and is excluded.</li>
-<li>H.264 used libx264 medium, QP 0, a 48-frame interval and scene cuts disabled. Both reference codecs used Matroska with bit-exact flags.</li>
-<li>The Intel Core i9-11900K ran one codec at a time. Each codec ran once per round and occupied each position once per video. The raw input was hashed before and after each video’s trials. The CSV contains SHA-256 values for the original MP4, raw sequence, archive, decoded sequence and codec executable.</li>
-</ul>
-<p>These are two camera recordings. Results depend on content, hardware, storage and settings. Exact reconstruction covers decoded samples. Retain the source for its original bitstream and other tracks.</p>
-</main></html>
+</table></div>
+<p>Restoring Video 2 writes 127.40 GB and Video 3 writes 158.36 GB per trial. Timings include those writes. The wide ranges make small differences difficult to interpret.</p>
+<h2 id="protocol"><a class="return" href="#top">Back to top</a>Protocol</h2>
+<p>Both HEVC videos were decoded without autorotation to planar 8-bit 4:2:0 at 7680 × 4320. Each codec received the same raw samples at a nominal 30 fps. Timings include startup, input and compressed files on drive C and restored files on drive G. The comparison excludes source extraction, audio and metadata.</p>
+<p>The host used eight physical cores and sixteen logical processors on an Intel Core i9-11900K. RC6 used default dispatch with diagnostics off and 48-frame groups. The runner checked the MP4 and extracted-source hashes against the recorded digests, then ran three successive encode and decode pairs per video. Each round used fresh output paths. Hashing and cleanup were outside the timed calls.</p>
+<p>The frozen FFV1 records use level 3, range_tab, context 1, 16 slices, GOP 48 and no slice CRC. An initial four-slice attempt produced no frames and was excluded. The x264 records use medium, QP 0, GOP 48 and scene cuts disabled. Both use bitexact Matroska output. RC6 ran separately from the reference session.</p>
+<p><a href="8K-RUNS.csv">All 18 measurements</a> · <a href="evidence/8K-summary.csv">Per-file medians</a> · <a href="BENCHMARKS.html">Main report</a></p>
+<h2 class="page" id="test-video-2--2560-frames"><a class="return" href="#top">Back to top</a>Test Video 2 · 2,560 frames</h2>
+<p>Native size <strong>127,401,984,000 bytes</strong>. The file contains 54 groups. The chart shows complete archive bytes and median seconds per operation.</p>
+<figure><img alt="Test Video 2 · 2,560 frames" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iMTYzIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlRlc3QgVmlkZW8gMiDCtyAyLDU2MCBmcmFtZXMiIHZpZXdCb3g9IjAgMCA5NjAgMTYzIj48dGl0bGU+VGVzdCBWaWRlbyAyIMK3IDIsNTYwIGZyYW1lczwvdGl0bGU+PHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSIxNjMiIGZpbGw9IndoaXRlIi8+PGcgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBzdHlsZT0iZm9udC12YXJpYW50LW51bWVyaWM6dGFidWxhci1udW1zIj48dGV4dCB4PSIyIiB5PSIyMiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5Db2RlYzwvdGV4dD48dGV4dCB4PSIxNzAiIHk9IjIyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPkZpbGUgc2l6ZSAoYnl0ZXMpPC90ZXh0Pjx0ZXh0IHg9IjQ2NCIgeT0iMjIiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+RW5jb2RlIChzKTwvdGV4dD48dGV4dCB4PSI3MjgiIHk9IjIyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPkRlY29kZSAocyk8L3RleHQ+PHJlY3QgeD0iMCIgeT0iMzQiIHdpZHRoPSI5NjAuMDAiIGhlaWdodD0iMzIiIGZpbGw9IiNlYWYxZjQiLz48dGV4dCB4PSI3IiB5PSI1NiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5UZXN0IFZpZGVvIDI8L3RleHQ+PHRleHQgeD0iOTUxIiB5PSI1NiIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzNiNTY2NiI+NzY4MCDDlyA0MzIwICAgLyAgIHl1djQyMHAgICAvICAgMjU2MCBmcmFtZXMgICAvICAgNTQgZ3JvdXBzPC90ZXh0PjxyZWN0IHg9IjciIHk9Ijc3IiB3aWR0aD0iNi4wMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9IjIwIiB5PSI5MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5WSEVORzwvdGV4dD48cmVjdCB4PSIxNzAiIHk9Ijc5IiB3aWR0aD0iMTM1LjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iMTcwIiB5PSI3OSIgd2lkdGg9IjExNC4yMyIgaGVpZ2h0PSIxMCIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9IjQzOCIgeT0iOTAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPjI5LDQ5OSwzOTEsMDY2PC90ZXh0PjxyZWN0IHg9IjQ2NCIgeT0iNzkiIHdpZHRoPSIxNTIuMDAiIGhlaWdodD0iMTAiIGZpbGw9IiNlNmVkZjAiLz48cmVjdCB4PSI0NjQiIHk9Ijc5IiB3aWR0aD0iMTUyLjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjMDA3NjY4Ii8+PHRleHQgeD0iNzAxIiB5PSI5MCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+Njk1LjgwNDwvdGV4dD48cmVjdCB4PSI3MjgiIHk9Ijc5IiB3aWR0aD0iMTM1LjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNzI4IiB5PSI3OSIgd2lkdGg9IjEzNS4wMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9Ijk1NyIgeT0iOTAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPjk5My4zMzk8L3RleHQ+PHJlY3QgeD0iNyIgeT0iMTA0IiB3aWR0aD0iNi4wMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjIwIiB5PSIxMTciIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+RkZWMTwvdGV4dD48cmVjdCB4PSIxNzAiIHk9IjEwNiIgd2lkdGg9IjEzNS4wMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjE3MCIgeT0iMTA2IiB3aWR0aD0iMTM1LjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iNDM4IiB5PSIxMTciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjM0LDg2MSw5MDUsMDc3PC90ZXh0PjxyZWN0IHg9IjQ2NCIgeT0iMTA2IiB3aWR0aD0iMTUyLjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNDY0IiB5PSIxMDYiIHdpZHRoPSI1OC45NyIgaGVpZ2h0PSIxMCIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9IjcwMSIgeT0iMTE3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj4yNjkuOTI0PC90ZXh0PjxyZWN0IHg9IjcyOCIgeT0iMTA2IiB3aWR0aD0iMTM1LjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNzI4IiB5PSIxMDYiIHdpZHRoPSI0Mi4wNCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzIwNWQ5YSIvPjx0ZXh0IHg9Ijk1NyIgeT0iMTE3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj4zMDkuMzU2PC90ZXh0PjxyZWN0IHg9IjciIHk9IjEzMSIgd2lkdGg9IjYuMDAiIGhlaWdodD0iMTQiIGZpbGw9IiNhYjUyMTgiLz48dGV4dCB4PSIyMCIgeT0iMTQ0IiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPngyNjQgbG9zc2xlc3M8L3RleHQ+PHJlY3QgeD0iMTcwIiB5PSIxMzMiIHdpZHRoPSIxMzUuMDAiIGhlaWdodD0iMTAiIGZpbGw9IiNlNmVkZjAiLz48cmVjdCB4PSIxNzAiIHk9IjEzMyIgd2lkdGg9IjExNi41NyIgaGVpZ2h0PSIxMCIgZmlsbD0iI2FiNTIxOCIvPjx0ZXh0IHg9IjQzOCIgeT0iMTQ0IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj4zMCwxMDIsODQ0LDMwNzwvdGV4dD48cmVjdCB4PSI0NjQiIHk9IjEzMyIgd2lkdGg9IjE1Mi4wMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjQ2NCIgeT0iMTMzIiB3aWR0aD0iMTQ4LjI5IiBoZWlnaHQ9IjEwIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iNzAxIiB5PSIxNDQiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjY3OC44NDA8L3RleHQ+PHJlY3QgeD0iNzI4IiB5PSIxMzMiIHdpZHRoPSIxMzUuMDAiIGhlaWdodD0iMTAiIGZpbGw9IiNlNmVkZjAiLz48cmVjdCB4PSI3MjgiIHk9IjEzMyIgd2lkdGg9IjQxLjkxIiBoZWlnaHQ9IjEwIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iOTU3IiB5PSIxNDQiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjMwOC4zOTc8L3RleHQ+PC9nPjwvc3ZnPgo="/></figure>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col" style="text-align:right">VHENG ratio</th>
+<th scope="col" style="text-align:right">Saved vs FFV1</th>
+<th scope="col" style="text-align:right">Saved vs x264</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test Video 2</td>
+<td style="text-align:right">4.32×</td>
+<td style="text-align:right">+15.38%</td>
+<td style="text-align:right">+2.00%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="test-video-2-measurements">Test Video 2 measurements</h3>
+<p>RC6 took a median of <strong>695.804 s to encode</strong> and <strong>993.339 s to decode</strong>. FFV1 had the shortest median encode time. Lossless x264 had the shortest median decode time.</p>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Run</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+<th scope="col" style="text-align:right">Exact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RC6</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">29,499,391,066</td>
+<td style="text-align:right">705.056</td>
+<td style="text-align:right">831.893</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>RC6</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">29,499,391,066</td>
+<td style="text-align:right">695.804</td>
+<td style="text-align:right">993.339</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>RC6</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">29,499,391,066</td>
+<td style="text-align:right">691.410</td>
+<td style="text-align:right">1,005.150</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">34,861,905,077</td>
+<td style="text-align:right">271.950</td>
+<td style="text-align:right">309.356</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">34,861,905,077</td>
+<td style="text-align:right">267.344</td>
+<td style="text-align:right">306.964</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">34,861,905,077</td>
+<td style="text-align:right">269.924</td>
+<td style="text-align:right">468.940</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">30,102,844,307</td>
+<td style="text-align:right">678.520</td>
+<td style="text-align:right">364.741</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">30,102,844,307</td>
+<td style="text-align:right">678.840</td>
+<td style="text-align:right">308.397</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">30,102,844,307</td>
+<td style="text-align:right">681.796</td>
+<td style="text-align:right">302.999</td>
+<td style="text-align:right">Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Native SHA-256 <code>84957fc24feb98e68902f8d401f33347760ccd49dcf31a11db25ec2e40244efe</code></p>
+<p>RC6 archive SHA-256 <code>ff7db6ccb4eb0c8c1ff780244aee5065951c8254ef3c538970203819ff8f6333</code></p>
+<h2 class="page" id="test-video-3--3182-frames"><a class="return" href="#top">Back to top</a>Test Video 3 · 3,182 frames</h2>
+<p>Native size <strong>158,356,684,800 bytes</strong>. The file contains 67 groups. The chart shows complete archive bytes and median seconds per operation.</p>
+<figure><img alt="Test Video 3 · 3,182 frames" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iMTYzIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlRlc3QgVmlkZW8gMyDCtyAzLDE4MiBmcmFtZXMiIHZpZXdCb3g9IjAgMCA5NjAgMTYzIj48dGl0bGU+VGVzdCBWaWRlbyAzIMK3IDMsMTgyIGZyYW1lczwvdGl0bGU+PHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSIxNjMiIGZpbGw9IndoaXRlIi8+PGcgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBzdHlsZT0iZm9udC12YXJpYW50LW51bWVyaWM6dGFidWxhci1udW1zIj48dGV4dCB4PSIyIiB5PSIyMiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5Db2RlYzwvdGV4dD48dGV4dCB4PSIxNzAiIHk9IjIyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPkZpbGUgc2l6ZSAoYnl0ZXMpPC90ZXh0Pjx0ZXh0IHg9IjQ2NCIgeT0iMjIiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+RW5jb2RlIChzKTwvdGV4dD48dGV4dCB4PSI3MjgiIHk9IjIyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPkRlY29kZSAocyk8L3RleHQ+PHJlY3QgeD0iMCIgeT0iMzQiIHdpZHRoPSI5NjAuMDAiIGhlaWdodD0iMzIiIGZpbGw9IiNlYWYxZjQiLz48dGV4dCB4PSI3IiB5PSI1NiIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5UZXN0IFZpZGVvIDM8L3RleHQ+PHRleHQgeD0iOTUxIiB5PSI1NiIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzNiNTY2NiI+NzY4MCDDlyA0MzIwICAgLyAgIHl1djQyMHAgICAvICAgMzE4MiBmcmFtZXMgICAvICAgNjcgZ3JvdXBzPC90ZXh0PjxyZWN0IHg9IjciIHk9Ijc3IiB3aWR0aD0iNi4wMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9IjIwIiB5PSI5MCIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTAyZDQzIj5WSEVORzwvdGV4dD48cmVjdCB4PSIxNzAiIHk9Ijc5IiB3aWR0aD0iMTM1LjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iMTcwIiB5PSI3OSIgd2lkdGg9IjEyMi40MiIgaGVpZ2h0PSIxMCIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9IjQzOCIgeT0iOTAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPjMxLDgwMyw4NzYsNTUxPC90ZXh0PjxyZWN0IHg9IjQ2NCIgeT0iNzkiIHdpZHRoPSIxNTIuMDAiIGhlaWdodD0iMTAiIGZpbGw9IiNlNmVkZjAiLz48cmVjdCB4PSI0NjQiIHk9Ijc5IiB3aWR0aD0iMTM3LjUwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjMDA3NjY4Ii8+PHRleHQgeD0iNzAxIiB5PSI5MCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwMmQ0MyI+ODA4LjIyNzwvdGV4dD48cmVjdCB4PSI3MjgiIHk9Ijc5IiB3aWR0aD0iMTM1LjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNzI4IiB5PSI3OSIgd2lkdGg9IjEzNS4wMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzAwNzY2OCIvPjx0ZXh0IHg9Ijk1NyIgeT0iOTAiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMDJkNDMiPjEsMTMwLjEwNjwvdGV4dD48cmVjdCB4PSI3IiB5PSIxMDQiIHdpZHRoPSI2LjAwIiBoZWlnaHQ9IjE0IiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iMjAiIHk9IjExNyIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTAyZDQzIj5GRlYxPC90ZXh0PjxyZWN0IHg9IjE3MCIgeT0iMTA2IiB3aWR0aD0iMTM1LjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iMTcwIiB5PSIxMDYiIHdpZHRoPSIxMzAuMzIiIGhlaWdodD0iMTAiIGZpbGw9IiMyMDVkOWEiLz48dGV4dCB4PSI0MzgiIHk9IjExNyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+MzMsODU3LDU0MiwxODE8L3RleHQ+PHJlY3QgeD0iNDY0IiB5PSIxMDYiIHdpZHRoPSIxNTIuMDAiIGhlaWdodD0iMTAiIGZpbGw9IiNlNmVkZjAiLz48cmVjdCB4PSI0NjQiIHk9IjEwNiIgd2lkdGg9IjQ2LjQ0IiBoZWlnaHQ9IjEwIiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iNzAxIiB5PSIxMTciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjI3Mi45Njc8L3RleHQ+PHJlY3QgeD0iNzI4IiB5PSIxMDYiIHdpZHRoPSIxMzUuMDAiIGhlaWdodD0iMTAiIGZpbGw9IiNlNmVkZjAiLz48cmVjdCB4PSI3MjgiIHk9IjEwNiIgd2lkdGg9IjczLjUxIiBoZWlnaHQ9IjEwIiBmaWxsPSIjMjA1ZDlhIi8+PHRleHQgeD0iOTU3IiB5PSIxMTciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjYxNS4zMjY8L3RleHQ+PHJlY3QgeD0iNyIgeT0iMTMxIiB3aWR0aD0iNi4wMCIgaGVpZ2h0PSIxNCIgZmlsbD0iI2FiNTIxOCIvPjx0ZXh0IHg9IjIwIiB5PSIxNDQiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+eDI2NCBsb3NzbGVzczwvdGV4dD48cmVjdCB4PSIxNzAiIHk9IjEzMyIgd2lkdGg9IjEzNS4wMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjE3MCIgeT0iMTMzIiB3aWR0aD0iMTM1LjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjYWI1MjE4Ii8+PHRleHQgeD0iNDM4IiB5PSIxNDQiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxMDJkNDMiPjM1LDA3Miw3MTQsMzM1PC90ZXh0PjxyZWN0IHg9IjQ2NCIgeT0iMTMzIiB3aWR0aD0iMTUyLjAwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZTZlZGYwIi8+PHJlY3QgeD0iNDY0IiB5PSIxMzMiIHdpZHRoPSIxNTIuMDAiIGhlaWdodD0iMTAiIGZpbGw9IiNhYjUyMTgiLz48dGV4dCB4PSI3MDEiIHk9IjE0NCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+ODkzLjQ3NTwvdGV4dD48cmVjdCB4PSI3MjgiIHk9IjEzMyIgd2lkdGg9IjEzNS4wMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2U2ZWRmMCIvPjxyZWN0IHg9IjcyOCIgeT0iMTMzIiB3aWR0aD0iNjguNjEiIGhlaWdodD0iMTAiIGZpbGw9IiNhYjUyMTgiLz48dGV4dCB4PSI5NTciIHk9IjE0NCIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzEwMmQ0MyI+NTc0LjMzNzwvdGV4dD48L2c+PC9zdmc+Cg=="/></figure>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Input</th>
+<th scope="col" style="text-align:right">VHENG ratio</th>
+<th scope="col" style="text-align:right">Saved vs FFV1</th>
+<th scope="col" style="text-align:right">Saved vs x264</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test Video 3</td>
+<td style="text-align:right">4.98×</td>
+<td style="text-align:right">+6.07%</td>
+<td style="text-align:right">+9.32%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="test-video-3-measurements">Test Video 3 measurements</h3>
+<p>RC6 took a median of <strong>808.227 s to encode</strong> and <strong>1,130.106 s to decode</strong>. FFV1 had the shortest median encode time. Lossless x264 had the shortest median decode time.</p>
+<div class="tw wide tight" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Codec</th>
+<th scope="col" style="text-align:right">Run</th>
+<th scope="col" style="text-align:right">Bytes</th>
+<th scope="col" style="text-align:right">Encode (s)</th>
+<th scope="col" style="text-align:right">Decode (s)</th>
+<th scope="col" style="text-align:right">Exact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RC6</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">31,803,876,551</td>
+<td style="text-align:right">845.260</td>
+<td style="text-align:right">1,130.106</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>RC6</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">31,803,876,551</td>
+<td style="text-align:right">808.227</td>
+<td style="text-align:right">1,137.301</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>RC6</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">31,803,876,551</td>
+<td style="text-align:right">799.234</td>
+<td style="text-align:right">974.734</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">33,857,542,181</td>
+<td style="text-align:right">274.106</td>
+<td style="text-align:right">648.179</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">33,857,542,181</td>
+<td style="text-align:right">272.967</td>
+<td style="text-align:right">615.326</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>FFV1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">33,857,542,181</td>
+<td style="text-align:right">272.320</td>
+<td style="text-align:right">299.929</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">35,072,714,335</td>
+<td style="text-align:right">894.265</td>
+<td style="text-align:right">509.854</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">35,072,714,335</td>
+<td style="text-align:right">893.475</td>
+<td style="text-align:right">745.960</td>
+<td style="text-align:right">Yes</td>
+</tr>
+<tr>
+<td>x264</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">35,072,714,335</td>
+<td style="text-align:right">888.110</td>
+<td style="text-align:right">574.337</td>
+<td style="text-align:right">Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Native SHA-256 <code>50123cbb2d04504b4288602ff98db9578bf9619dd062820215730d5a22f74ca2</code></p>
+<p>RC6 archive SHA-256 <code>4e2c76804f3d6a107cfcdca958488db19118d79a1823eeac517d2c7cea50eaf9</code></p>
+</main></body></html>

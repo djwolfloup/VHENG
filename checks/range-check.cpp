@@ -28,7 +28,7 @@ int main(int argc, char** argv) {
             Probability a{uint16_t((word >> 1) & 1023), uint16_t(word >> 11)}, b = a;
             e.code(a, bit);
             if (d.code(b, false) != bit) throw std::runtime_error("reference decode mismatch");
-            if (a.zero != b.zero || a.one != b.one) throw std::runtime_error("state mismatch");
+            if (a.zero != b.zero || a.one() != b.one()) throw std::runtime_error("state mismatch");
         }
         e.finish();
         d.finish();

@@ -1,5 +1,16 @@
 # VHENG release notes
 
+## Format 50 RC6 · 18 December 2026
+
+[Release and downloads](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc6) · [Release notes](docs/RELEASE-NOTES.md) · [Benchmark report](docs/BENCHMARKS.md)
+
+**Windows x64 pre-release · User build A12C2EB0.** RC6 updates the decoder while keeping the archive syntax, group size, input layouts and command line unchanged.
+
+- Store the zero count and total in each four-byte probability entry and use the total directly in the arithmetic decoder.
+- Combine the two diagonal gradient lookups for luma. Decode the sign directly for errors of magnitude one.
+- Verify 171 exact round trips on 57 inputs. Report the two 8K inputs separately and group processing times by input length.
+- Include the full comparison records, updated manuals and a seven-video report for the longer 1080p sequences.
+
 ## Format 50 RC5 · 18 December 2026
 
 [Release and downloads](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc5) · [Operating guide](https://djwolfloup.github.io/VHENG/BEGINNERS-GUIDE.html) · [Benchmark report](https://djwolfloup.github.io/VHENG/BENCHMARKS.html)

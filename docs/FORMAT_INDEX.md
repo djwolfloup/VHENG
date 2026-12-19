@@ -1,11 +1,12 @@
 # VHENG Format 50 · Documentation index
 
-**[8K addendum](https://djwolfloup.github.io/VHENG/8K.html)** · Test Videos 2 and 3, three trials per codec. Across 5,742 frames, VHENG produced 61,303,267,617 bytes. Its combined size was 10.79% smaller than FFV1 and 5.94% smaller than lossless x264. All 18 reconstructions matched. The original 55-input totals below are unchanged.
-
-All documents cover the Windows x64 user executable identified by `F829E00B`. Use the SHA-256 in the [build log](BUILD_RESULT.txt) to confirm its identity.
+The current Windows x64 release candidate is RC6, build `A12C2EB0`. The main report covers 55 inputs. The 8K supplement covers two further videos. Use the SHA-256 in the [build log](BUILD_RESULT.txt) to confirm its identity.
 
 | Document | Scope |
 |---|---|
+| [Seven 1080p videos](VIDEO-386.html) · [PDF](VIDEO-386.pdf) · [CSV](VIDEO-386.csv) | Size, speed and exact reconstruction on the seven longer 1080p inputs |
+| [RC6 release notes](RELEASE-NOTES.md) | Decoder changes, compatibility and suite verification |
+| [RC6 8K supplement](8K.md) | Two videos and 18 trials, excluded from the main figures |
 | [README](README.md) | Installation, test vector and comparison summary |
 | [Operating guide](BEGINNERS-GUIDE.html) · [PDF](BEGINNERS-GUIDE.pdf) · [Markdown](BEGINNERS-GUIDE.md) | Command line, folder use, verification, input layouts, pipeline and comparison charts |
 | [Technical manual](TECHNICAL-MANUAL.html) · [PDF](TECHNICAL-MANUAL.pdf) · [Markdown](TECHNICAL-MANUAL.md) | Implementation, syntax, validation, development cycle and measurements |
@@ -18,4 +19,3 @@ All documents cover the Windows x64 user executable identified by `F829E00B`. Us
 | [Dependency notices](THIRD_PARTY.txt) | Bundled libraries and notices |
 
 The version byte is 50. Storage signatures are QB016, QQ016, QD016, QW016 and QS016. Use the matching executable for archives made by earlier development builds.
-

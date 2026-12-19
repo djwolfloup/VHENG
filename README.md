@@ -2,22 +2,33 @@
 
 [![Windows build and exact reconstruction](https://github.com/djwolfloup/VHENG/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/djwolfloup/VHENG/actions/workflows/verify.yml)
 
-**Lossless video and grayscale compression for Windows x64** · C++20 · [Format 50 RC5](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc5) · Pre-release
+**Lossless video and grayscale compression for Windows x64** · C++20 · [Format 50 RC6](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc6) · Pre-release
 
-VHENG stores decoded image samples in a `.vheng` archive and restores them as tightly packed raw frames. It accepts video containers through FFmpeg and raw sequences with an explicit layout. Independent groups of up to 48 frames let the encoder and decoder work on several parts of a sequence at once.
+VHENG stores decoded image samples in a `.vheng` archive and restores them as tightly packed raw frames. It accepts video containers through FFmpeg and raw sequences with an explicit layout. VHENG recognizes 251 pixel formats, including 8-bit and 10-bit YUV, RGB, RGBA and 16-bit grayscale. Independent groups of up to 48 frames let the encoder and decoder work on several parts of a sequence at once.
 
-**[Download for Windows x64](https://github.com/djwolfloup/VHENG/releases/download/format50-rc5/VHENG-Format50-RC5-windows-x64.zip)** · [Source with FFmpeg SDK](https://github.com/djwolfloup/VHENG/releases/download/format50-rc5/VHENG-Format50-RC5-source.zip) · [Offline manuals](https://github.com/djwolfloup/VHENG/releases/download/format50-rc5/VHENG-Format50-RC5-docs.zip) · [SHA-256 checksums](https://github.com/djwolfloup/VHENG/releases/download/format50-rc5/SHA256SUMS.txt)
+**[Download for Windows x64](https://github.com/djwolfloup/VHENG/releases/download/format50-rc6/VHENG-Format50-RC6-windows-x64.zip)** · [Source with FFmpeg SDK](https://github.com/djwolfloup/VHENG/releases/download/format50-rc6/VHENG-Format50-RC6-source.zip) · [Offline manuals](https://github.com/djwolfloup/VHENG/releases/download/format50-rc6/VHENG-Format50-RC6-docs.zip) · [SHA-256 checksums](https://github.com/djwolfloup/VHENG/releases/download/format50-rc6/SHA256SUMS.txt)
 
 [Project website](https://djwolfloup.github.io/VHENG/) · [Operating guide](https://djwolfloup.github.io/VHENG/BEGINNERS-GUIDE.html) · [Interactive benchmarks](https://djwolfloup.github.io/VHENG/#compare) · [Technical manual](https://djwolfloup.github.io/VHENG/TECHNICAL-MANUAL.html)
 
-## What's new in RC5
+[Supported pixel formats](docs/FORMAT50-UPDATE.md) · [Full benchmark report](docs/BENCHMARKS.md) · [Benchmark records](https://github.com/djwolfloup/VHENG/releases/download/format50-rc6/VHENG-Format50-RC6-benchmarks.zip)
 
-- **Input support.** Full-height chroma for 8-bit and 10-bit 4:2:2, additional integer formats and a storage-row path for irregular layouts. Run `.\VHENG.exe --formats` for the 251 software pixel formats recognized by this build.
-- **Grayscale coding.** Each 16-bit group can use native values, spatial palette indices or indices predicted from the same position in the preceding frame. Selection includes the cost of the palette.
-- **CPU dispatch.** Supported kernels use AVX2 or AVX-512 when available. Portable implementations cover other CPUs and image edges. The distributed executable has developer instrumentation disabled.
-- **Benchmark coverage.** The [report](https://djwolfloup.github.io/VHENG/BENCHMARKS.html) now includes 4:2:2, six 600-frame UVG sequences, per-input timings, archive composition and a verifier for the recorded results.
+## Main benchmark suite
 
-Use the matching reader for earlier archives. The [RC4 release](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc4) remains available. See the [change log](CHANGELOG.md) for the revision details.
+The main comparison includes 48 videos and seven grayscale sequences. The two 8K recordings have a [separate report](docs/8K.md). All 171 RC6 runs across the 57 inputs reproduced the native samples exactly.
+
+| Inputs | Reference | RC6 smaller | RC6 bytes | Reference bytes | Saved |
+| --- | --- | ---: | ---: | ---: | ---: |
+| All 55 | FFV1 | 55/55 | 6,611,227,866 | 6,916,615,631 | 4.42% |
+| Video | FFV1 | 48/48 | 6,309,073,551 | 6,572,332,326 | 4.01% |
+| Video | x264 | 48/48 | 6,309,073,551 | 7,211,155,420 | 12.51% |
+| Grayscale | FFV1 | 7/7 | 302,154,315 | 344,283,305 | 12.24% |
+| Grayscale | JPEG XL 9 | 5/7 | 302,154,315 | 310,550,206 | 2.70% |
+
+Each input contributes one complete archive per codec. Savings divide the total bytes saved by the corresponding reference total. The video and grayscale rows partition the first row. The x264 rows cover video, and JPEG XL effort 9 covers grayscale. JPEG XL was smaller on CT colonography and the 448-slice brain MRI.
+
+## What changed in RC6
+
+The decoder stores probability totals, combines diagonal gradient lookups and handles errors of magnitude one directly. Groups still contain up to 48 frames. Read the [release notes](docs/RELEASE-NOTES.md) for implementation details.
 
 ## Verify the download
 
@@ -44,39 +55,38 @@ For a video file or a raw 10-bit sequence, supply a fresh output path.
 
 **What is preserved.** Verify container input against the active samples produced by the same source decoder. Decoding restores raw samples. Retain the original for audio, subtitles, rotation, metadata, other tracks and the source bitstream. Scan measurements cover stored image values only. Keep the corresponding acquisition files.
 
-## Benchmark results
+## Processing time by length
 
-**[8K addendum](https://djwolfloup.github.io/VHENG/8K.html)** · Test Videos 2 and 3, three trials per codec. Across 5,742 frames, VHENG produced 61,303,267,617 bytes. Its combined size was 10.79% smaller than FFV1 and 5.94% smaller than lossless x264. All 18 reconstructions matched. The original 55-input totals below are unchanged.
+Each time pair gives **encode / decode seconds per input**. For each input and codec, take the median of three encodes and the median of three decodes separately. Average those medians within a row, giving each input equal weight. The 386-frame boundary is a reporting rule. The codec still starts a group every 48 frames.
 
-The suite contains **55 inputs and 10,545 frames or slices**. All 495 timed runs matched the input byte count and SHA-256 after decoding. Each input was measured three times with VHENG, FFV1 and one additional codec. Some titles appear in multiple layouts.
+| Material | Frames | Files | RC6 (s) | FFV1 (s) | Other | Other (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Video | Under 386 | 41 | 3.156 / 3.061 | 1.254 / 1.433 | x264 | 2.029 / 0.861 |
+| Video | 386+ | 7 | 11.492 / 9.052 | 9.192 / 8.608 | x264 | 15.084 / 4.561 |
+| Grayscale | Under 386 | 2 | 0.246 / 0.214 | 0.120 / 0.123 | JPEG XL 9 | 14.082 / 1.032 |
+| Grayscale | 386+ | 5 | 1.447 / 1.247 | 1.408 / 0.895 | JPEG XL 9 | 114.451 / 5.872 |
 
-| Matched reference | Smaller VHENG archives | VHENG bytes | Reference bytes | Fewer bytes |
-| --- | ---: | ---: | ---: | ---: |
-| FFV1 · all inputs | 55 / 55 | 6,611,227,866 | 6,916,615,631 | 4.42% |
-| H.264 lossless · x264 · video | 48 / 48 | 6,309,073,551 | 7,211,155,420 | 12.51% |
-| JPEG XL lossless · effort 9 · grayscale | 5 / 7 | 302,154,315 | 310,550,206 | 2.70% |
+On the seven longer videos, RC6 averaged 9.052 seconds to decode, compared with 8.608 for FFV1 and 4.561 for x264. RC6 encoded these files in less time than x264 on average. On the 41 shorter videos, both reference codecs were faster in both directions. All nine 10-bit videos are in this shorter set.
 
-| Matched reference | VHENG encode | Reference encode | VHENG decode | Reference decode |
-| --- | ---: | ---: | ---: | ---: |
-| FFV1 | 212.53 s | 123.02 s | 227.09 s | 123.75 s |
-| x264 | 204.84 s | 188.79 s | 219.08 s | 67.22 s |
-| JPEG XL | 7.68 s | 600.42 s | 8.01 s | 31.42 s |
+[Method and complete results](docs/BENCHMARKS.md) · [All benchmark records](https://github.com/djwolfloup/VHENG/releases/download/format50-rc6/VHENG-Format50-RC6-benchmarks.zip)
 
-Savings use total reference bytes for each matched set. Times sum each input's median elapsed seconds on an Intel Core i9-11900K across multiple sessions. FFV1 and x264 finished faster in aggregate on their respective sets. JPEG XL produced smaller files on CT-Colon and the 448-slice MR-Brain volume. The results apply to these inputs, builds and settings. Some sequences informed development.
+### Seven 1080p videos with at least 386 frames
 
-### UVG 1080p
+**VHENG RC6 produced the smallest archive on all seven videos.** Across 3,998 frames, it used **1.57% fewer bytes than FFV1** and **7.63% fewer than lossless x264**.
 
-On six 120 fps sequences, VHENG stored 3,651,429,522 bytes, 1.24% below FFV1 and 7.71% below x264 lossless. VHENG encoded the set in 70.07 s by summed medians, compared with 60.18 s for FFV1 and 99.20 s for x264. Both references decoded faster.
+![Total archive size and mean encode and decode seconds for the seven 1080p videos](docs/figures/video-386.svg)
 
-[Explore each input](https://djwolfloup.github.io/VHENG/#compare) · [Download UVG records](https://github.com/djwolfloup/VHENG/releases/download/format50-rc5/VHENG-Format50-RC5-uvg.zip) · [All runs](docs/evidence/runs.csv) · [Comparison tables](docs/evidence/comparisons.csv) · [Methods and attribution](docs/BENCHMARKS.md)
+RC6 took **5.16% longer to decode than FFV1** on average across the seven videos.
 
-Run `python .\docs\evidence\verify.py` from this checkout to check the recorded hashes, counts, medians and UVG packet totals. The [data dictionary](docs/evidence/README.md) describes the inputs and the limits of that check. The [UVG footage](https://ultravideo.fi/dataset.html) is available from its provider.
+These are all seven videos with at least 386 frames in the main suite. The 398-frame camera recording and six 600-frame UVG clips are 8-bit 4:2:0. The comparison averages three-run medians per input on an Intel Core i9-11900K. FFV1 ran in earlier sessions on the same host. The two 8K recordings have a separate report.
+
+[One-page results](docs/VIDEO-386.pdf) · [Seven-video CSV](docs/VIDEO-386.csv)
 
 ## Implementation and build
 
 ![How VHENG processes independent groups and restores the samples](docs/figures/pipeline.svg)
 
-Use the [source package with dependencies](https://github.com/djwolfloup/VHENG/releases/download/format50-rc5/VHENG-Format50-RC5-source.zip) to build directly. For a Git checkout, copy `vendor\ffmpeg\include`, `vendor\ffmpeg\lib` and the four root DLLs from that package into the matching locations. GitHub's generated source snapshots contain the repository files alone.
+Use the [source package with dependencies](https://github.com/djwolfloup/VHENG/releases/download/format50-rc6/VHENG-Format50-RC6-source.zip) to build directly. For a Git checkout, copy `vendor\ffmpeg\include`, `vendor\ffmpeg\lib` and the four root DLLs from that package into the matching locations. GitHub's generated source snapshots contain the repository files alone.
 
 Install MSYS2 UCRT64 GCC with C++20 support, zlib development files and nlohmann/json headers. The default compiler path is `C:\msys64\ucrt64\bin\g++.exe`. In PowerShell at the source root, run
 
@@ -86,7 +96,7 @@ Install MSYS2 UCRT64 GCC with C++20 support, zlib development files and nlohmann
 python .\checks\range-check.py
 ~~~
 
-The Python command is an optional independent check. The published user executable has SHA-256 `f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66`.
+The Python command is an optional independent check. The RC6 user executable has SHA-256 `a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9`.
 
 - [Stream specification](https://djwolfloup.github.io/VHENG/FORMAT_CURRENT.html) and [implementation notes](https://djwolfloup.github.io/VHENG/FORMAT50-UPDATE.html)
 - [Operating guide PDF](https://djwolfloup.github.io/VHENG/BEGINNERS-GUIDE.pdf) · [Technical manual PDF](https://djwolfloup.github.io/VHENG/TECHNICAL-MANUAL.pdf) · [Benchmark report PDF](https://djwolfloup.github.io/VHENG/BENCHMARKS.pdf)

@@ -1,0 +1,1 @@
+2044 valid packets incl. 1532 double refills; 5620 short/extra endings rejected

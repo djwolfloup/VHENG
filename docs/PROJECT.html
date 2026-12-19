@@ -25,29 +25,40 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 .chart+p{font-size:9.6pt}
 .guide #contents + ul li{margin:.13em}
 }
-</style></head><body class="other" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="BENCHMARKS.html">Benchmark record</a><a href="FORMAT_CURRENT.html">Stream reference</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG · Engineering summary</h1>
-<p><strong>Format 50 · Windows x64 · User build F829E00B · 18 December 2026</strong></p>
-<p>Executable SHA-256 <code>f829e00b6ae3efff4d00172483fbde3c5ae6c87cdb1bbb00f378503635adbd66</code></p>
+@media print{ .bench .tight table{font-size:8.3pt} .bench .tight td,.bench .tight th{padding:.25em .36em} .technical #contents + ul li{margin:.12em} #test-video-2--2560-frames,#test-video-3--3182-frames{break-before:page} } @media print{.technical #contents+ul li{margin:.04em}.technical #contents+ul{font-size:9.6pt}.bench h1+ p{margin-top:0}}</style></head><body class="other" id="top"><nav><a href="BEGINNERS-GUIDE.html">Operating guide</a><a href="TECHNICAL-MANUAL.html">Technical manual</a><a href="BENCHMARKS.html">Benchmark record</a><a href="8K.html">8K supplement</a><a href="RELEASE-NOTES.html">Release notes</a><a href="FORMAT_CURRENT.html">Stream reference</a><a href="FORMAT50-UPDATE.html">Formats</a><a href="README.html">Start</a><a href="FORMAT_INDEX.html">Index</a></nav><main><h1>VHENG · Engineering summary</h1>
+<p><strong>Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026</strong></p>
+<p>Executable SHA-256 <code>a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9</code></p>
 <p>VHENG is a lossless codec for decoded video samples and grayscale sequences. It writes a <code>.vheng</code> archive and restores the samples as tightly packed raw frames. The program selects an input layout once, encodes groups of up to 48 frames independently and writes them in order.</p>
 <p>Keep the original media for audio, subtitles, other tracks, rotation information and the original container. Compare a raw source directly with the restored file. For a container, compare with the active samples from the same source decoder.</p>
+<h2 id="seven-1080p-videos-with-at-least-386-frames"><a class="return" href="#top">Back to top</a>Seven 1080p videos with at least 386 frames</h2>
+<p><strong>VHENG RC6 produced the smallest archive on all seven videos.</strong> Across 3,998 frames, it used <strong>1.57% fewer bytes than FFV1</strong> and <strong>7.63% fewer than lossless x264</strong>.</p>
+<figure><img alt="Total archive size and mean encode and decode seconds for the seven 1080p videos" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDk2IDMyOCIgd2lkdGg9IjEwOTYiIGhlaWdodD0iMzI4IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+PHRpdGxlIGlkPSJ0aXRsZSI+U2V2ZW4gMTA4MHAgdmlkZW9zLCAzLDk5OCBmcmFtZXM8L3RpdGxlPjxkZXNjIGlkPSJkZXNjIj5SQzYgcHJvZHVjZWQgdGhlIHNtYWxsZXN0IGZpbGUgb24gYWxsIHNldmVuLiBNZWFuIGRlY29kZSB0aW1lIHdhcyA5LjA1MiBzZWNvbmRzIGZvciBSQzYsIDguNjA4IGZvciBGRlYxIGFuZCA0LjU2MSBmb3IgbG9zc2xlc3MgeDI2NC4gRWFjaCBjb2x1bW4gc3RhcnRzIGF0IHplcm8uIExvd2VyIGlzIGJldHRlci48L2Rlc2M+PHJlY3Qgd2lkdGg9IjEwOTYiIGhlaWdodD0iMzI4IiByeD0iMTIiIGZpbGw9IiNmMWY2ZjQiLz48ZyBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBzdHlsZT0iZm9udC12YXJpYW50LW51bWVyaWM6dGFidWxhci1udW1zIj48dGV4dCB4PSIyNCIgeT0iMzciIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+NyB2aWRlb3MgICAvICAgMyw5OTggZnJhbWVzPC90ZXh0Pjx0ZXh0IHg9IjEwNzAiIHk9IjM3IiBmaWxsPSIjMzY1ZTU4IiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0iZW5kIj4xOTIwIMOXIDEwODAgICAgIMK3ICAgICA4LWJpdCA0OjI6MCAgICAgwrcgICAgIDM4NisgZnJhbWVzIHBlciBmaWxlPC90ZXh0PjxwYXRoIHN0cm9rZT0iI2I2Y2VjOCIgZD0iTTI0IDU2SDEwNzJNMjQgMjcwSDEwNzIiLz48dGV4dCB4PSIyMTYiIHk9Ijg5IiBmaWxsPSIjMzU1NTRmIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPlRvdGFsIHNpemUsIEdCPC90ZXh0Pjx0ZXh0IHg9IjUwOCIgeT0iODkiIGZpbGw9IiMzNTU1NGYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJzdGFydCI+TWVhbiBlbmNvZGUsIHM8L3RleHQ+PHRleHQgeD0iODAwIiB5PSI4OSIgZmlsbD0iIzM1NTU0ZiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjY1MCIgdGV4dC1hbmNob3I9InN0YXJ0Ij5NZWFuIGRlY29kZSwgczwvdGV4dD48dGV4dCB4PSIyNSIgeT0iMTMzIiBmaWxsPSIjMDA3MjVkIiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPlZIRU5HIFJDNjwvdGV4dD48cmVjdCB4PSIyMTYiIHk9IjExOSIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjIxNiIgeT0iMTE5IiB3aWR0aD0iMTYwLjcxOSIgaGVpZ2h0PSIxNiIgZmlsbD0iIzAwNzI1ZCIvPjx0ZXh0IHg9IjQ2OCIgeT0iMTM0IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj4zLjg0OTwvdGV4dD48cmVjdCB4PSI1MDgiIHk9IjExOSIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjUwOCIgeT0iMTE5IiB3aWR0aD0iMTMyLjU2OCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzAwNzI1ZCIvPjx0ZXh0IHg9Ijc2MCIgeT0iMTM0IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj4xMS40OTI8L3RleHQ+PHJlY3QgeD0iODAwIiB5PSIxMTkiIHdpZHRoPSIxNzQiIGhlaWdodD0iMTYiIGZpbGw9IiNkOGU1ZTIiLz48cmVjdCB4PSI4MDAiIHk9IjExOSIgd2lkdGg9IjE3NC4wMDAiIGhlaWdodD0iMTYiIGZpbGw9IiMwMDcyNWQiLz48dGV4dCB4PSIxMDUyIiB5PSIxMzQiIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJlbmQiPjkuMDUyPC90ZXh0Pjx0ZXh0IHg9IjI1IiB5PSIxODciIGZpbGw9IiMzODY1OTkiIGZvbnQtc2l6ZT0iMjEiIGZvbnQtd2VpZ2h0PSI3MDAiIHRleHQtYW5jaG9yPSJzdGFydCI+RkZWMTwvdGV4dD48cmVjdCB4PSIyMTYiIHk9IjE3MyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjIxNiIgeT0iMTczIiB3aWR0aD0iMTYzLjI4MCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzM4NjU5OSIvPjx0ZXh0IHg9IjQ2OCIgeT0iMTg4IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj4zLjkxMTwvdGV4dD48cmVjdCB4PSI1MDgiIHk9IjE3MyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjUwOCIgeT0iMTczIiB3aWR0aD0iMTA2LjAzMCIgaGVpZ2h0PSIxNiIgZmlsbD0iIzM4NjU5OSIvPjx0ZXh0IHg9Ijc2MCIgeT0iMTg4IiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj45LjE5MjwvdGV4dD48cmVjdCB4PSI4MDAiIHk9IjE3MyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjgwMCIgeT0iMTczIiB3aWR0aD0iMTY1LjQ2NyIgaGVpZ2h0PSIxNiIgZmlsbD0iIzM4NjU5OSIvPjx0ZXh0IHg9IjEwNTIiIHk9IjE4OCIgZmlsbD0iIzE2MzYzMiIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjY1MCIgdGV4dC1hbmNob3I9ImVuZCI+OC42MDg8L3RleHQ+PHRleHQgeD0iMjUiIHk9IjI0MSIgZmlsbD0iI2E1NTUyMCIgZm9udC1zaXplPSIyMSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dC1hbmNob3I9InN0YXJ0Ij54MjY0IGxvc3NsZXNzPC90ZXh0PjxyZWN0IHg9IjIxNiIgeT0iMjI3IiB3aWR0aD0iMTc0IiBoZWlnaHQ9IjE2IiBmaWxsPSIjZDhlNWUyIi8+PHJlY3QgeD0iMjE2IiB5PSIyMjciIHdpZHRoPSIxNzQuMDAwIiBoZWlnaHQ9IjE2IiBmaWxsPSIjYTU1NTIwIi8+PHRleHQgeD0iNDY4IiB5PSIyNDIiIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJlbmQiPjQuMTY3PC90ZXh0PjxyZWN0IHg9IjUwOCIgeT0iMjI3IiB3aWR0aD0iMTc0IiBoZWlnaHQ9IjE2IiBmaWxsPSIjZDhlNWUyIi8+PHJlY3QgeD0iNTA4IiB5PSIyMjciIHdpZHRoPSIxNzQuMDAwIiBoZWlnaHQ9IjE2IiBmaWxsPSIjYTU1NTIwIi8+PHRleHQgeD0iNzYwIiB5PSIyNDIiIGZpbGw9IiMxNjM2MzIiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiIHRleHQtYW5jaG9yPSJlbmQiPjE1LjA4NDwvdGV4dD48cmVjdCB4PSI4MDAiIHk9IjIyNyIgd2lkdGg9IjE3NCIgaGVpZ2h0PSIxNiIgZmlsbD0iI2Q4ZTVlMiIvPjxyZWN0IHg9IjgwMCIgeT0iMjI3IiB3aWR0aD0iODcuNjY5IiBoZWlnaHQ9IjE2IiBmaWxsPSIjYTU1NTIwIi8+PHRleHQgeD0iMTA1MiIgeT0iMjQyIiBmaWxsPSIjMTYzNjMyIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNjUwIiB0ZXh0LWFuY2hvcj0iZW5kIj40LjU2MTwvdGV4dD48dGV4dCB4PSIyNSIgeT0iMzA1IiBmaWxsPSIjMzU1NTRmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNTAwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPkxvd2VyIGlzIGJldHRlciBpbiBlYWNoIGNvbHVtbi4gVGltZXMgYXZlcmFnZSB0aHJlZS1ydW4gbWVkaWFucyBwZXIgZmlsZS48L3RleHQ+PHRleHQgeD0iMTA2OCIgeT0iMzA1IiBmaWxsPSIjMzU1NTRmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiB0ZXh0LWFuY2hvcj0iZW5kIj5JbnRlbCBDb3JlIGk5LTExOTAwSzwvdGV4dD48L2c+PC9zdmc+"/></figure>
+<p>RC6 took <strong>5.16% longer to decode than FFV1</strong> on average across the seven videos.</p>
+<p>These are all seven videos with at least 386 frames in the main suite. The 398-frame camera recording and six 600-frame UVG clips are 8-bit 4:2:0. The comparison averages three-run medians per input on an Intel Core i9-11900K. FFV1 ran in earlier sessions on the same host. The two 8K recordings have a separate report.</p>
+<p><a href="VIDEO-386.pdf">Seven-video brief</a> · <a href="VIDEO-386.csv">Per-file results</a> · <a href="BENCHMARKS.html">Full comparison</a> · <a href="8K.html">8K supplement</a></p>
 <h2 id="development-and-validation"><a class="return" href="#top">Back to top</a>Development and validation</h2>
 <p>The project used AI-assisted implementation and analysis. Human decisions set the reconstruction target, acceptable processing cost, test inputs and adoption criteria. A change to prediction affects the error sequence. A change to entropy coding can reduce the cost of the same errors. The development process examined those mechanisms separately and used whole archives to measure their combined effect.</p>
 <p>Format 50 uses causal spatial prediction and optional previous-frame tiles. Earlier experiments with general rectangle discovery, long-range reference searches and adaptive cuts are outside this encoder. The adopted design keeps independent groups of 48, a final partial group, previous-frame references within each group and a reversible table option for grayscale data.</p>
 <p>Changes to storage mapping or instruction syntax require a matching reader and a verified native round trip. Performance-only changes also use byte comparisons to detect a changed choice or coding history. SIMD development compared interior tiles and boundary cases with the portable implementation. Regression tests include malformed input and the 49-frame demonstration. Timing runs use the installed application.</p>
 <p>The reader verifies group bounds and packet consumption. An archive can still change into another legal archive. Retain a trusted digest of the native sequence if long-term verification is required. The application stores active image samples. Medical reconstruction in these tests does not validate clinical metadata, anonymization or diagnostic suitability.</p>
-<h2 id="full-comparison-set"><a class="return" href="#top">Back to top</a>Full comparison set</h2>
-<div class="tw" tabindex="0"><table>
+<h2 id="rc6-verification"><a class="return" href="#top">Back to top</a>RC6 verification</h2>
+<p>The RC6 user build completed <strong>171 lossless round trips on 57 inputs</strong>. Every decoded length and SHA-256 matched the native source. All three runs of each input produced the same archive length and SHA-256. The installed encoder used 48-frame groups with diagnostics off.</p>
+<p>The main comparison covers <strong>48 videos and seven grayscale sequences</strong>. <a href="8K.html">Test Videos 2 and 3</a> have a separate 8K report. All headline sizes, counts of wins, mean times and throughput figures below exclude them. Each FFV1, x264 and JPEG XL result comes from the frozen comparison records for the same source hash.</p>
+<h2 id="archive-size"><a class="return" href="#top">Back to top</a>Archive size</h2>
+<div class="tw wide tight" tabindex="0"><table>
 <thead>
 <tr>
+<th scope="col">Inputs</th>
 <th scope="col">Reference</th>
-<th scope="col" style="text-align:right">Smaller files</th>
-<th scope="col" style="text-align:right">VHENG bytes</th>
+<th scope="col" style="text-align:right">RC6 smaller</th>
+<th scope="col" style="text-align:right">RC6 bytes</th>
 <th scope="col" style="text-align:right">Reference bytes</th>
 <th scope="col" style="text-align:right">Saved</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>All 55</td>
 <td>FFV1</td>
 <td style="text-align:right">55/55</td>
 <td style="text-align:right">6,611,227,866</td>
@@ -55,6 +66,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 <td style="text-align:right">4.42%</td>
 </tr>
 <tr>
+<td>Video</td>
+<td>FFV1</td>
+<td style="text-align:right">48/48</td>
+<td style="text-align:right">6,309,073,551</td>
+<td style="text-align:right">6,572,332,326</td>
+<td style="text-align:right">4.01%</td>
+</tr>
+<tr>
+<td>Video</td>
 <td>x264</td>
 <td style="text-align:right">48/48</td>
 <td style="text-align:right">6,309,073,551</td>
@@ -62,6 +82,15 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 <td style="text-align:right">12.51%</td>
 </tr>
 <tr>
+<td>Grayscale</td>
+<td>FFV1</td>
+<td style="text-align:right">7/7</td>
+<td style="text-align:right">302,154,315</td>
+<td style="text-align:right">344,283,305</td>
+<td style="text-align:right">12.24%</td>
+</tr>
+<tr>
+<td>Grayscale</td>
 <td>JPEG XL 9</td>
 <td style="text-align:right">5/7</td>
 <td style="text-align:right">302,154,315</td>
@@ -70,129 +99,61 @@ figure,.tw{overflow:visible}figure img{min-width:0}table{font-size:9.1pt;line-he
 </tr>
 </tbody>
 </table></div>
-<div class="tw" tabindex="0"><table>
+<p>Each input contributes one complete archive per codec. Savings divide the total bytes saved by the corresponding reference total. The video and grayscale rows partition the first row. The x264 rows cover video, and JPEG XL effort 9 covers grayscale. JPEG XL was smaller on CT colonography and the 448-slice brain MRI.</p>
+<h2 id="video-and-grayscale-timings"><a class="return" href="#top">Back to top</a>Video and grayscale timings</h2>
+<p>Each time pair gives <strong>encode / decode seconds per input</strong>. For each input and codec, take the median of three encodes and the median of three decodes separately. Average those medians within a row, giving each input equal weight. The 386-frame boundary is a reporting rule. The codec still starts a group every 48 frames.</p>
+<div class="tw wide tight" tabindex="0"><table>
 <thead>
 <tr>
-<th scope="col">Reference</th>
-<th scope="col" style="text-align:right">VHENG encode</th>
-<th scope="col" style="text-align:right">Ref. encode</th>
-<th scope="col" style="text-align:right">VHENG decode</th>
-<th scope="col" style="text-align:right">Ref. decode</th>
+<th scope="col">Material</th>
+<th scope="col">Frames</th>
+<th scope="col" style="text-align:right">Files</th>
+<th scope="col" style="text-align:right">RC6 (s)</th>
+<th scope="col" style="text-align:right">FFV1 (s)</th>
+<th scope="col" style="text-align:right">Other</th>
+<th scope="col" style="text-align:right">Other (s)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>FFV1</td>
-<td style="text-align:right">212.526</td>
-<td style="text-align:right">123.020</td>
-<td style="text-align:right">227.094</td>
-<td style="text-align:right">123.747</td>
+<td>Video</td>
+<td>Under 386</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">3.156 / 3.061</td>
+<td style="text-align:right">1.254 / 1.433</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">2.029 / 0.861</td>
 </tr>
 <tr>
-<td>x264</td>
-<td style="text-align:right">204.842</td>
-<td style="text-align:right">188.792</td>
-<td style="text-align:right">219.082</td>
-<td style="text-align:right">67.222</td>
+<td>Video</td>
+<td>386+</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">11.492 / 9.052</td>
+<td style="text-align:right">9.192 / 8.608</td>
+<td style="text-align:right">x264</td>
+<td style="text-align:right">15.084 / 4.561</td>
 </tr>
 <tr>
-<td>JPEG XL 9</td>
-<td style="text-align:right">7.683</td>
-<td style="text-align:right">600.421</td>
-<td style="text-align:right">8.012</td>
-<td style="text-align:right">31.423</td>
+<td>Grayscale</td>
+<td>Under 386</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.246 / 0.214</td>
+<td style="text-align:right">0.120 / 0.123</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">14.082 / 1.032</td>
+</tr>
+<tr>
+<td>Grayscale</td>
+<td>386+</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1.447 / 1.247</td>
+<td style="text-align:right">1.408 / 0.895</td>
+<td style="text-align:right">JPEG XL 9</td>
+<td style="text-align:right">114.451 / 5.872</td>
 </tr>
 </tbody>
 </table></div>
-<p>Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.</p>
-<h2 id="uvg-subset"><a class="return" href="#top">Back to top</a>UVG subset</h2>
-<p>Compared with FFV1, VHENG used 1.24% fewer bytes, took 16.4% more time to encode and took 19.9% more time to decode. Compared with x264, VHENG used 7.71% fewer bytes, took 29.4% less time to encode and took 112.9% more time to decode.</p>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Reference</th>
-<th scope="col" style="text-align:right">Smaller files</th>
-<th scope="col" style="text-align:right">VHENG bytes</th>
-<th scope="col" style="text-align:right">Reference bytes</th>
-<th scope="col" style="text-align:right">Saved</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FFV1</td>
-<td style="text-align:right">6/6</td>
-<td style="text-align:right">3,651,429,522</td>
-<td style="text-align:right">3,697,372,784</td>
-<td style="text-align:right">1.24%</td>
-</tr>
-<tr>
-<td>x264</td>
-<td style="text-align:right">6/6</td>
-<td style="text-align:right">3,651,429,522</td>
-<td style="text-align:right">3,956,561,238</td>
-<td style="text-align:right">7.71%</td>
-</tr>
-</tbody>
-</table></div>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Reference</th>
-<th scope="col" style="text-align:right">VHENG encode</th>
-<th scope="col" style="text-align:right">Ref. encode</th>
-<th scope="col" style="text-align:right">VHENG decode</th>
-<th scope="col" style="text-align:right">Ref. decode</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>FFV1</td>
-<td style="text-align:right">70.074</td>
-<td style="text-align:right">60.177</td>
-<td style="text-align:right">64.769</td>
-<td style="text-align:right">54.019</td>
-</tr>
-<tr>
-<td>x264</td>
-<td style="text-align:right">70.074</td>
-<td style="text-align:right">99.202</td>
-<td style="text-align:right">64.769</td>
-<td style="text-align:right">30.418</td>
-</tr>
-</tbody>
-</table></div>
-<p>Times are sums of per-input medians in seconds. Each row uses only the inputs tested with that reference. Smaller files counts strict VHENG wins. Savings use total reference bytes as the denominator.</p>
-<div class="tw" tabindex="0"><table>
-<thead>
-<tr>
-<th scope="col">Codec</th>
-<th scope="col" style="text-align:right">Total bytes</th>
-<th scope="col" style="text-align:right">Encode (fps)</th>
-<th scope="col" style="text-align:right">Decode (fps)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VHENG</td>
-<td style="text-align:right">3,651,429,522</td>
-<td style="text-align:right">51.37</td>
-<td style="text-align:right">55.58</td>
-</tr>
-<tr>
-<td>FFV1</td>
-<td style="text-align:right">3,697,372,784</td>
-<td style="text-align:right">59.82</td>
-<td style="text-align:right">66.64</td>
-</tr>
-<tr>
-<td>x264</td>
-<td style="text-align:right">3,956,561,238</td>
-<td style="text-align:right">36.29</td>
-<td style="text-align:right">118.35</td>
-</tr>
-</tbody>
-</table></div>
-<p>Throughput divides 3,600 frames by the sum of the six median times. The source rate of 120 fps describes playback. The benchmark processes files as fast as each program permits.</p>
-<p>The comparison uses calibrated settings and locally measured processes. It does not measure camera capture, original-container reconstruction or simultaneous multi-file workloads. The AVX paths use the same file grammar. No CPU utilization or per-stage instrumentation was enabled. Differences between 96- and 600-frame inputs can reflect both content and parallelism.</p>
-<p>See the <a href="BEGINNERS-GUIDE.html">operating guide</a>, <a href="TECHNICAL-MANUAL.html">technical manual</a>, <a href="evidence/runs.csv">trial data</a> and <a href="BENCHMARKS.html">benchmark methodology</a>.</p>
+<p>On the seven longer videos, RC6 averaged 9.052 seconds to decode, compared with 8.608 for FFV1 and 4.561 for x264. RC6 encoded these files in less time than x264 on average. On the 41 shorter videos, both reference codecs were faster in both directions. All nine 10-bit videos are in this shorter set.</p>
+<p>The shorter and longer sets differ in content, resolution and layout. A 96-frame file offers two independent groups. Test Video 1 offers nine and each UVG input offers thirteen. These results describe complete processes on one eight-core machine. They cannot isolate the effect of concurrency or a single decoder optimization.</p>
+<p><a href="BENCHMARKS.html">Benchmark report</a> · <a href="8K.html">8K results</a> · <a href="evidence/runs.csv">Individual trials</a> · <a href="evidence/timings.csv">Timing groups</a></p>
 </main></body></html>
