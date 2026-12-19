@@ -4,7 +4,11 @@
 
 [Release and downloads](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc6) · [Release notes](docs/RELEASE-NOTES.md) · [Benchmark report](docs/BENCHMARKS.md)
 
-**Windows x64 pre-release · User build A12C2EB0.** RC6 updates the decoder while keeping the archive syntax, group size, input layouts and command line unchanged.
+**Windows x64 pre-release · Updated build F4364B7A.** When later groups finish first, the decoder can leave gaps in a temporary file until the earlier groups fill them. After every group has finished writing, VHENG checks the length and clears the sparse flag before publishing the restored file. Volumes that decline sparse allocation use ordinary writes.
+
+In one test on the first 97 frames of 8K Test Video 2, Windows reported 4.89 GB of volume writes, down from 9.50 GB for the same 4.83 GB output. Decode time was essentially unchanged at 61.65 s versus 61.48 s. Both builds produced identical archives and restored the original sample bytes.
+
+**Original build A12C2EB0.** RC6 updates the decoder while keeping the archive syntax, group size, input layouts and command line unchanged.
 
 - Store the zero count and total in each four-byte probability entry and use the total directly in the arithmetic decoder.
 - Combine the two diagonal gradient lookups for luma. Decode the sign directly for errors of magnitude one.

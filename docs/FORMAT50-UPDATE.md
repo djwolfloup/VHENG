@@ -1,8 +1,8 @@
 # VHENG input formats and implementation notes
 
-**Format 50 RC6 · Windows x64 · User build A12C2EB0 · 18 December 2026**
+**Format 50 RC6 · Windows x64 · User build F4364B7A · 18 December 2026**
 
-Executable SHA-256 `a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9`
+Executable SHA-256 `f4364b7adabfed52b9004fc61eae6ee3bc0a6655512bd833e106b642cc0dd6f8`
 
 This reference covers the installed program. For file syntax use the [stream specification](FORMAT_CURRENT.md). See the [RC6 checks](RELEASE-NOTES.md) and the [RC6 benchmark report](BENCHMARKS.html).
 

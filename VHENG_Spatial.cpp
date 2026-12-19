@@ -4,6 +4,7 @@
 #include "detail/spatial/TilePrice.hpp"
 #include "detail/spatial/Source.hpp"
 #include "detail/spatial/ProcessorCapacity.hpp"
+#include <winioctl.h>
 #include <deque>
 #include <fstream>
 #include <future>
@@ -54,6 +55,19 @@ class Operation {
 
 class Publication {
     fs::path target, dir;
+    bool sparse = false;
+
+    static bool set_sparse(const fs::path& path, bool enabled) {
+        const HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                        nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (file == INVALID_HANDLE_VALUE) return false;
+        FILE_SET_SPARSE_BUFFER mode{};
+        mode.SetSparse = enabled;
+        DWORD returned = 0;
+        const bool ok = DeviceIoControl(file, FSCTL_SET_SPARSE, &mode, sizeof(mode), nullptr, 0, &returned, nullptr);
+        CloseHandle(file);
+        return ok;
+    }
 
   public:
     std::ofstream out;
@@ -82,11 +96,21 @@ class Publication {
         fs::remove(dir, ec);
     }
     fs::path staging_path() const { return dir / L"output"; }
+    // Later groups may write first. Leave the gaps unallocated until their lanes
+    // fill them. Volumes without sparse support retain ordinary file writes.
+    void prepare_parallel_decode() { sparse = set_sparse(staging_path(), true); }
     uint64_t finish(std::optional<uint64_t> expected = std::nullopt) {
         out.close();
-        const auto file = dir / L"output";
+        const auto file = staging_path();
         const auto bytes = fs::file_size(file);
         if (expected) require(bytes == *expected, "Decoded file length mismatch");
+        if (sparse) {
+            // All lane streams are closed. Never publish a sparse staging file.
+            require(set_sparse(file, false), "Cannot clear sparse allocation on decoded output");
+            const auto attrs = GetFileAttributesW(file.c_str());
+            require(attrs != INVALID_FILE_ATTRIBUTES && !(attrs & FILE_ATTRIBUTE_SPARSE_FILE),
+                    "Cannot confirm decoded output is no longer sparse");
+        }
         require(MoveFileExW(file.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH), "Cannot publish output");
         return bytes;
     }
@@ -824,6 +848,7 @@ Result decompress(const fs::path& input, const fs::path& output, const std::atom
     const size_t lanes = std::min<size_t>(groups.size(), capacity.cores);
     const size_t helpers = std::min<size_t>(layout.planes.size() - 1, capacity.threads / lanes - 1);
     Publication publication(output);
+    if (lanes > 1) publication.prepare_parallel_decode();
     std::atomic<size_t> next{0};
     auto decode_lane = [&] {
         try {

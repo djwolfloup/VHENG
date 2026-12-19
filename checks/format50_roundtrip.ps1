@@ -126,6 +126,9 @@ try {
         if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) {
             throw "Group boundary round trip failed for $frames frames"
         }
+        if ((Get-Item -LiteralPath $decoded).Attributes -band [IO.FileAttributes]::SparseFile) {
+            throw "Sparse attribute remained on decoded output for $frames frames"
+        }
     }
     foreach ($frames in 1, 48, 49, 97) {
         $src = Join-Path $dir "fixed-$frames.yuv"
@@ -138,6 +141,9 @@ try {
         & $Exe --decompress $encoded $decoded
         if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) {
             throw "Fixed terminal group failed on $frames frames"
+        }
+        if ((Get-Item -LiteralPath $decoded).Attributes -band [IO.FileAttributes]::SparseFile) {
+            throw "Sparse attribute remained on zero-filled output for $frames frames"
         }
     }
     # Cross the original 512-level threshold within one archive and end on a one-level group.
