@@ -1,66 +1,97 @@
-# VHENG · Engineering summary
+# VHENG · Engineering overview
 
-**Format 50 RC6 · Windows x64 · User build F4364B7A · 18 December 2026**
+**Format 50 RC7 · Windows x64 · 25 December 2026**
 
-Executable SHA-256 `f4364b7adabfed52b9004fc61eae6ee3bc0a6655512bd833e106b642cc0dd6f8`
+Executable SHA-256 `2f37825fcc90b27c7b869ce8bdfd97efde49b44a6cadb991fdd98619c8ab5054`
 
-VHENG is a lossless codec for decoded video samples and grayscale sequences. It writes a `.vheng` archive and restores the samples as tightly packed raw frames. The program selects an input layout once, encodes groups of up to 48 frames independently and writes them in order.
+## Inputs and restoration
 
-Keep the original media for audio, subtitles, other tracks, rotation information and the original container. Compare a raw source directly with the restored file. For a container, compare with the active samples from the same source decoder.
+VHENG compresses decoded video samples and grayscale sequences losslessly. It accepts video files through FFmpeg or raw frames with a declared layout. Decoding restores tightly packed image samples. Keep the original for audio, subtitles, container metadata and the original compressed stream.
 
-## Seven 1080p videos with at least 386 frames
+The Windows x64 build recognizes 251 FFmpeg pixel layouts. These include 8-bit and 10-bit YUV in 4:2:0, 4:2:2 and 4:4:4, packed RGB and RGBA, and 16-bit grayscale. Decoder availability, geometry and actual storage determine whether a file can be read. For raw video, supply dimensions, layout and frame rate.
 
-**VHENG RC6 produced the smallest archive on all seven videos.** Across 3,998 frames, it used **1.57% fewer bytes than FFV1** and **7.63% fewer than lossless x264**.
 
-![Total archive size and mean encode and decode seconds for the seven 1080p videos](figures/video-386.svg)
+## Data flow
 
-RC6 took **5.16% longer to decode than FFV1** on average across the seven videos.
+![Encoding and decoding pipeline](figures/pipeline.svg)
 
-These are all seven videos with at least 386 frames in the main suite. The 398-frame camera recording and six 600-frame UVG clips are 8-bit 4:2:0. The comparison averages three-run medians per input on an Intel Core i9-11900K. FFV1 ran in earlier sessions on the same host. The two 8K recordings have a separate report.
+Each group starts with a spatially coded frame and holds at most 48 frames. Its prediction references and probability counts remain local to the group. A video frame can use spatial prediction, the preceding frame at the same position or a displaced version of that frame. The encoder selects the mode and writes the decisions the reader needs.
 
-[Seven-video brief](VIDEO-386.pdf) · [Per-file results](VIDEO-386.csv) · [Full comparison](BENCHMARKS.html) · [8K supplement](8K.html)
+When both primary dimensions are at least 32 samples, the primary plane has four independent regions. Each starts with its own spatial boundary and carries its own probability counts to the next frame. The regions can all read the same completed reference. Secondary planes are separate tasks.
 
-## Development and validation
+![Regional task ownership for a two-worker group](figures/regions.svg)
+
+For 16-bit grayscale, a group can instead use a sorted table of up to 4,096 actual values. The decoder reconstructs the rank of each sample, then replaces each rank with its original value. Constant groups store one level. No intensity rounding or display transform is involved.
+
+## Development and evidence
 
 The project used AI-assisted implementation and analysis. Human decisions set the reconstruction target, acceptable processing cost, test inputs and adoption criteria. A change to prediction affects the error sequence. A change to entropy coding can reduce the cost of the same errors. The development process examined those mechanisms separately and used whole archives to measure their combined effect.
 
-Format 50 uses causal spatial prediction and optional previous-frame tiles. Earlier experiments with general rectangle discovery, long-range reference searches and adaptive cuts are outside this encoder. The adopted design keeps independent groups of 48, a final partial group, previous-frame references within each group and a reversible table option for grayscale data.
+All 171 RC7 runs and 171 Fast-32 runs matched the SHA-256 of their respective raw inputs. Both codecs produced one repeatable archive digest per input. The 285 reference runs also have matching restored hashes. These checks cover the 57 benchmark inputs. The format inventory is larger than the tested set.
 
-Changes to storage mapping or instruction syntax require a matching reader and a verified native round trip. Performance-only changes also use byte comparisons to detect a changed choice or coding history. SIMD development compared interior tiles and boundary cases with the portable implementation. Regression tests include malformed input and the 49-frame demonstration. Timing runs use the installed application.
+## Archive size and elapsed time
 
-The reader verifies group bounds and packet consumption. An archive can still change into another legal archive. Retain a trusted digest of the native sequence if long-term verification is required. The application stores active image samples. Medical reconstruction in these tests does not validate clinical metadata, anonymization or diagnostic suitability.
+On **55 non-8K inputs**, RC7 produced a smaller file than FFV1 Fast-32 every time. It used **5.08% fewer bytes** overall. Across 48 videos it used **12.55% fewer bytes** than lossless x264. Across seven grayscale sequences it used **2.61% fewer bytes** than JPEG XL at effort 9. The [two 8K recordings](8K.md) are reported separately.
 
-## RC6 verification
 
-RC6 build A12C2EB0 completed **171 lossless round trips on 57 inputs**. Every decoded length and SHA-256 matched the native source. All three runs of each input produced the same archive length and SHA-256. The installed encoder used 48-frame groups with diagnostics off.
 
-The main comparison covers **48 videos and seven grayscale sequences**. [Test Videos 2 and 3](8K.html) have a separate 8K report. All headline sizes, counts of wins, mean times and throughput figures below exclude them. Each FFV1, x264 and JPEG XL result comes from the frozen comparison records for the same source hash.
+|Codec|Archive MB|Encode s|Decode s|
+|---|---:|---:|---:|
+|VHENG RC7|6,608.518|183.722|89.823|
+|FFV1 Fast-32|6,962.513|46.495|51.315|
 
-## Archive size
+The RC7 total is 354.0 MB smaller. Fast-32 decoded the collection in 51.32 seconds against 89.82 seconds for RC7. RC7 took 75.04% longer and won two individual decode comparisons, DBLK and WPP.
 
-| Inputs | Reference | RC6 smaller | RC6 bytes | Reference bytes | Saved |
-| --- | --- | ---: | ---: | ---: | ---: |
-| All 55 | FFV1 | 55/55 | 6,611,227,866 | 6,916,615,631 | 4.42% |
-| Video | FFV1 | 48/48 | 6,309,073,551 | 6,572,332,326 | 4.01% |
-| Video | x264 | 48/48 | 6,309,073,551 | 7,211,155,420 | 12.51% |
-| Grayscale | FFV1 | 7/7 | 302,154,315 | 344,283,305 | 12.24% |
-| Grayscale | JPEG XL 9 | 5/7 | 302,154,315 | 310,550,206 | 2.70% |
+### Video · 48 inputs
 
-Each input contributes one complete archive per codec. Savings divide the total bytes saved by the corresponding reference total. The video and grayscale rows partition the first row. The x264 rows cover video, and JPEG XL effort 9 covers grayscale. JPEG XL was smaller on CT colonography and the 448-slice brain MRI.
 
-## Video and grayscale timings
+|Codec|Archive MB|Encode s|Decode s|
+|---|---:|---:|---:|
+|VHENG RC7|6,306.064|177.962|85.999|
+|FFV1 Fast-32|6,611.190|44.489|49.117|
+|Lossless x264|7,211.155|183.896|61.676|
 
-Each time pair gives **encode / decode seconds per input**. For each input and codec, take the median of three encodes and the median of three decodes separately. Average those medians within a row, giving each input equal weight. The 386-frame boundary is a reporting rule. The codec still starts a group every 48 frames.
+RC7 produced smaller files than lossless x264 on 47 of 48 videos. On DBLK it used 2,153 additional bytes.
 
-| Material | Frames | Files | RC6 (s) | FFV1 (s) | Other | Other (s) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Video | Under 386 | 41 | 3.156 / 3.061 | 1.254 / 1.433 | x264 | 2.029 / 0.861 |
-| Video | 386+ | 7 | 11.492 / 9.052 | 9.192 / 8.608 | x264 | 15.084 / 4.561 |
-| Grayscale | Under 386 | 2 | 0.246 / 0.214 | 0.120 / 0.123 | JPEG XL 9 | 14.082 / 1.032 |
-| Grayscale | 386+ | 5 | 1.447 / 1.247 | 1.408 / 0.895 | JPEG XL 9 | 114.451 / 5.872 |
+### Grayscale · seven sequences
 
-On the seven longer videos, RC6 averaged 9.052 seconds to decode, compared with 8.608 for FFV1 and 4.561 for x264. RC6 encoded these files in less time than x264 on average. On the 41 shorter videos, both reference codecs were faster in both directions. All nine 10-bit videos are in this shorter set.
 
-The shorter and longer sets differ in content, resolution and layout. A 96-frame file offers two independent groups. Test Video 1 offers nine and each UVG input offers thirteen. These results describe complete processes on one eight-core machine. They cannot isolate the effect of concurrency or a single decoder optimization.
+|Codec|Archive MB|Encode s|Decode s|
+|---|---:|---:|---:|
+|VHENG RC7|302.454|5.760|3.824|
+|FFV1 Fast-32|351.323|2.007|2.198|
+|JPEG XL 9|310.550|599.480|31.510|
 
-[Benchmark report](BENCHMARKS.html) · [8K results](8K.html) · [Individual trials](evidence/runs.csv) · [Timing groups](evidence/timings.csv)
+RC7 used 13.91% fewer bytes than Fast-32. It produced smaller files than JPEG XL on five of seven sequences. JPEG XL won on CT Colon and the 448-frame MR Brain sequence. JPEG XL required 104.1 times the total RC7 encode time and 8.24 times its decode time in the saved runs.
+
+### Video timing by length
+
+
+
+|Video subset|Inputs|RC7 encode s|Fast-32 s|x264 s|RC7 decode s|Fast-32 s|x264 s|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Under 386 frames|41|110.672|21.468|81.237|46.562|24.747|34.858|
+|386+ frames|7|67.290|23.021|102.658|39.436|24.370|26.818|
+
+The seven longer inputs contain 3,998 frames. RC7 decoded 101.4 frames/s across this subset, Fast-32 164.1 and x264 149.1. These averages do not guarantee playback at the source frame rate. The 41 shorter videos include multiple resolutions and formats.
+
+### Grayscale timing by length
+
+
+
+|Grayscale subset|Inputs|RC7 encode s|Fast-32 s|JXL s|RC7 decode s|Fast-32 s|JXL s|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Under 386 slices|2|0.383|0.138|27.978|0.186|0.158|2.019|
+|386+ slices|5|5.377|1.869|571.502|3.638|2.040|29.491|
+
+The larger subset includes Freiburg Desk and four medical volumes. The smaller subset contains CT Head and the 109-slice MR Brain sequence.
+
+
+- [Operating guide](BEGINNERS-GUIDE.md) · [PDF](BEGINNERS-GUIDE.pdf)
+- [Technical manual](TECHNICAL-MANUAL.md) · [PDF](TECHNICAL-MANUAL.pdf)
+- [Format and packet specification](FORMAT_CURRENT.md) · [Supported layouts](FORMAT50-UPDATE.md)
+- [Benchmarks](BENCHMARKS.md) · [PDF](BENCHMARKS.pdf) · [Median results](evidence/summary.csv)
+- [Seven longer 1080p videos](VIDEO-386.html) · [PDF](VIDEO-386.pdf) · [CSV](VIDEO-386.csv)
+- [8K supplement](8K.md) · [PDF](8K.pdf) · [Trials](8K-RUNS.csv)
+- [Release notes](RELEASE-NOTES.md) · [Project](PROJECT.md) · [Build record](BUILD_RESULT.txt)
+- [Evidence guide](evidence/README.md) · [Raw input manifest](evidence/inputs.csv) · [Third-party notices](THIRD_PARTY.txt)

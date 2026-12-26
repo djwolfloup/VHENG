@@ -1,7 +1,29 @@
 #pragma once
-#include "Values.hpp"
+#include "ValueContext.hpp"
 #include <bit>
 namespace spatial50 {
+
+inline bool tile_bit(std::span<const uint8_t> map, unsigned p) {
+    return (map[p / 8] >> (p % 8)) & 1;
+}
+
+// Local prediction stops at these edges. Native and reference offsets retain the plane stride.
+struct Region {
+    int x, y, width, end_row;
+    size_t samples() const { return size_t(width) * (end_row - y); }
+};
+inline constexpr size_t quadrants = 4;
+
+// One immutable geometry per coding plane, including partially occupied edge tiles.
+struct Shape {
+    int w, h, cols, rows;
+    Shape(int width, int height) : w(width), h(height), cols((w + 15) / 16), rows((h + 15) / 16) {}
+    Region full() const { return {0, 0, w, h}; }
+    int tile_count() const { return cols * rows; }
+    size_t map_bytes() const { return (size_t(tile_count()) + 7) / 8; }
+    size_t samples() const { return size_t(w) * h; }
+};
+
 inline constexpr unsigned max_map_rice_k = 6;
 
 struct BoundedRice {
@@ -19,8 +41,8 @@ inline unsigned run_length_bits(unsigned start, unsigned end, unsigned cols, uns
     return BoundedRice{cols - start - 1, k}.bits(end - start - 1);
 }
 
-struct MapBits {
-    Bytes& data;
+template <class Buffer> struct MapBits {
+    Buffer& data;
     size_t position = 0;
     void put(unsigned bit) {
         if (position % 8 == 0) data.push_back(0);
@@ -50,12 +72,6 @@ struct MapBits {
         return value;
     }
 };
-inline bool tile_bit(const Bytes& map, unsigned p) {
-    return (map[p / 8] >> (p % 8)) & 1;
-}
-inline size_t map_size(int w, int h) {
-    return (size_t((w + 15) / 16) * ((h + 15) / 16) + 7) / 8;
-}
 
 template <class F> void visit_runs(const Bytes& map, unsigned cols, unsigned rows, F visit) {
     for (unsigned y = 0; y < rows; ++y) {
@@ -74,8 +90,8 @@ struct MapPlan {
     size_t bytes;
     unsigned tag;
 };
-inline MapPlan measure_map(const Bytes& map, int w, int h) {
-    const unsigned cols = (w + 15) / 16, rows = (h + 15) / 16;
+inline MapPlan measure_map(const Bytes& map, Shape shape) {
+    const unsigned cols = shape.cols, rows = shape.rows;
     std::array<uint64_t, 1 + max_map_rice_k> bits;
     bits.fill(rows);
     visit_runs(map, cols, rows, [&](unsigned x, unsigned end, bool) {
@@ -88,15 +104,15 @@ inline MapPlan measure_map(const Bytes& map, int w, int h) {
     }
     return best;
 }
-inline void append_map(Bytes& dest, const Bytes& map, int w, int h, MapPlan plan) {
+inline void append_map(Bytes& dest, const Bytes& map, Shape shape, MapPlan plan) {
     dest.push_back(uint8_t(plan.tag));
     if (!plan.tag) {
         dest.insert(dest.end(), map.begin(), map.end());
         return;
     }
-    const unsigned cols = (w + 15) / 16;
+    const unsigned cols = shape.cols;
     MapBits bits{dest};
-    visit_runs(map, cols, (h + 15) / 16, [&](unsigned x, unsigned end, bool value) {
+    visit_runs(map, cols, shape.rows, [&](unsigned x, unsigned end, bool value) {
         if (x == 0) bits.put(value);
         bits.write(end - x - 1, {cols - x - 1, plan.tag - 1});
     });
@@ -106,8 +122,9 @@ inline int flip_bits(const Bytes& map, unsigned id, unsigned cols, unsigned tag)
     if (!tag) return 0;
     const unsigned x = id % cols, row = id - x;
     unsigned start = x ? x - 1 : x, end = std::min(cols, x + 2);
-    while (start && tile_bit(map, row + start - 1) == tile_bit(map, row + start)) --start;
-    while (end < cols && tile_bit(map, row + end) == tile_bit(map, row + end - 1)) ++end;
+    const bool left = tile_bit(map, row + start), right = tile_bit(map, row + end - 1);
+    while (start && tile_bit(map, row + start - 1) == left) --start;
+    while (end < cols && tile_bit(map, row + end) == right) ++end;
     auto cost = [&](bool flip) {
         auto bit = [&](unsigned i) {
             return tile_bit(map, row + i) ^ (flip && i == x);
@@ -115,7 +132,8 @@ inline int flip_bits(const Bytes& map, unsigned id, unsigned cols, unsigned tag)
         int sum = 0;
         for (unsigned i = start; i < end;) {
             unsigned j = i + 1;
-            while (j < end && bit(j) == bit(i)) ++j;
+            const auto value = bit(i);
+            while (j < end && bit(j) == value) ++j;
             sum += run_length_bits(i, j, cols, tag - 1);
             i = j;
         }
@@ -123,15 +141,16 @@ inline int flip_bits(const Bytes& map, unsigned id, unsigned cols, unsigned tag)
     };
     return cost(true) - cost(false);
 }
-inline Bytes restore_map(Bytes coded, unsigned cols, unsigned rows, unsigned tag) {
-    const size_t size = (size_t(cols) * rows + 7) / 8;
+inline InputBytes restore_map(InputBytes coded, Shape shape, unsigned tag) {
+    const unsigned cols = shape.cols, rows = shape.rows;
+    const size_t size = shape.map_bytes();
     if (!tag) {
         if (coded.size() != size) throw std::runtime_error("Bad literal map");
         return coded;
     }
     if (tag > 1 + max_map_rice_k) throw std::runtime_error("Bad map selector");
     const unsigned k = tag - 1;
-    Bytes map(size);
+    InputBytes map(size, 0); // Run expansion only sets the one bits.
     MapBits bits{coded};
     for (unsigned y = 0; y < rows; ++y) {
         const unsigned row = y * cols;
@@ -145,8 +164,8 @@ inline Bytes restore_map(Bytes coded, unsigned cols, unsigned rows, unsigned tag
         }
     }
     if ((bits.position + 7) / 8 != bits.data.size()) throw std::runtime_error("Trailing map bytes");
-    while (bits.position % 8)
-        if (bits.get()) throw std::runtime_error("Nonzero padding");
+    const unsigned used = bits.position % 8;
+    if (used && (coded.back() >> used)) throw std::runtime_error("Nonzero padding");
     return map;
 }
 

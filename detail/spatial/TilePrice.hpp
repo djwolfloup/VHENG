@@ -1,43 +1,81 @@
 #pragma once
 #include "TileMap.hpp"
+#include "EncoderModel.hpp"
 namespace spatial50 {
+
+// Selection uses the full plane's edges, even when a coding region starts inside it.
+struct TileNeighbours {
+    int left, above, diagonal;
+
+    template <class Samples>
+    static TileNeighbours load(const Samples& plane, size_t i, int stride, int x, int y) {
+        return {x ? plane[i - 1] : 0, y ? plane[i - stride] : 0, x && y ? plane[i - stride - 1] : 0};
+    }
+
+    int spatial() const { return median(left, above, diagonal); }
+
+    // Keep the signed differences for the nonzero gradient calculation.
+    TileNeighbours relative_to(TileNeighbours ref) const {
+        return {left - ref.left, above - ref.above, diagonal - ref.diagonal};
+    }
+
+    int temporal(int reference, int maximum) const {
+        return std::clamp(reference + spatial(), 0, maximum);
+    }
+};
+
+// Both alternatives use the same clipped tile, including the last partial row and column.
+struct PriceTile {
+    int w, cols, x0, y0, dx, dy;
+    PriceTile(Shape shape, int id)
+        : w(shape.w), cols(shape.cols), x0(id % cols * 16), y0(id / cols * 16),
+          dx(std::min(16, w - x0)), dy(std::min(16, shape.h - y0)) {}
+};
+
 template <unsigned depth>
 int tile_cost(const ValueModels<depth>& model, const Plane<depth>& n, const Plane<depth>& ref, const Bytes& map,
-              int w, int h, int id, bool temporal) {
+              const PriceTile& area, bool temporal) {
     constexpr int maximum = (1 << depth) - 1;
-    const int cols = (w + 15) / 16, x0 = id % cols * 16, y0 = id / cols * 16;
-    const int dx = std::min(16, w - x0), dy = std::min(16, h - y0);
-    int errs[18][19]{};
+    const auto& [w, cols, x0, y0, dx, dy] = area;
+    // Each visited position precedes all its consumers. Only missing neighbours
+    // need explicit zeros, including the above-right tap beyond the last column.
+    int errs[18][19];
     const bool scaled = maximum == 1023 && model.relative_steps;
     const int activity_level = scaled ? 16 : 4;
-    const auto diagonal_grade = gradient_lookup<6, 24, maximum>(scaled);
-    const auto axial_grade = gradient_lookup<4, 12, maximum>(scaled);
+    const GradientLookup<6, 24, maximum> diagonal_grade(scaled);
+    const GradientLookup<4, 12, maximum> axial_grade(scaled);
     int cost = 0;
-    for (int yy = -2; yy < dy; ++yy)
-        for (int xx = -2; xx <= dx; ++xx) {
-            const int x = x0 + xx, y = y0 + yy;
-            if (x < 0 || y < 0 || x >= w || y >= h) continue;
+    // Tile origins are multiples of 16. At a plane edge the two preceding
+    // rows or columns are both absent. Only the right side needs one extra tap.
+    const int first_x = x0 ? -2 : 0, first_y = y0 ? -2 : 0;
+    const bool right_edge = x0 + dx == w;
+    const int end_x = right_edge ? dx : dx + 1;
+    if (!y0) {
+        std::fill_n(errs[0], dx + 3, 0);
+        std::fill_n(errs[1], dx + 3, 0);
+    }
+    for (int yy = first_y; yy < dy; ++yy) {
+        auto& errors = errs[yy + 2];
+        if (!x0) errors[0] = errors[1] = 0;
+        if (right_edge) errors[dx + 2] = 0;
+        const int y = y0 + yy;
+        for (int xx = first_x; xx < end_x; ++xx) {
+            const int x = x0 + xx;
             const int p = y * w + x;
             const bool inside = xx >= 0 && xx < dx && yy >= 0;
             const int tile = y / 16 * cols + x / 16;
             const bool use = inside ? temporal : !map.empty() && tile_bit(map, tile);
-            const int l = x ? n[p - 1] : 0, t = y ? n[p - w] : 0, d = x && y ? n[p - w - 1] : 0;
-            int pred;
-            int dl = 0, dt = 0, dd = 0;
-            if (use) {
-                dl = x ? l - ref[p - 1] : 0;
-                dt = y ? t - ref[p - w] : 0;
-                dd = x && y ? d - ref[p - w - 1] : 0;
-                pred = std::clamp(ref[p] + predict(x, y, dl, dt, dd), 0, maximum);
-            } else
-                pred = predict(x, y, l, t, d);
-            int* row = &errs[yy + 2][xx + 2];
+            const auto native = TileNeighbours::load(n, p, w, x, y);
+            const auto taps = use ? native.relative_to(TileNeighbours::load(ref, p, w, x, y)) : native;
+            const int pred = use ? taps.temporal(ref[p], maximum) : taps.spatial();
+            int* row = &errors[xx + 2];
             const int error = n[p] - pred;
             *row = error;
             if (!inside) continue;
             const auto& above = errs[yy + 1];
             const int le = row[-1], te = above[xx + 2];
             const int den = (above[xx + 1] != 0) + (above[xx + 3] != 0) + (row[-2] != 0) + (errs[yy][xx + 2] != 0);
+            const auto [l, t, d] = native;
             const int ar = y && x + 1 < w ? n[p - w + 1] : t;
             const int q = diagonal_grade(ar - t), rest = 9 * axial_grade(t - d) + axial_grade(d - l);
             const int key = x && y ? 81 * q + rest : 365 + int(x != 0) + 2 * int(y != 0);
@@ -51,6 +89,7 @@ int tile_cost(const ValueModels<depth>& model, const Plane<depth>& n, const Plan
             if (!error) continue;
             int signed_key = key;
             if (use && x && y) {
+                const auto [dl, dt, dd] = taps;
                 const int dr = x + 1 < w ? ar - ref[p - w + 1] : dt;
                 signed_key = 81 * diagonal_grade(dr - dt) + 9 * axial_grade(dt - dd) + axial_grade(dd - dl);
             }
@@ -87,6 +126,7 @@ int tile_cost(const ValueModels<depth>& model, const Plane<depth>& n, const Plan
                 cost += price(counts, (error < 0) != invert);
             }
         }
+    }
     return cost;
 }
 }

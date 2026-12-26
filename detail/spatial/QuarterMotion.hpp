@@ -1,5 +1,6 @@
 #pragma once
 #include "Motion.hpp"
+#include "Simd.hpp"
 #include <bit>
 
 namespace spatial50::quarter {
@@ -8,12 +9,6 @@ struct Offset {
     int x, y;
 };
 using Field = std::vector<Vec>;
-
-struct Tiles {
-    int w, h, cols, rows;
-    Tiles(int width, int height) : w(width), h(height), cols((w + 15) / 16), rows((h + 15) / 16) {}
-    int count() const { return cols * rows; }
-};
 
 // The video grid is a search seed. No grid nodes reach the decoder.
 struct Video {
@@ -77,24 +72,20 @@ template <class T, bool write> struct Interpolate {
         return cost;
     }
 
-#if defined(__GNUC__) && defined(__x86_64__)
-    __attribute__((target("avx2"))) static inline __m256i load8(const T* s) noexcept {
-        if constexpr (sizeof(T) == 1) return _mm256_cvtepu8_epi32(_mm_loadl_epi64(reinterpret_cast<const __m128i*>(s)));
-        else return _mm256_cvtepu16_epi32(_mm_loadu_si128(reinterpret_cast<const __m128i*>(s)));
-    }
+#if VHENG_X86_SIMD
     __attribute__((target("avx2"))) static inline __m256i blend8(__m256i a, __m256i b, __m256i phase) noexcept {
         return _mm256_add_epi32(_mm256_slli_epi32(a, 2), _mm256_mullo_epi32(_mm256_sub_epi32(b, a), phase));
     }
     __attribute__((target("avx2"))) static int avx2(const T* src, Plane* dst, int w, Phase p, int limit) noexcept {
         const auto rx = _mm256_set1_epi32(p.x), ry = _mm256_set1_epi32(p.y);
-        __m256i top[2] = {blend8(load8(src), load8(src + 1), rx),
-                          blend8(load8(src + 8), load8(src + 9), rx)};
+        __m256i top[2] = {blend8(simd::load8(src), simd::load8(src + 1), rx),
+                          blend8(simd::load8(src + 8), simd::load8(src + 9), rx)};
         int cost = 0;
         for (int y = 0; y < 16; ++y) {
             auto sum = _mm256_setzero_si256();
             for (int k = 0; k < 2; ++k) {
                 const int i = y * w + 8 * k;
-                const auto bottom = blend8(load8(src + i + w), load8(src + i + w + 1), rx);
+                const auto bottom = blend8(simd::load8(src + i + w), simd::load8(src + i + w + 1), rx);
                 const auto raw = blend8(top[k], bottom, ry);
                 top[k] = bottom;
                 const auto v = _mm256_srli_epi32(_mm256_add_epi32(raw, _mm256_set1_epi32(8)), 4);
@@ -103,22 +94,16 @@ template <class T, bool write> struct Interpolate {
                     if constexpr (sizeof(T) == 1)
                         _mm_storel_epi64(reinterpret_cast<__m128i*>(dst + i), _mm_packus_epi16(words, words));
                     else _mm_storeu_si128(reinterpret_cast<__m128i*>(dst + i), words);
-                } else sum = _mm256_add_epi32(sum, _mm256_abs_epi32(_mm256_sub_epi32(load8(dst + i), v)));
+                } else sum = _mm256_add_epi32(sum, _mm256_abs_epi32(_mm256_sub_epi32(simd::load8(dst + i), v)));
             }
             if constexpr (!write) {
-                auto r = _mm_add_epi32(_mm256_castsi256_si128(sum), _mm256_extracti128_si256(sum, 1));
-                r = _mm_add_epi32(r, _mm_srli_si128(r, 8));
-                cost += _mm_cvtsi128_si32(_mm_add_epi32(r, _mm_srli_si128(r, 4)));
+                cost += simd::sum8(sum);
                 if (cost >= limit) break;
             }
         }
         return cost;
     }
 
-    __attribute__((target("avx512f,avx512bw,avx512vl"))) static inline __m512i load16(const T* s) noexcept {
-        if constexpr (sizeof(T) == 1) return _mm512_cvtepu8_epi32(_mm_loadu_si128(reinterpret_cast<const __m128i*>(s)));
-        else return _mm512_cvtepu16_epi32(_mm256_loadu_si256(reinterpret_cast<const __m256i*>(s)));
-    }
     __attribute__((target("avx512f,avx512bw,avx512vl")))
     static inline __m512i blend16(__m512i a, __m512i b, __m512i phase) noexcept {
         return _mm512_add_epi32(_mm512_slli_epi32(a, 2), _mm512_mullo_epi32(_mm512_sub_epi32(b, a), phase));
@@ -126,10 +111,10 @@ template <class T, bool write> struct Interpolate {
     __attribute__((target("avx512f,avx512bw,avx512vl")))
     static int avx512(const T* src, Plane* dst, int w, Phase p, int limit) noexcept {
         const auto rx = _mm512_set1_epi32(p.x), ry = _mm512_set1_epi32(p.y);
-        auto top = blend16(load16(src), load16(src + 1), rx);
+        auto top = blend16(simd::load16(src), simd::load16(src + 1), rx);
         int cost = 0;
         for (int i = 0; i < 16 * w; i += w) {
-            const auto bottom = blend16(load16(src + i + w), load16(src + i + w + 1), rx);
+            const auto bottom = blend16(simd::load16(src + i + w), simd::load16(src + i + w + 1), rx);
             const auto raw = blend16(top, bottom, ry);
             top = bottom;
             const auto v = _mm512_srli_epi32(_mm512_add_epi32(raw, _mm512_set1_epi32(8)), 4);
@@ -137,7 +122,7 @@ template <class T, bool write> struct Interpolate {
                 if constexpr (sizeof(T) == 1) _mm512_mask_cvtepi32_storeu_epi8(dst + i, 0xffff, v);
                 else _mm512_mask_cvtepi32_storeu_epi16(dst + i, 0xffff, v);
             } else {
-                cost += _mm512_reduce_add_epi32(_mm512_abs_epi32(_mm512_sub_epi32(load16(dst + i), v)));
+                cost += _mm512_reduce_add_epi32(_mm512_abs_epi32(_mm512_sub_epi32(simd::load16(dst + i), v)));
                 if (cost >= limit) break;
             }
         }
@@ -146,14 +131,54 @@ template <class T, bool write> struct Interpolate {
 #endif
 
     static Kernel kernel() noexcept {
-#if defined(__GNUC__) && defined(__x86_64__)
-        if (simd::path == simd::Path::avx512) return avx512;
-        if (simd::path == simd::Path::avx2) return avx2;
-#endif
+#if VHENG_X86_SIMD
+        return simd::select(simd::path, portable, avx2, avx512);
+#else
         return portable;
+#endif
     }
 
-    static int tile(Kernel full, Tiles s, const T* src, Plane* dst, int x, int y, Offset offset, int limit) noexcept {
+#if VHENG_X86_SIMD
+    // A full 16-pixel row fits in one register at 8 and 10 bits.
+    __attribute__((target("avx2"))) static inline __m256i load_row(const T* src) noexcept {
+        if constexpr (sizeof(T) == 1)
+            return _mm256_cvtepu8_epi16(_mm_loadu_si128(reinterpret_cast<const __m128i*>(src)));
+        else
+            return _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src));
+    }
+    __attribute__((target("avx2"))) static inline __m256i mix_row(__m256i a, __m256i b, __m256i phase) noexcept {
+        return _mm256_add_epi16(_mm256_slli_epi16(a, 2), _mm256_mullo_epi16(_mm256_sub_epi16(b, a), phase));
+    }
+    __attribute__((target("avx2"))) static int narrow(const T* src, Plane* dst, int w, Phase p, int) noexcept {
+        static_assert(write);
+        const auto x = _mm256_set1_epi16(p.x), y = _mm256_set1_epi16(p.y);
+        auto top = mix_row(load_row(src), load_row(src + 1), x);
+        for (int i = 0; i < 16 * w; i += w) {
+            const auto bottom = mix_row(load_row(src + i + w), load_row(src + i + w + 1), x);
+            const auto sum = _mm256_add_epi16(mix_row(top, bottom, y), _mm256_set1_epi16(8));
+            const auto v = _mm256_srli_epi16(sum, 4);
+            top = bottom;
+            if constexpr (sizeof(T) == 1) {
+                const auto bytes = _mm_packus_epi16(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1));
+                _mm_storeu_si128(reinterpret_cast<__m128i*>(dst + i), bytes);
+            } else {
+                _mm256_storeu_si256(reinterpret_cast<__m256i*>(dst + i), v);
+            }
+        }
+        return 0;
+    }
+#endif
+    template <unsigned depth> static Kernel decoder_kernel() noexcept {
+#if VHENG_X86_SIMD
+        if constexpr (depth == 8 || depth == 10) {
+            static_assert(16 * ((1 << depth) - 1) + 8 <= INT16_MAX);
+            return simd::has_avx2() ? narrow : portable;
+        }
+#endif
+        return kernel();
+    }
+
+    static int tile(Kernel full, Shape s, const T* src, Plane* dst, int x, int y, Offset offset, int limit) noexcept {
         const int u = x + (offset.x >> 2), v = y + (offset.y >> 2);
         const Phase p{offset.x & 3, offset.y & 3};
         if (u >= 0 && v >= 0 && u + 16 < s.w && v + 16 < s.h && x + 16 <= s.w && y + 16 <= s.h)
@@ -179,11 +204,11 @@ template <class T, bool write> struct Interpolate {
 };
 
 template <class Policy, class T>
-Field search(Tiles s, const Bytes& map, const std::vector<T>& previous, const std::vector<T>& current, Policy seed,
+Field search(Shape s, const Bytes& map, const OverwriteBuffer<T>& previous, const OverwriteBuffer<T>& current, Policy seed,
              MotionRows& pool) {
     using Score = Interpolate<T, false>;
     const auto full = Score::kernel();
-    Field field(s.count());
+    Field field(s.tile_count());
     pool.run(s.rows, 1, [&](int first, int end) noexcept {
         for (int i = first * s.cols; i < end * s.cols; ++i) {
             if (!tile_bit(map, i)) continue;
@@ -192,16 +217,17 @@ Field search(Tiles s, const Bytes& map, const std::vector<T>& previous, const st
             int score = Score::tile(full, s, previous.data(), current.data(), x, y, best, INT_MAX);
             for (int step = Policy::first_step; step && score; step /= 2) {
                 const auto origin = best;
-                for (int dy = -step; dy <= step; dy += step)
-                    for (int dx = -step; dx <= step; dx += step) {
-                        if (!dx && !dy) continue;
-                        const Offset candidate{origin.x + dx, origin.y + dy};
-                        const int cost = Score::tile(full, s, previous.data(), current.data(), x, y, candidate, score);
-                        if (cost < score) {
-                            best = candidate;
-                            score = cost;
-                        }
-                    }
+                // Keep raster order around the fixed origin. Equal scores retain the first match.
+                static constexpr Offset directions[] = {
+                    {-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
+                for (auto [dx, dy] : directions) {
+                    const Offset candidate{origin.x + dx * step, origin.y + dy * step};
+                    const int cost = Score::tile(full, s, previous.data(), current.data(), x, y, candidate, score);
+                    if (cost >= score) continue;
+                    best = candidate;
+                    score = cost;
+                    if (!score) break;
+                }
             }
             field[i] = {int8_t(best.x), int8_t(best.y)};
         }
@@ -209,34 +235,26 @@ Field search(Tiles s, const Bytes& map, const std::vector<T>& previous, const st
     return field;
 }
 
-// Zero vectors and spatial tiles keep the unshifted reference. Temporal
-// boundary pixels can read those neighbours for their causal correction.
+// Borrow the unshifted plane until the first displacement. Spatial tiles and
+// zero vectors must still supply unshifted neighbours at temporal boundaries.
 template <class T>
-void translate(Tiles s, const Field& field, const std::vector<T>& previous, std::vector<T>& warped) {
-    // An empty result borrows the previous plane. Materialize a separate
-    // reference only if a tile needs interpolation.
-    using Write = Interpolate<T, true>;
-    const auto full = Write::kernel();
-    warped.clear();
-    for (int i = 0; i < s.count(); ++i) {
-        const Offset p{field[i].x, field[i].y};
-        if (!p.x && !p.y) continue;
-        if (warped.empty()) warped = previous;
-        const int x = i % s.cols * 16, y = i / s.cols * 16;
-        Write::tile(full, s, previous.data(), warped.data(), x, y, p, 0);
-    }
+inline void warp_tile(typename Interpolate<T, true>::Kernel full, Shape s, int col, int row, Vec v,
+                      const OverwriteBuffer<T>& previous, OverwriteBuffer<T>& warped) {
+    if (!v.x && !v.y) return;
+    if (warped.empty()) warped = previous;
+    Interpolate<T, true>::tile(full, s, previous.data(), warped.data(), col * 16, row * 16, {v.x, v.y}, 0);
 }
 
-inline Offset predict(int i, int cols, const Bytes& map, const Field& field) {
+inline Offset predict(int i, int col, int cols, std::span<const uint8_t> map, const Vec* row, const Vec* above) {
     Vec a[3]{};
     int n = 0;
-    if (i % cols && tile_bit(map, i - 1)) a[n++] = field[i - 1];
+    if (col && tile_bit(map, i - 1)) a[n++] = row[col - 1];
     if (i >= cols) {
-        if (tile_bit(map, i - cols)) a[n++] = field[i - cols];
-        if (i % cols < cols - 1 && tile_bit(map, i - cols + 1))
-            a[n++] = field[i - cols + 1];
-        else if (i % cols && tile_bit(map, i - cols - 1))
-            a[n++] = field[i - cols - 1];
+        if (tile_bit(map, i - cols)) a[n++] = above[col];
+        if (col + 1 < cols && tile_bit(map, i - cols + 1))
+            a[n++] = above[col + 1];
+        else if (col && tile_bit(map, i - cols - 1))
+            a[n++] = above[col - 1];
     }
     auto axis = [n](int l, int t, int r) {
         if (n == 3) return std::clamp(r, std::min(l, t), std::max(l, t));
@@ -270,40 +288,55 @@ template <class Policy> struct Packet {
     // Five bytes of termination plus at most two byte shifts per decision.
     static constexpr size_t max_per_tile = 2 * (decltype(x)::max_bits + decltype(y)::max_bits);
     template <class T>
-    static Bytes encode(Policy seed, MotionRows& pool, const Bytes& map, int w, int h,
-                        const std::vector<T>& previous, const std::vector<T>& current, std::vector<T>& warped) {
-        const Tiles s(w, h);
+    static Bytes encode(Policy seed, MotionRows& pool, const Bytes& map, Shape s,
+                        const OverwriteBuffer<T>& previous, const OverwriteBuffer<T>& current, OverwriteBuffer<T>& warped) {
         auto field = search(s, map, previous, current, seed, pool);
         Bytes bytes;
         entropy::Encoder out(bytes);
         Packet model{};
-        for (int i = 0; i < s.count(); ++i)
+        // Vector prediction reads only the field. Interpolate each selected
+        // tile from the immutable reference while its displacement is in hand.
+        const auto full = Interpolate<T, true>::kernel();
+        warped.clear();
+        for (int i = 0; i < s.tile_count(); ++i)
             if (tile_bit(map, i)) {
-                const auto p = predict(i, s.cols, map, field);
+                const int col = i % s.cols;
+                const auto* row = field.data() + (i - col);
+                const auto p = predict(i, col, s.cols, map, row, i >= s.cols ? row - s.cols : nullptr);
                 model.x.code(field[i].x - p.x, out);
                 model.y.code(field[i].y - p.y, out);
+                warp_tile(full, s, col, i / s.cols, field[i], previous, warped);
             }
         out.finish();
-        translate(s, field, previous, warped);
         return bytes;
     }
     template <class T>
-    static void decode(Tiles s, const Bytes& map, const Bytes& bytes, const std::vector<T>& previous,
-                       std::vector<T>& warped) {
+    static void decode(Shape s, std::span<const uint8_t> map, std::span<const uint8_t> bytes,
+                       const OverwriteBuffer<T>& previous,
+                       OverwriteBuffer<T>& warped, Field& history, typename Interpolate<T, true>::Kernel full) {
         entropy::Decoder in(bytes);
         Packet model{};
-        Field field(s.count());
-        for (int i = 0; i < s.count(); ++i)
-            if (tile_bit(map, i)) {
-                const auto p = predict(i, s.cols, map, field);
+        warped.clear();
+        // A selected neighbour is always written before use. Keep the upper
+        // row intact for the upper-left fallback, even across spatial gaps.
+        history.resize(2 * s.cols);
+        Vec* row = history.data();
+        Vec* above = row + s.cols;
+        int i = 0;
+        for (int y = 0; y < s.rows; ++y) {
+            for (int col = 0; col < s.cols; ++col, ++i) {
+                if (!tile_bit(map, i)) continue;
+                const auto p = predict(i, col, s.cols, map, row, above);
                 const int dx = p.x + model.x.code(0, in);
                 const int dy = p.y + model.y.code(0, in);
                 if (std::abs(dx) > Policy::limit_x || std::abs(dy) > Policy::limit_y)
                     throw std::runtime_error("Invalid tile displacement");
-                field[i] = {int8_t(dx), int8_t(dy)};
+                row[col] = {int8_t(dx), int8_t(dy)};
+                warp_tile(full, s, col, y, row[col], previous, warped);
             }
+            std::swap(row, above);
+        }
         in.finish();
-        translate(s, field, previous, warped);
     }
 };
 } // namespace spatial50::quarter

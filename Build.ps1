@@ -28,7 +28,7 @@ $common = @('-std=c++20','-O3','-Wall','-Wextra','-Wpedantic','-Werror','-static
 # One switch controls application diagnostics, library assertions and debug symbols.
 if ($Sensors) { $common += @('-DVHENG_SENSORS=1','-UNDEBUG','-g1') }
 else { $common += @('-DVHENG_SENSORS=0','-DNDEBUG','-s','-Wl,--no-insert-timestamp') }
-$units = @('VHENG_Spatial.cpp','VHENG_UI.cpp') |
+$units = @('VHENG_Spatial.cpp','reader/VHENG_Spatial.cpp','VHENG_UI.cpp') |
     ForEach-Object { Join-Path $PSScriptRoot $_ }
 $libs = @('libavformat.dll.a','libavcodec.dll.a','libavutil.dll.a') |
     ForEach-Object { Join-Path (Join-Path $FfmpegSdk 'lib') $_ }
@@ -52,7 +52,7 @@ $leaf = 'VHENG-' + [guid]::NewGuid().ToString('N') + '.exe'
 $candidate = Join-Path $OutputDirectory $leaf
 $copy = Join-Path $PSScriptRoot $leaf
 try {
-    & $Compiler @common @units @libs '-lz' '-lole32' '-lshell32' '-luuid' '-o' $candidate
+    & $Compiler @common @units @libs '-ld3d11' '-ldxgi' '-lz' '-lole32' '-lshell32' '-luuid' '-o' $candidate
     if ($LASTEXITCODE -or ![IO.File]::Exists($candidate)) { throw 'Format 50 application build failed.' }
     $digest = (Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash
     foreach ($dll in 'avcodec-62.dll','avformat-62.dll','avutil-60.dll','swresample-6.dll') {

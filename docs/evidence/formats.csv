@@ -1,4 +1,4 @@
-name,signature
+pixel_format,layout
 yuv420p,QB016
 yuyv422,QB016
 rgb24,QB016

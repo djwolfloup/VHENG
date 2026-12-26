@@ -1,5 +1,6 @@
 #pragma once
 #include "IntervalSplit.hpp"
+#include <bit>
 #include <cstdint>
 #include <vector>
 #include <span>
@@ -73,24 +74,26 @@ class Encoder {
         for (unsigned i = 0; i < 5; ++i) advance();
     }
 };
-class Decoder {
-    uint32_t width = UINT32_MAX, offset = 0;
-    // One bounded cursor owns both the read limit and termination check.
-    // The caller keeps the immutable packet alive through finish().
-    std::span<const uint8_t> unread;
-    unsigned byte() {
-        if (unread.empty()) throw std::runtime_error("Truncated range packet");
-        const auto value = unread.front();
-        unread = unread.subspan(1);
-        return value;
+// Secondary planes update the two 16-bit counts together. Primary planes
+// and motion packets keep the scalar update.
+template<bool packed> class RangeDecoder {
+    [[gnu::noinline]] static uint32_t rescale(uint32_t counts) {
+        // Clear both low bits before shifting. Round zero up when odd and
+        // add one to the halved total when either field is odd.
+        return ((counts & 0xfffefffeu) >> 1) + ((counts | (counts << 16)) & 0x10001u);
     }
 
+    uint32_t width = UINT32_MAX, offset = 0;
+    // The caller keeps the immutable packet alive through finish().
+    const uint8_t *next, *end;
+
   public:
-    explicit Decoder(std::span<const uint8_t> packet) {
+    explicit RangeDecoder(std::span<const uint8_t> packet) {
         if (packet.size() < 5 || packet[0] != 0) throw std::runtime_error("Invalid range packet prefix");
         for (unsigned i = 1; i < 5; ++i) offset = (offset << 8) | packet[i];
         if (offset >= width) throw std::runtime_error("Invalid range code");
-        unread = packet.subspan(5);
+        next = packet.data() + 5;
+        end = packet.data() + packet.size();
     }
     [[gnu::always_inline]] bool code(Probability& p, bool, unsigned threshold = 1024) {
         const uint32_t left = subdivision(width, p);
@@ -99,15 +102,33 @@ class Decoder {
         const uint32_t mask = 0u - uint32_t(bit);
         offset -= mask & left;
         width = (left & ~mask) | ((width - left) & mask);
-        p.update(bit, threshold);
-        while (width < normalize_at) {
-            width <<= 8;
-            offset = (offset << 8) | byte();
+        if constexpr (packed) {
+            static_assert(std::endian::native == std::endian::little);
+            // The zero count is bounded by 1024 and cannot carry into total.
+            uint32_t counts = std::bit_cast<uint32_t>(p) + (0x10001u - unsigned(bit));
+            if (counts >= (threshold << 16)) [[unlikely]] counts = rescale(counts);
+            p = std::bit_cast<Probability>(counts);
+        } else {
+            p.update(bit, threshold);
+        }
+        if (width < normalize_at) {
+            // The selected interval needs one byte, or at most two for a rare outcome.
+            if (width < (normalize_at >> 8)) [[unlikely]] {
+                if (end - next < 2) throw std::runtime_error("Truncated range packet");
+                width <<= 16;
+                offset = (offset << 16) | (uint32_t(next[0]) << 8) | next[1];
+                next += 2;
+            } else {
+                if (next == end) [[unlikely]] throw std::runtime_error("Truncated range packet");
+                width <<= 8;
+                offset = (offset << 8) | *next++;
+            }
         }
         return bit;
     }
     void finish() const {
-        if (!unread.empty() || offset) throw std::runtime_error("Invalid range packet termination");
+        if (next != end || offset) throw std::runtime_error("Invalid range packet termination");
     }
 };
+using Decoder = RangeDecoder<false>;
 }
