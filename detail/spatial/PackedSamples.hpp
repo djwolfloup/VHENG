@@ -1,18 +1,25 @@
 #pragma once
 #include "Simd.hpp"
+#include "OverwriteBuffer.hpp"
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <span>
-#include <vector>
+#include <type_traits>
 
 namespace vheng50 {
 // One physical row can contain equally spaced components, or two Y samples
 // per Cb/Cr pair. Offsets include any X channel retained by the layout.
 class PackedSamples {
+  public:
+    template <class T>
+    using Writer = void (PackedSamples::*)(uint8_t*, size_t, int, const T* const*) const;
+
+  private:
     using Mask = std::array<uint8_t, 16>;
-    Mask order{};
+    Mask order{}, inverse{};
     bool pairs = false;
 
     template <class T> T read(const uint8_t* src, int at, int shift) const {
@@ -38,7 +45,7 @@ class PackedSamples {
         }
     }
 
-#if defined(__GNUC__) && defined(__x86_64__)
+#if VHENG_X86_SIMD
     __attribute__((target("avx2"))) static inline __m256i load(const uint8_t* src) {
         return _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src));
     }
@@ -52,16 +59,19 @@ class PackedSamples {
         return _mm256_or_si256(_mm256_srl_epi16(v, _mm_cvtsi32_si128(shift)),
                                _mm256_sll_epi16(v, _mm_cvtsi32_si128(16 - shift)));
     }
-    // Three-channel tuples straddle the 16-byte shuffle lanes. For each
-    // possible low-byte offset, collect 16 output bytes from three chunks.
-    template <class T> static constexpr auto triple_masks() {
+    // One mapping in both directions: a component byte and its location
+    // in a 48-byte run of RGB tuples. Unused shuffle positions produce zero.
+    template <class T, bool output = false> static constexpr auto triple_masks() {
         std::array<std::array<Mask, 3>, 3 * sizeof(T)> masks{};
-        for (unsigned low = 0; low < masks.size(); ++low)
-            for (unsigned chunk = 0; chunk < 3; ++chunk)
-                for (unsigned i = 0; i < 16; ++i) {
-                    const unsigned index = (i / sizeof(T)) * (3 * sizeof(T)) + (low ^ (i % sizeof(T)));
-                    masks[low][chunk][i] = index / 16 == chunk ? uint8_t(index % 16) : 0x80;
-                }
+        for (unsigned low = 0; low < masks.size(); ++low) {
+            for (auto& chunk : masks[low]) chunk.fill(0x80);
+            for (unsigned i = 0; i < 16; ++i) {
+                const unsigned index = (i / sizeof(T)) * (3 * sizeof(T)) + (low ^ (i % sizeof(T)));
+                auto& chunk = masks[low][index / 16];
+                if constexpr (output) chunk[index % 16] = uint8_t(i);
+                else chunk[i] = uint8_t(index % 16);
+            }
+        }
         return masks;
     }
     __attribute__((target("avx2"))) static inline __m256i repeat(const Mask& mask) {
@@ -121,8 +131,8 @@ class PackedSamples {
 
     template <int channels, bool paired = false, class T>
     void rows(const uint8_t* input, ptrdiff_t stride, int width, int height, T** dst, int shift) const {
-#if defined(__GNUC__) && defined(__x86_64__)
-        if (spatial50::simd::path != spatial50::simd::Path::portable)
+#if VHENG_X86_SIMD
+        if (spatial50::simd::has_avx2())
             return avx2<channels, paired>(input, stride, width, height, dst, shift);
 #endif
         for (int row = 0; row < height; ++row) {
@@ -130,6 +140,105 @@ class PackedSamples {
             for (int k = 0; k < channels; ++k) dst[k] += paired && k == 0 ? 2 * width : width;
         }
     }
+
+#if VHENG_X86_SIMD
+    // Gather 16 or 8 bytes of native samples, widening shifted video first.
+    template <bool expand, int bytes, class T>
+    __attribute__((target("avx2"))) static inline __m128i part(const T* src) {
+        auto p = reinterpret_cast<const __m128i*>(src);
+        if constexpr (!expand && bytes == 16) return _mm_loadu_si128(p);
+        if constexpr (!expand) return _mm_loadl_epi64(p);
+        if constexpr (bytes == 16) return _mm_cvtepu8_epi16(_mm_loadl_epi64(p));
+        return _mm_cvtepu8_epi16(_mm_loadu_si32(p));
+    }
+
+    static constexpr size_t block = 32, triple_block = 3 * block;
+    enum class Alignment { native, expand, shift_left, rotate };
+
+    template <Alignment mode>
+    __attribute__((target("avx2"))) static inline __m256i output_words(__m256i v, int shift) {
+        if constexpr (mode == Alignment::expand || mode == Alignment::shift_left)
+            return _mm256_sll_epi16(v, _mm_cvtsi32_si128(shift + (mode == Alignment::expand ? 2 : 0)));
+        if constexpr (mode == Alignment::rotate) return align_words<uint16_t>(v, 16 - shift);
+        return v;
+    }
+
+    template <Alignment mode, class T>
+    __attribute__((target("avx2"))) static inline __m256i component(const T* src) {
+        if constexpr (mode == Alignment::expand)
+            return _mm256_cvtepu8_epi16(_mm_loadu_si128(reinterpret_cast<const __m128i*>(src)));
+        else return load(reinterpret_cast<const uint8_t*>(src));
+    }
+
+    template <Alignment mode, class T>
+    __attribute__((target("avx2"))) void triples(uint8_t* dst, size_t bytes, int shift, const T* const* src) const {
+        using Unit = std::conditional_t<mode == Alignment::expand, uint16_t, T>;
+        static constexpr auto masks = triple_masks<Unit, true>();
+        __m256i mask[3][3];
+        for (int c = 0; c < 3; ++c)
+            for (int j = 0; j < 3; ++j) mask[c][j] = repeat(masks[order[4 * c]][j]);
+
+        // Each lane assembles 48 bytes. Put the six halves back into
+        // contiguous order, overlapping the last full block for a short tail.
+        for (size_t pos = 0; ; pos = std::min(pos + triple_block, bytes - triple_block)) {
+            const size_t i = pos / (3 * sizeof(Unit));
+            const auto a = output_words<mode>(component<mode>(src[0] + i), shift);
+            const auto b = output_words<mode>(component<mode>(src[1] + i), shift);
+            const auto c = output_words<mode>(component<mode>(src[2] + i), shift);
+            __m256i parts[3];
+            for (int j = 0; j < 3; ++j) {
+                const auto ab = _mm256_or_si256(_mm256_shuffle_epi8(a, mask[0][j]), _mm256_shuffle_epi8(b, mask[1][j]));
+                parts[j] = _mm256_or_si256(ab, _mm256_shuffle_epi8(c, mask[2][j]));
+            }
+            auto* out = reinterpret_cast<__m256i*>(dst + pos);
+            _mm256_storeu_si256(out, _mm256_permute2x128_si256(parts[0], parts[1], 0x20));
+            _mm256_storeu_si256(out + 1, _mm256_permute2x128_si256(parts[2], parts[0], 0x30));
+            _mm256_storeu_si256(out + 2, _mm256_permute2x128_si256(parts[1], parts[2], 0x31));
+            if (pos == bytes - triple_block) break;
+        }
+    }
+
+    template <int channels, Alignment mode, class T>
+    __attribute__((target("avx2"))) void assemble(uint8_t* dst, size_t bytes, int shift, const T* const* src) const {
+        constexpr bool expand = mode == Alignment::expand;
+        using Unit = std::conditional_t<expand, uint16_t, T>;
+        constexpr size_t unit = sizeof(Unit);
+        const auto mask = repeat(inverse);
+        // A physical plane consists of complete tuples. Revisit the final
+        // block on an uneven tail so neither reads nor writes cross its end.
+        for (size_t pos = 0; ; pos = std::min(pos + block, bytes - block)) {
+            __m256i v;
+            if constexpr (channels == 1) {
+                v = component<mode>(src[0] + pos / unit);
+            } else {
+                // Each 128-bit shuffle lane receives half of every component.
+                const size_t i = pos / (2 * unit);
+                __m128i a, b;
+                if constexpr (channels == 4) {
+                    a = _mm_unpacklo_epi32(part<expand, 8>(src[0] + i / 2), part<expand, 8>(src[1] + i / 2));
+                    b = _mm_unpacklo_epi32(part<expand, 8>(src[2] + i / 2), part<expand, 8>(src[3] + i / 2));
+                } else {
+                    a = part<expand, 16>(src[0] + i);
+                    if constexpr (channels == 2) b = part<expand, 16>(src[1] + i);
+                    else b = _mm_unpacklo_epi32(part<expand, 8>(src[1] + i / 2), part<expand, 8>(src[2] + i / 2));
+                }
+                v = _mm256_permute4x64_epi64(_mm256_set_m128i(b, a), 0xd8);
+            }
+            v = output_words<mode>(v, shift);
+            _mm256_storeu_si256(reinterpret_cast<__m256i*>(dst + pos), _mm256_shuffle_epi8(v, mask));
+            if (pos == bytes - block) break;
+        }
+    }
+
+    template <Alignment mode, class T>
+    Writer<T> select_writer(size_t count) const {
+        if (pairs) return &PackedSamples::assemble<3, mode, T>;
+        if (count == 3) return &PackedSamples::triples<mode, T>;
+        if (count == 4) return &PackedSamples::assemble<4, mode, T>;
+        if (count == 2) return &PackedSamples::assemble<2, mode, T>;
+        return &PackedSamples::assemble<1, mode, T>;
+    }
+#endif
 
   public:
     // The layout has already verified that the components partition a whole
@@ -146,12 +255,35 @@ class PackedSamples {
                 if (unit == 2) order[pos++] = uint8_t(i + !big);
             }
         }
+        for (int i = 0; i < pos; ++i) inverse[order[i]] = uint8_t(i);
         return true;
+    }
+
+    // Bind once per physical plane per group. Short planes use the scalar writer.
+    template <unsigned depth, class T>
+    Writer<T> writer(size_t bytes, size_t count, int shift, bool shifted) const {
+#if VHENG_X86_SIMD
+        const size_t minimum = count == 3 && !pairs ? triple_block : block;
+        if (bytes < minimum || !spatial50::simd::has_avx2()) return nullptr;
+        if constexpr (depth == 8) {
+            if (shifted) return select_writer<Alignment::expand, T>(count);
+        } else if (shift) {
+            if constexpr (depth == 10) return select_writer<Alignment::shift_left, T>(count);
+            else return select_writer<Alignment::rotate, T>(count);
+        }
+        return select_writer<Alignment::native, T>(count);
+#else
+        (void)bytes;
+        (void)count;
+        (void)shift;
+        (void)shifted;
+        return nullptr;
+#endif
     }
 
     template <class T>
     void extract(const uint8_t* input, ptrdiff_t stride, int bytes, int height, int shift,
-                 std::span<std::vector<T>> data) const {
+                 std::span<spatial50::OverwriteBuffer<T>> data) const {
         const int width = bytes / ((pairs ? 4 : data.size()) * sizeof(T));
         T* dst[4];
         for (size_t k = 0; k < data.size(); ++k) {

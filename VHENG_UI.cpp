@@ -27,6 +27,7 @@ extern "C" {
 
 namespace vheng::ui {
 namespace fs = std::filesystem;
+constexpr wchar_t release_name[] = L"VHENG Format 50 RC7";
 
 std::atomic<bool> cancellation_requested{false};
 BOOL WINAPI handle_cancel(DWORD event) {
@@ -65,6 +66,7 @@ std::string utf8(const std::wstring& text) {
     return result;
 }
 
+// Saved preferences and input discovery
 struct Preferences {
     fs::path input_folder;
     bool include_subfolders = false;
@@ -185,6 +187,58 @@ std::vector<FileScanEntry> scan_files(const Preferences& prefs, const fs::path& 
     return files;
 }
 
+vheng50::RawInput parse_layout(const std::wstring& input) {
+    std::wistringstream fields(input);
+    std::wstring size, format, rate, extra;
+    if (!(fields >> size >> format >> rate) || (fields >> extra))
+        throw std::runtime_error(
+            "Expected WIDTHxHEIGHT PIXEL_FORMAT FRAME_RATE, for example 1920x1080 yuv420p 30.");
+    const auto x = size.find_first_of(L"xX");
+    if (x == size.npos) throw std::runtime_error("Expected WIDTHxHEIGHT");
+    auto dimension = [](const std::wstring& text) {
+        if (text.empty() || text.find_first_not_of(L"0123456789") != text.npos)
+            throw std::runtime_error("Invalid raw dimension");
+        const auto n = std::stoul(text);
+        if (n == 0 || n > 65535) throw std::runtime_error("Invalid raw dimension");
+        return int(n);
+    };
+    return {dimension(size.substr(0, x)), dimension(size.substr(x + 1)), utf8(format), utf8(rate)};
+}
+
+// A batch retains only the current directory's raw layout map. Video
+// inputs never open it. Validate a setting when its file is selected.
+class RawLayouts {
+    static constexpr auto missing = "Missing raw layout. Add this file to vheng-yuv.json.";
+    struct Less {
+        bool operator()(const std::wstring& a, const std::wstring& b) const {
+            return _wcsicmp(a.c_str(), b.c_str()) < 0;
+        }
+    };
+    fs::path loaded;
+    std::map<std::wstring, nlohmann::json, Less> entries;
+
+  public:
+    vheng50::RawInput lookup(const fs::path& input) {
+        const auto manifest = input.parent_path() / L"vheng-yuv.json";
+        if (manifest != loaded) {
+            std::ifstream stream(manifest, std::ios::binary);
+            if (!stream) {
+                if (!fs::exists(manifest)) throw std::runtime_error(missing);
+                throw std::runtime_error("Cannot open vheng-yuv.json");
+            }
+            auto json = nlohmann::json::parse(stream);
+            if (!json.is_object()) throw std::runtime_error("Expected a filename map in vheng-yuv.json");
+            entries.clear();
+            for (auto& [name, settings] : json.items()) entries.try_emplace(wide(name), std::move(settings));
+            loaded = manifest;
+        }
+        auto pos = entries.find(input.filename().native());
+        if (pos == entries.end()) throw std::runtime_error(missing);
+        return parse_layout(wide(pos->second.get<std::string>()));
+    }
+};
+
+// Folder selection and console display
 template <class T> struct ComObject {
     T* value = nullptr;
     ~ComObject() {
@@ -272,7 +326,7 @@ class Console {
     }
     void screen(const std::wstring& title) const {
         if (terminal_) {
-            SetConsoleTitleW(L"VHENG - Video Compression");
+            SetConsoleTitleW(release_name);
             if (virtual_terminal_)
                 print(L"\x1b[37;40m\x1b[2J\x1b[H");
             else {
@@ -350,7 +404,7 @@ std::wstring shown_path(const fs::path& path) {
 }
 
 void main_screen(const Console& console, const Preferences& prefs, const std::wstring& notice) {
-    console.screen(L"VHENG — Video Compression");
+    console.screen(release_name);
     auto option = [&](unsigned n, const wchar_t* label, const std::wstring& value = {}) {
         std::wostringstream line;
         line << n << L": " << std::left << std::setw(20) << label;
@@ -366,54 +420,7 @@ void main_screen(const Console& console, const Preferences& prefs, const std::ws
     if (!notice.empty()) console.print(notice + L"\n\n");
 }
 
-vheng50::RawInput parse_layout(const std::wstring& input) {
-    std::wistringstream fields(input);
-    std::wstring size, format, rate, extra;
-    if (!(fields >> size >> format >> rate) || (fields >> extra))
-        throw std::runtime_error(
-            "Expected WIDTHxHEIGHT PIXEL_FORMAT FRAME_RATE, for example 1920x1080 yuv420p 30.");
-    const auto x = size.find_first_of(L"xX");
-    if (x == size.npos) throw std::runtime_error("Expected WIDTHxHEIGHT");
-    auto dimension = [](const std::wstring& text) {
-        if (text.empty() || text.find_first_not_of(L"0123456789") != text.npos)
-            throw std::runtime_error("Invalid raw dimension");
-        const auto n = std::stoul(text);
-        if (n == 0 || n > 65535) throw std::runtime_error("Invalid raw dimension");
-        return int(n);
-    };
-    return {dimension(size.substr(0, x)), dimension(size.substr(x + 1)), utf8(format), utf8(rate)};
-}
-// A batch retains only the current directory's raw layout map. Video
-// inputs never open it. Validate a setting when its file is selected.
-class RawLayouts {
-    struct Less {
-        bool operator()(const std::wstring& a, const std::wstring& b) const {
-            return _wcsicmp(a.c_str(), b.c_str()) < 0;
-        }
-    };
-    fs::path loaded;
-    std::map<std::wstring, nlohmann::json, Less> entries;
-
-  public:
-    vheng50::RawInput lookup(const fs::path& input) {
-        const auto manifest = input.parent_path() / L"vheng-yuv.json";
-        if (manifest != loaded) {
-            if (!fs::exists(manifest))
-                throw std::runtime_error("Missing raw layout. Add this file to vheng-yuv.json.");
-            std::ifstream stream(manifest, std::ios::binary);
-            if (!stream) throw std::runtime_error("Cannot open vheng-yuv.json");
-            auto json = nlohmann::json::parse(stream);
-            if (!json.is_object()) throw std::runtime_error("Expected a filename map in vheng-yuv.json");
-            entries.clear();
-            for (auto& [name, settings] : json.items()) entries.try_emplace(wide(name), std::move(settings));
-            loaded = manifest;
-        }
-        auto pos = entries.find(input.filename().native());
-        if (pos == entries.end()) throw std::runtime_error("Missing raw layout. Add this file to vheng-yuv.json.");
-        return parse_layout(wide(pos->second.get<std::string>()));
-    }
-};
-
+// Progress and the final per-file report
 std::wstring byte_count(uint64_t bytes) {
     auto digits = std::to_wstring(bytes);
     for (auto i = digits.size(); i > 3; i -= 3) digits.insert(i - 3, 1, L',');
@@ -454,6 +461,7 @@ struct DiagnosticProgress final : vheng50::FrameDisplay {
 };
 #endif
 
+// File processing and batch review
 void process_file(const Console& console, const fs::path& input, const fs::path& output, const std::wstring& name,
                   bool restore, const vheng50::RawInput& raw) {
     const auto start = Clock::now();
@@ -482,7 +490,7 @@ void process_file(const Console& console, const fs::path& input, const fs::path&
 
 bool review_files(const Console& console, const Preferences& prefs) {
     const auto root = prefs.input_folder.empty() ? fs::path{} : fs::absolute(prefs.input_folder).lexically_normal();
-    auto files = scan_files(prefs, root);
+    const auto files = scan_files(prefs, root);
     if (files.empty()) {
         console.print(L"No video files found.\n");
         return console.pause();
@@ -506,17 +514,20 @@ bool review_files(const Console& console, const Preferences& prefs) {
     CompressionCancellation cancel;
     RawLayouts layouts;
     for (const auto& f : files) {
+        if (cancellation_requested.load()) break;
+        const auto& name = f.relative_path.native();
         try {
-            if (cancellation_requested.load()) break;
             const auto input = root / f.relative_path;
             const auto raw = f.raw ? layouts.lookup(input) : vheng50::RawInput{};
-            process_file(console, input, f.output_file, f.relative_path.wstring(), false, raw);
+            process_file(console, input, f.output_file, name, false, raw);
         } catch (const std::exception& e) {
-            console.print(f.relative_path.wstring() + L": " + wide(e.what()) + L"\n");
+            console.print(name + L": " + wide(e.what()) + L"\n");
         }
     }
     return console.pause();
 }
+
+// Interactive and command-line entry points
 int run(const fs::path& preferences_file) {
     Console console;
     Preferences prefs;
@@ -532,29 +543,25 @@ int run(const fs::path& preferences_file) {
         if (!answer || *answer == L"5") return 0;
         notice.clear();
         try {
-            bool changed = false;
             if (*answer == L"1" || *answer == L"3") {
                 const bool input = *answer == L"1";
                 auto& folder = input ? prefs.input_folder : prefs.output_folder;
                 const auto picked = choose_folder(folder, input, GetConsoleWindow());
-                if (picked) {
-                    folder = *picked;
-                    changed = true;
-                }
+                if (!picked) continue;
+                folder = *picked;
             } else if (*answer == L"2") {
                 prefs.include_subfolders = !prefs.include_subfolders;
-                changed = true;
             } else if (*answer == L"4") {
                 if (!review_files(console, prefs)) return 0;
+                continue;
             } else {
                 notice = L"Please select a number from 1 to 5.";
+                continue;
             }
-            if (changed) {
-                try {
-                    save_preferences(preferences_file, prefs);
-                } catch (const std::exception&) {
-                    notice = L"Selection changed for this session, but settings could not be saved.";
-                }
+            try {
+                save_preferences(preferences_file, prefs);
+            } catch (const std::exception&) {
+                notice = L"Selection changed for this session, but settings could not be saved.";
             }
         } catch (const fs::filesystem_error& error) {
             notice = L"File scan could not complete. Check access to: " + error.path1().wstring();
@@ -566,6 +573,10 @@ int run(const fs::path& preferences_file) {
 
 int command_line(int argc, wchar_t** argv) {
     const std::wstring_view cmd = argv[1];
+    if (cmd == L"--version" && argc == 2) {
+        std::wcout << release_name << L'\n';
+        return 0;
+    }
     if (cmd == L"--info" && argc == 3) {
         std::cout << vheng50::archive_info(argv[2]);
         return 0;
@@ -593,12 +604,13 @@ int command_line(int argc, wchar_t** argv) {
         return 0;
     }
     auto& help = cmd == L"--help" ? std::wcout : std::wcerr;
-    help << L"VHENG Format 50\n"
+    help << release_name << L"\n"
+            L"  --version   Show the release identifier\n"
             L"  --compress input.mov output.vheng\n"
             L"  --compress input.raw output.vheng WIDTHxHEIGHT PIXEL_FORMAT FRAME_RATE\n"
             L"  --decompress input.vheng output.raw\n"
             L"  --info input.vheng   Show the native layout from the archive header\n"
-            L"  --formats   List supported software pixel formats and archive signatures\n"
+            L"  --formats   List supported software pixel formats and coding layouts\n"
             L"Restores the decoded video samples in their native layout. Audio is excluded.\n"
             L"Folder video extensions\n ";
     for (auto ext : video_extensions) help << L' ' << ext;

@@ -1,105 +1,102 @@
 #pragma once
 #include <windows.h>
 #include <algorithm>
-#include <atomic>
-#include "BorrowRoles.hpp"
+#include <future>
 #include <type_traits>
+#include "WorkerBudget.hpp"
 
 namespace spatial50 {
 class MotionRows {
     PTP_POOL workers = nullptr;
-    TP_CALLBACK_ENVIRON normal{};
-    static constexpr int reserve = 6;
-    unsigned helpers = 0;
+    TP_CALLBACK_ENVIRON environment{};
 
   public:
-    explicit MotionRows(unsigned cpus) {
-        if (cpus > reserve) workers = CreateThreadpool(nullptr);
-        if (workers) {
-            helpers = cpus - reserve;
-            SetThreadpoolThreadMaximum(workers, helpers);
-            InitializeThreadpoolEnvironment(&normal);
-            SetThreadpoolCallbackPool(&normal, workers);
-        }
+    WorkerBudget budget;
+    explicit MotionRows(unsigned threads) : budget(threads) {
+        if (threads <= 1) return;
+        workers = CreateThreadpool(nullptr);
+        if (!workers) return;
+        // The calling coordinator also processes bands.
+        SetThreadpoolThreadMaximum(workers, threads - 1);
+        InitializeThreadpoolEnvironment(&environment);
+        SetThreadpoolCallbackPool(&environment, workers);
     }
     MotionRows(const MotionRows&) = delete;
     ~MotionRows() {
         if (workers) {
-            DestroyThreadpoolEnvironment(&normal);
+            DestroyThreadpoolEnvironment(&environment);
             CloseThreadpool(workers);
         }
     }
 
-  private:
-    class Job {
-        PTP_WORK work = nullptr, loan = nullptr;
-        static void CALLBACK borrow_callback(PTP_CALLBACK_INSTANCE, void* ptr, PTP_WORK) noexcept {
-            auto& job = *static_cast<Job*>(ptr);
-            int used = charged_roles.load();
-            do {
-                if (used >= reserve) return;
-            } while (!charged_roles.compare_exchange_weak(used, used + 1));
-            job.consume<true>();
-            --charged_roles;
+    // Retry a deferred future on an existing worker. Never wait for capacity.
+    template<class T> class Retry {
+        PTP_WORK work = nullptr;
+        WorkerBudget* budget = nullptr;
+        std::future<T>* job = nullptr;
+        static void CALLBACK start(PTP_CALLBACK_INSTANCE, void* ptr, PTP_WORK) noexcept {
+            auto& retry = *static_cast<Retry*>(ptr);
+            if (auto slot = retry.budget->try_take()) retry.job->wait();
         }
-        static void drain(PTP_WORK handle) noexcept {
-            if (!handle) return;
-            WaitForThreadpoolWorkCallbacks(handle, TRUE);
-            CloseThreadpoolWork(handle);
-        }
-        void* context;
-        void (*body)(void*, int, int) noexcept;
-        const int rows, band, count;
-        std::atomic<int> next{};
-
       public:
-        template <bool borrowed = false> void consume() noexcept {
-            for (;;) {
-                if constexpr (borrowed)
-                    if (charged_roles.load() > reserve) return;
-                const int i = next.fetch_add(1, std::memory_order_relaxed);
-                if (i >= count) return;
-                body(context, i * band, std::min(rows, (i + 1) * band));
-            }
+        Retry() = default;
+        Retry(const Retry&) = delete;
+        Retry& operator=(const Retry&) = delete;
+        void offer(MotionRows& pool, std::future<T>& pending) {
+            if (!pool.workers || !pool.budget.available() ||
+                pending.wait_for(std::chrono::seconds(0)) != std::future_status::deferred) return;
+            budget = &pool.budget;
+            job = &pending;
+            work = CreateThreadpoolWork(start, this, &pool.environment);
+            if (work) SubmitThreadpoolWork(work);
         }
-
-      private:
-        static void CALLBACK callback(PTP_CALLBACK_INSTANCE, void* ptr, PTP_WORK) noexcept {
-            auto& j = *static_cast<Job*>(ptr);
-            j.consume();
-        }
-
-      public:
-        Job(MotionRows& p, int n, int minimum, void* ctx, void (*fn)(void*, int, int) noexcept)
-            : context(ctx), body(fn), rows(n), band(std::max(minimum, n / int(4 * (p.helpers + 1)))),
-              count((n + band - 1) / band) {
-            work = CreateThreadpoolWork(callback, this, &p.normal);
+        void join() noexcept {
             if (!work) return;
-            const auto lanes = std::min<unsigned>(p.helpers, count - 1);
-            for (unsigned i = 0; i < lanes; ++i) SubmitThreadpoolWork(work);
-            const int available = std::min(reserve - charged_roles.load(), count - next.load() - 1);
-            if (available <= 0) return;
-            loan = CreateThreadpoolWork(borrow_callback, this, nullptr);
-            if (loan)
-                for (int i = 0; i < available; ++i) SubmitThreadpoolWork(loan);
+            WaitForThreadpoolWorkCallbacks(work, TRUE);
+            CloseThreadpoolWork(work);
+            work = nullptr;
         }
-        Job(const Job&) = delete;
-        ~Job() {
-            // No callback may borrow the job or its captured planes past this point.
-            drain(loan);
-            drain(work);
-        }
+        ~Retry() { join(); }
     };
 
-  public:
-    template <class F> void run(int rows, int minimum, F fn) {
+    template<class F> void run(int rows, int minimum, F fn) {
         static_assert(std::is_nothrow_invocable_v<F, int, int>);
-        if (!workers || rows <= minimum) {
+        const auto spare = budget.available();
+        if (!workers || !spare || rows <= minimum) {
             fn(0, rows);
             return;
         }
-        Job job(*this, rows, minimum, &fn, [](void* f, int a, int b) noexcept { (*static_cast<F*>(f))(a, b); });
+        struct Job {
+            WorkerBudget& budget;
+            F& body;
+            int rows, band;
+            std::atomic<int> next{};
+            void consume() noexcept {
+                for (;;) {
+                    const int first = next.fetch_add(band, std::memory_order_relaxed);
+                    if (first >= rows) return;
+                    body(first, std::min(rows, first + band));
+                }
+            }
+            static void CALLBACK start(PTP_CALLBACK_INSTANCE, void* ptr, PTP_WORK) noexcept {
+                auto& job = *static_cast<Job*>(ptr);
+                if (auto slot = job.budget.try_take()) job.consume();
+            }
+        };
+        // Size work from the rows and currently free processors. Recheck
+        // capacity when callbacks actually start, since other groups share it.
+        const int band = std::max(minimum, rows / int(spare + 1));
+        Job job{budget, fn, rows, band};
+        auto work = CreateThreadpoolWork(Job::start, &job, &environment);
+        if (!work) {
+            fn(0, rows);
+            return;
+        }
+        const unsigned helpers = std::min(spare, unsigned((rows - 1) / band));
+        for (unsigned i = 0; i < helpers; ++i) SubmitThreadpoolWork(work);
         job.consume();
+        WaitForThreadpoolWorkCallbacks(work, TRUE);
+        CloseThreadpoolWork(work);
     }
 };
 }

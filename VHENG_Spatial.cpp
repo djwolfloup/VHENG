@@ -2,369 +2,34 @@
 #include "detail/spatial/QuarterMotion.hpp"
 #include "detail/spatial/CoarseScore.hpp"
 #include "detail/spatial/TilePrice.hpp"
+#include "detail/spatial/Values.hpp"
 #include "detail/spatial/Source.hpp"
 #include "detail/spatial/ProcessorCapacity.hpp"
 #include <winioctl.h>
 #include <deque>
 #include <fstream>
 #include <future>
+#include <semaphore>
 #include <bit>
 #include <optional>
 #include <atomic>
 #include <chrono>
 #include <sstream>
+#include "detail/spatial/GpuScore.hpp"
 
 namespace vheng50 {
 namespace {
 using namespace spatial50;
 static_assert(std::endian::native == std::endian::little);
-constexpr unsigned frames_per_group = 48;
-// Each plane has two value packets and at most one padding packet.
-using PacketWidths = std::array<unsigned, 3 * Layout::max_planes>;
-static_assert(2 * PacketWidths{}.size() <= sizeof(unsigned) * 8);
-constexpr unsigned spatial_mode = 0, previous_mode = 5, warped_mode = 6;
-constexpr unsigned chroma_flag(size_t plane) {
-    return 4u << plane;
-}
+#include "detail/spatial/Operation.inc"
 
-// Workers own the per-frame work. Only the coordinator polls the console.
-class Operation {
-    const std::atomic<bool>& cancel;
-    FrameDisplay* const display;
+// Archive framing. A group owns its packets until publication in source order.
 
-  public:
-    std::atomic<bool> stop{false};
-    Operation(const std::atomic<bool>& requested, FrameDisplay* live) : cancel(requested), display(live) { poll(); }
-    void frame_done() {
-        if (display) display->finished.fetch_add(1, std::memory_order_relaxed);
-    }
-    void poll() {
-        require(!cancel.load(std::memory_order_relaxed), "Operation cancelled.");
-        if (display) display->refresh();
-    }
-    template <class T> T join(std::future<T>& job) {
-        while (job.wait_for(std::chrono::milliseconds(50)) != std::future_status::ready) poll();
-        return job.get();
-    }
-    template <class Jobs> void drain(Jobs& jobs) {
-        stop.store(true, std::memory_order_relaxed);
-        for (auto& job : jobs)
-            if (job.valid()) job.wait();
-    }
-};
-
-class Publication {
-    fs::path target, dir;
-    bool sparse = false;
-
-    static bool set_sparse(const fs::path& path, bool enabled) {
-        const HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                        nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-        if (file == INVALID_HANDLE_VALUE) return false;
-        FILE_SET_SPARSE_BUFFER mode{};
-        mode.SetSparse = enabled;
-        DWORD returned = 0;
-        const bool ok = DeviceIoControl(file, FSCTL_SET_SPARSE, &mode, sizeof(mode), nullptr, 0, &returned, nullptr);
-        CloseHandle(file);
-        return ok;
-    }
-
-  public:
-    std::ofstream out;
-    explicit Publication(const fs::path& dest) : target(dest) {
-        require(!fs::exists(target), "Output already exists");
-        const auto parent = fs::absolute(dest).parent_path();
-        fs::create_directories(parent);
-        for (unsigned i = 0;; ++i) {
-            dir = parent / (L".vheng-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(i));
-            if (fs::create_directory(dir)) break;
-        }
-        try {
-            out.exceptions(std::ios::failbit | std::ios::badbit);
-            out.open(dir / L"output", std::ios::binary);
-        } catch (...) {
-            std::error_code ec;
-            fs::remove(dir, ec);
-            throw;
-        }
-    }
-    ~Publication() {
-        out.exceptions(std::ios::goodbit);
-        out.close();
-        std::error_code ec;
-        fs::remove(dir / L"output", ec);
-        fs::remove(dir, ec);
-    }
-    fs::path staging_path() const { return dir / L"output"; }
-    // Later groups may write first. Leave the gaps unallocated until their lanes
-    // fill them. Volumes without sparse support retain ordinary file writes.
-    void prepare_parallel_decode() { sparse = set_sparse(staging_path(), true); }
-    uint64_t finish(std::optional<uint64_t> expected = std::nullopt) {
-        out.close();
-        const auto file = staging_path();
-        const auto bytes = fs::file_size(file);
-        if (expected) require(bytes == *expected, "Decoded file length mismatch");
-        if (sparse) {
-            // All lane streams are closed. Never publish a sparse staging file.
-            require(set_sparse(file, false), "Cannot clear sparse allocation on decoded output");
-            const auto attrs = GetFileAttributesW(file.c_str());
-            require(attrs != INVALID_FILE_ATTRIBUTES && !(attrs & FILE_ATTRIBUTE_SPARSE_FILE),
-                    "Cannot confirm decoded output is no longer sparse");
-        }
-        require(MoveFileExW(file.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH), "Cannot publish output");
-        return bytes;
-    }
-};
 // Field widths are fixed by the grammar or derived from two-bit selectors.
 void number(std::ostream& o, uint64_t value, unsigned bytes = 4) {
     o.write(reinterpret_cast<const char*>(&value), bytes);
 }
-bool advance_timestamp(int64_t& pts, int64_t duration) {
-    if ((duration > 0 && pts > INT64_MAX - duration) || (duration < 0 && pts < INT64_MIN - duration)) return false;
-    pts += duration;
-    return true;
-}
-struct Reader {
-    bool regular_metadata = false;
-    bool has_padding = false;
-    bool shifted_bytes = false;
-    bool relative_luma = false;
-    int64_t metadata_pts = 0, metadata_duration = 0;
-    std::ifstream in;
-    uint64_t left;
-    explicit Reader(const fs::path& path, uint64_t size = 0) : in(path, std::ios::binary), left(size) {
-        in.exceptions(std::ios::badbit | std::ios::failbit);
-    }
 
-  private:
-    // The caller checks the group boundary before allocating or copying.
-    void consume(void* dest, size_t n) {
-        in.read(static_cast<char*>(dest), n);
-        left -= n;
-    }
-
-  public:
-    void read(void* dest, size_t n) {
-        require(n <= left, "Truncated file");
-        consume(dest, n);
-    }
-    Bytes payload(uint64_t size, uint64_t limit, const char* error) {
-        require(size <= limit && size <= left, error);
-        Bytes bytes(size);
-        if (size) consume(bytes.data(), size);
-        return bytes;
-    }
-    uint64_t number(unsigned n = 4) {
-        uint64_t value = 0;
-        read(&value, n);
-        return value;
-    }
-    void skip(uint64_t size, const char* error = "Truncated packet") {
-        require(size <= left, error);
-        in.seekg(std::streamoff(size), std::ios::cur);
-        left -= size;
-    }
-    void skip_frame_metadata(bool first) {
-        if (first) {
-            const auto mode = number(1);
-            require(mode <= 1, "Invalid group metadata mode");
-            regular_metadata = mode == 1;
-        }
-        if (!regular_metadata) {
-            skip(48);
-            return;
-        }
-        if (first) {
-            metadata_pts = std::bit_cast<int64_t>(number(8));
-            metadata_duration = std::bit_cast<int64_t>(number(8));
-            skip(32);
-        } else
-            require(advance_timestamp(metadata_pts, metadata_duration), "Group timestamp overflow");
-    }
-    PacketWidths widths{};
-    void open_group(std::streamoff offset, uint64_t bytes, const Layout& layout) {
-        in.seekg(offset);
-        left = bytes;
-        if (layout.revision == ten_revision) {
-            const auto flags = number(1);
-            require(flags <= 2 || flags == 4 || flags == 5, "Invalid 10-bit group flags");
-            relative_luma = bool(flags & 4u);
-            shifted_bytes = (flags & 3u) == 2;
-            has_padding = (flags & 3u) == 1;
-        }
-        const size_t roles = layout.planes.size() * (has_padding ? 3 : 2);
-        unsigned codes = unsigned(number(unsigned((roles + 3) / 4)));
-        for (size_t r = 0; r < roles; ++r) {
-            widths[r] = 1 + (codes & 3);
-            codes >>= 2;
-        }
-        require(!codes, "Invalid group widths");
-    }
-    Bytes value_blob(uint64_t limit, size_t role, bool last) {
-        // Roles are supplied by the decode loop, never read from the stream.
-#if VHENG_SENSORS
-        require(role < widths.size(), "Internal value packet role out of range");
-#endif
-        return payload(last ? left : number(widths[role]), limit, "Invalid compact packet length");
-    }
-    template <unsigned depth> ValuePacket values(uint64_t area, size_t role, bool last) {
-        return {value_blob(6 + 2 * area, role, false),
-                value_blob(16 + (depth == 8 ? 32 : 64) * area, role + 1, last)};
-    }
-    Bytes blob(uint64_t limit) { return payload(number(), limit, "Invalid packet length"); }
-};
-Bytes read_map(Reader& in, int w, int h) {
-    const size_t size = in.number();
-    require(size, "Invalid tile map length");
-    const unsigned tag = unsigned(in.number(1));
-    Bytes coded = in.payload(size - 1, map_size(w, h), "Invalid tile map length");
-    return restore_map(std::move(coded), (w + 15) / 16, (h + 15) / 16, tag);
-}
-
-template <class Policy, class T>
-void read_warp(Reader& in, int w, int h, const std::vector<T>& previous, Bytes& tiles, std::vector<T>& warped) {
-    using Packet = quarter::Packet<Policy>;
-    const quarter::Tiles shape(w, h);
-    const auto field = in.blob(5 + Packet::max_per_tile * shape.count());
-    tiles = read_map(in, w, h);
-    Packet::decode(shape, tiles, field, previous, warped);
-}
-
-// Only the searched alternative owns a warped plane. The stationary choice
-// borrows the group's preceding plane until the current frame is complete.
-template <unsigned depth> struct Motion {
-    unsigned mode = spatial_mode;
-    Bytes field;
-    MapPlan wire_tiles{};
-    Bytes tiles;
-    Plane<depth> warped;
-    const Plane<depth>& reference(const Plane<depth>& previous) const { return warped.empty() ? previous : warped; }
-};
-template <unsigned depth> struct Session {
-    using Samples = Plane<depth>;
-    using Choice = Motion<depth>;
-    std::vector<ValueModels<depth>> models;
-    std::array<Samples, Layout::max_planes> previous;
-
-    Session(size_t planes, ModelUse first) {
-        models.reserve(planes);
-        models.emplace_back(first);
-        for (size_t c = 1; c < planes; ++c) models.emplace_back(ModelUse::secondary);
-    }
-
-    struct Finalist {
-        Choice motion;
-        std::vector<unsigned> close;
-        int64_t gain = 0, signaling = 0;
-    };
-    static bool predictions_differ(const Samples& n, int w, int h, int id, const Samples& a, bool at,
-                                   const Samples& b, bool bt) {
-        const int cols = (w + 15) / 16, x0 = id % cols * 16, y0 = id / cols * 16;
-        for (int y = y0; y < std::min(y0 + 16, h); ++y) {
-            for (int x = x0; x < std::min(x0 + 16, w); ++x) {
-                const int i = y * w + x;
-                auto value = [&](const Samples& ref, bool temporal) {
-                    auto sample = [&](int p) {
-                        return int(n[p]) - (temporal ? int(ref[p]) : 0);
-                    };
-                    const int l = x ? sample(i - 1) : 0, t = y ? sample(i - w) : 0,
-                              d = x && y ? sample(i - w - 1) : 0;
-                    const int corr = predict(x, y, l, t, d);
-                    return temporal ? std::clamp(corr + ref[i], 0, (1 << depth) - 1) : corr;
-                };
-                if (value(a, at) != value(b, bt)) return true;
-            }
-        }
-        return false;
-    }
-    bool prefer_second(const Samples& n, int w, int h, const Finalist& best, const Finalist& second) const {
-        if (best.gain - second.gain > int64_t(w) * h) return false;
-        const auto& a = best.motion;
-        const auto& b = second.motion;
-        const auto& ar = a.reference(previous[0]);
-        const auto& br = b.reference(previous[0]);
-        int64_t delta = (second.signaling - best.signaling) * 32768;
-        const int count = ((w + 15) / 16) * ((h + 15) / 16);
-        for (int id = 0; id < count; ++id) {
-            const bool at = a.mode && tile_bit(a.tiles, id);
-            const bool bt = b.mode && tile_bit(b.tiles, id);
-            if (!at && !bt) continue;
-            if (!predictions_differ(n, w, h, id, ar, at, br, bt)) continue;
-            delta += tile_cost(models[0], n, br, b.tiles, w, h, id, bt) -
-                     tile_cost(models[0], n, ar, a.tiles, w, h, id, at);
-        }
-        return delta < 0;
-    }
-    void refine(const Samples& n, int w, int h, Finalist& winner) const {
-        if (winner.close.empty()) return;
-        auto& m = winner.motion;
-        const auto& ref = m.reference(previous[0]);
-        // Price predictions against the original map. Only the run costs
-        // depend on flips already accepted in this pass.
-        Bytes selected = m.tiles;
-        for (unsigned id : winner.close) {
-            const bool temporal = tile_bit(m.tiles, id);
-            const int gain = tile_cost(models[0], n, ref, m.tiles, w, h, id, false) -
-                             tile_cost(models[0], n, ref, m.tiles, w, h, id, true);
-            const auto delta = flip_bits(selected, id, (w + 15) / 16, m.wire_tiles.tag);
-            if ((temporal ? -gain : gain) > 4096LL * delta) selected[id / 8] ^= 1u << (id % 8);
-        }
-        if (selected != m.tiles) {
-            m.wire_tiles = measure_map(selected, w, h);
-            m.tiles = std::move(selected);
-        }
-    }
-    Choice choose(const Samples& current, int w, int h, MotionRows& pool) const {
-        const auto& prior = previous[0];
-        if (prior.empty()) return {};
-        const auto costs = spatial_costs<depth>(current, w, h);
-        auto score = [&](unsigned mode, Samples warped, size_t field_bytes) {
-            Finalist f;
-            auto& m = f.motion;
-            m.mode = mode;
-            m.warped = std::move(warped);
-            auto tiles = score_tiles<depth>(current, m.reference(prior), w, h, costs);
-            m.wire_tiles = measure_map(tiles.map, w, h);
-            f.signaling = int64_t(m.wire_tiles.bytes + 4 + field_bytes);
-            f.gain = tiles.gain - 2048 * f.signaling;
-            m.tiles = std::move(tiles.map);
-            f.close = std::move(tiles.close);
-            return f;
-        };
-        Finalist spatial;
-        auto stationary = score(previous_mode, {}, 0);
-        Grid grid(w, h);
-        grid.search(prior, current, w, h, pool);
-        auto searched = score(warped_mode, grid.warp(pool, prior, w, h), grid_estimate(w, h, grid.v) + 4);
-
-        // Strict comparisons retain spatial, stationary, then search on ties.
-        Finalist *best = &spatial, *second = &stationary;
-        if (second->gain > best->gain) std::swap(best, second);
-        if (searched.gain > second->gain) {
-            second = &searched;
-            if (second->gain > best->gain) std::swap(best, second);
-        }
-        if (prefer_second(current, w, h, *best, *second)) best = second;
-        refine(current, w, h, *best);
-        auto& m = best->motion;
-        if (m.mode == warped_mode)
-            m.field =
-                quarter::Packet<quarter::Video>::encode({grid}, pool, m.tiles, w, h, prior, current, m.warped);
-        return std::move(m);
-    }
-    const Samples& read_motion(Reader& in, unsigned mode, Shape shape, Bytes& tiles, Samples& warped) const {
-        if (mode == spatial_mode) return previous[0];
-#if VHENG_SENSORS
-        require(!previous[0].empty(), "Missing preceding luma plane");
-#endif
-        if (mode == previous_mode) {
-            tiles = read_map(in, shape.width, shape.height);
-            return previous[0];
-        }
-        read_warp<quarter::Video>(in, shape.width, shape.height, previous[0], tiles, warped);
-        return warped.empty() ? previous[0] : warped;
-    }
-};
 bool has_regular_metadata(const std::vector<Frame>& frames) {
     const auto& first = frames.front();
     auto pts = first.pts;
@@ -376,6 +41,7 @@ bool has_regular_metadata(const std::vector<Frame>& frames) {
     }
     return true;
 }
+
 // The header owns one copy of the metadata, motion field and tile maps.
 // Lengths and selectors refer to the final packets in frame and plane order.
 struct FrameHeader {
@@ -386,13 +52,14 @@ struct FrameHeader {
     }
     void metadata(const Frame& frame, bool first, bool regular) {
         if (first) data.push_back(regular);
-        if (regular && !first) return;
+        else if (regular) return;
         append(&frame.pts, sizeof frame.pts);
         append(&frame.duration, sizeof frame.duration);
         append(frame.metadata.data(), frame.metadata.size() * sizeof(uint32_t));
     }
     void length(size_t n) {
         require(n <= UINT32_MAX, "Packet too large");
+        data.reserve(data.size() + sizeof(uint32_t) + n);
         const auto value = uint32_t(n);
         append(&value, sizeof value);
     }
@@ -405,73 +72,72 @@ struct FrameHeader {
 #if VHENG_SENSORS
         const auto start = data.size();
 #endif
-        append_map(data, tiles, shape.width, shape.height, plan);
+        append_map(data, tiles, shape, plan);
 #if VHENG_SENSORS
         require(data.size() - start == plan.bytes, "Tile map size mismatch");
 #endif
     }
 };
+
 struct EncodedGroup {
-    const size_t planes;
+    const Layout& layout;
     std::vector<FrameHeader> headers;
     std::vector<ValuePacket> values;
-    // Padding has a role only in a group containing nonzero upper bits.
     std::vector<Bytes> padding;
     std::optional<unsigned> storage_mode;
-    EncodedGroup(size_t count, size_t channels) : planes(channels), headers(count), values(count * channels) {}
-    void store(size_t i, size_t c, ValuePacket packet, Bytes& high) {
-        const size_t at = i * planes + c;
-        values[at] = std::move(packet);
+
+    EncodedGroup(size_t count, const Layout& layout)
+        : layout(layout), headers(count), values(count * layout.task_count()) {}
+    ValuePacket* frame_values(size_t frame) { return values.data() + frame * layout.task_count(); }
+    void store_padding(size_t frame, size_t plane, Bytes& high) {
         if (high.empty()) return;
-        if (padding.empty()) padding.resize(values.size());
-        padding[at] = std::move(high);
+        const size_t channels = layout.planes.size();
+        if (padding.empty()) padding.resize(headers.size() * channels);
+        padding[frame * channels + plane] = std::move(high);
     }
     void publish(std::ostream& out) const {
-        const size_t stride = padding.empty() ? 2 : 3;
-        const size_t roles = planes * stride;
-        const size_t selector_bytes = (roles + 3) / 4;
-        PacketWidths widths{};
-        uint64_t length = selector_bytes + storage_mode.has_value();
-        auto packet = [&](size_t frame, size_t role) -> const Bytes& {
-            const size_t at = frame * planes + role / stride;
-            switch (role % stride) {
-                case 0:
-                    return values[at].zeros;
-                case 1:
-                    return values[at].errors;
-                default:
-                    return padding[at];
-            }
+        const size_t roles = layout.value_roles(!padding.empty());
+        const auto prefix = selector_bytes(roles);
+        std::array<size_t, PacketWidths{}.size()> largest{};
+        uint64_t length = prefix + storage_mode.has_value();
+        auto visit_frame = [&](size_t frame, auto visit) {
+            const auto* packets = values.data() + frame * layout.task_count();
+            layout.visit_tasks(!padding.empty(), [&](size_t task, size_t plane, size_t role, bool high) {
+                visit(role, packets[task].zeros);
+                visit(role + 1, packets[task].errors);
+                if (high) visit(role + 2, padding[frame * layout.planes.size() + plane]);
+            });
         };
         for (size_t i = 0; i < headers.size(); ++i) {
             length += headers[i].data.size();
-            for (size_t r = 0; r < roles; ++r) {
-                const auto n = packet(i, r).size();
-                require(n <= UINT32_MAX, "Packet too large");
-                widths[r] = std::max(widths[r], std::max(1u, (std::bit_width(uint32_t(n)) + 7u) / 8u));
-                length += n;
-            }
+            visit_frame(i, [&](size_t r, const Bytes& payload) {
+                largest[r] = std::max(largest[r], payload.size());
+                length += payload.size();
+            });
         }
-        unsigned selectors = 0;
+        PacketWidths widths{};
+        uint64_t selectors = 0;
         for (size_t r = 0; r < roles; ++r) {
-            selectors |= (widths[r] - 1) << (2 * r);
+            require(largest[r] <= UINT32_MAX, "Packet too large");
+            widths[r] = std::max(1u, (std::bit_width(uint32_t(largest[r])) + 7u) / 8u);
+            selectors |= uint64_t(widths[r] - 1) << (2 * r);
             length += widths[r] * (headers.size() - (r + 1 == roles));
         }
         number(out, length, 8);
         if (storage_mode) number(out, *storage_mode, 1);
-        number(out, selectors, unsigned(selector_bytes));
+        number(out, selectors, prefix);
         for (size_t i = 0; i < headers.size(); ++i) {
             const auto& header = headers[i].data;
             if (!header.empty()) out.write(reinterpret_cast<const char*>(header.data()), header.size());
-            for (size_t r = 0; r < roles; ++r) {
-                const auto& payload = packet(i, r);
+            visit_frame(i, [&](size_t r, const Bytes& payload) {
                 if (i + 1 != headers.size() || r + 1 != roles) number(out, payload.size(), widths[r]);
                 if (!payload.empty()) out.write(reinterpret_cast<const char*>(payload.data()), payload.size());
-            }
+            });
         }
     }
 };
-#include "detail/spatial/NativeGroup.inc"
+
+// Frame preparation and reference selection.
 
 // Ingest has already separated and aligned the channels. A plane is
 // transferred to the worker that will own its reference for the next frame.
@@ -480,7 +146,7 @@ template <unsigned depth> Plane<depth> take_samples(Frame& frame, size_t c, Byte
         if (frame.words.empty()) return std::move(frame.bytes[c]);
         // The group was proved to consist entirely of shifted bytes.
         auto words = std::move(frame.words[c]);
-        Bytes plane(words.size());
+        Plane<8> plane(words.size());
         for (size_t i = 0; i < plane.size(); ++i) plane[i] = uint8_t(words[i] >> 2);
         return plane;
     } else {
@@ -504,91 +170,336 @@ template <unsigned depth> Plane<depth> take_samples(Frame& frame, size_t c, Byte
         return plane;
     }
 }
-struct Secondary {
+
+struct Motion {
+    unsigned mode = spatial_mode;
+    Bytes field;
+    MapPlan wire_tiles{};
+    Bytes tiles;
+};
+
+template <unsigned depth>
+std::vector<ValueModels<depth>> primary_models(const Layout& layout, bool price_next) {
+    const auto use = layout.primary_model();
+    std::vector<ValueModels<depth>> models;
+    models.reserve(layout.primary_count);
+    for (size_t r = 0; r < layout.primary_count; ++r) models.emplace_back(use, price_next);
+    return models;
+}
+
+template <unsigned depth> struct Session {
+    using Samples = Plane<depth>;
+    using Models = ValueModels<depth>;
+    std::vector<Models> luma;
+    std::vector<Models> secondary;
+    std::array<Samples, Layout::max_planes> previous;
+
+    // Only the coordinator starts a new search, after all regions finish using this reference.
+    const Shape shape;
+    const Region top_left;
+    Grid grid;
+    size_t stationary_field_bytes = 0;
+    Samples warped;
+    std::vector<int> costs;
+    std::unique_ptr<gpu::Lane> scorer;
+
+    ScoredTiles stationary_scores(const Samples& current, const Samples& prior) {
+        if (!scorer) {
+            spatial_costs<depth>(current, shape, costs);
+            return score_tiles<depth>(current, prior, shape, costs);
+        }
+        ScoredTiles tiles{Bytes(shape.map_bytes())};
+        costs.resize(shape.tile_count());
+#if VHENG_SENSORS
+        std::vector<int> control;
+        spatial_costs<depth>(current, shape, control);
+        const auto expected = score_tiles<depth>(current, prior, shape, control);
+#endif
+        unsigned id = 0;
+        for (int y = 0; y < shape.h; y += 16)
+            for (int x = 0; x < shape.w; x += 16, ++id) {
+                const auto [spatial, temporal] = scorer->values[id];
+                const int cols = std::min(16, shape.w-x), rows = std::min(16, shape.h-y);
+                costs[id] = spatial;
+#if VHENG_SENSORS
+                const int limit = control[id] - 16 * cols * rows, pos = y * shape.w + x;
+                const coarse::Tile<depth> tile{current.data()+pos, prior.data()+pos,
+                    coarse::prices<depth>().data(), shape.w, rows};
+                const int actual = limit < 0 ? -1 : x && y && cols == 16 ?
+                    coarse::selected<depth>().temporal(tile,limit) :
+                    tile.template scalar<true,false>(limit,x,y,cols);
+                require(control[id] == spatial && actual == temporal, "D3D11 score mismatch");
+#endif
+                if (temporal >= 0) tiles.consider<true>(id, cols * rows, spatial - temporal);
+            }
+#if VHENG_SENSORS
+        require(tiles.gain == expected.gain && tiles.map == expected.map && tiles.close == expected.close,
+                "D3D11 tile decision mismatch");
+        std::fprintf(stderr, "[VHENG] D3D11 verified %u tiles\n", id);
+#endif
+        return tiles;
+    }
+
+    const Samples& reference(unsigned mode) const {
+        return mode == warped_mode && !warped.empty() ? warped : previous[0];
+    }
+
+    Session(const Layout& layout, bool price_next)
+        : luma(primary_models<depth>(layout, price_next)), shape(layout.planes.front()), top_left(layout.regions[0]),
+          grid(shape.w, shape.h) {
+        if (price_next) scorer = gpu::Lane::create(shape.w, shape.h, depth, coarse::prices<depth>().data());
+        const size_t count = layout.planes.size() - 1;
+        secondary.reserve(count);
+        for (size_t i = 0; i < count; ++i) secondary.emplace_back(ModelUse::secondary);
+    }
+
+    const Models& pricing(const PriceTile& tile) const {
+        // For an undivided plane both comparisons are always false.
+        const size_t region = 2 * (tile.y0 >= top_left.end_row) + (tile.x0 >= top_left.width);
+        return luma[region];
+    }
+    struct Finalist {
+        Motion motion;
+        std::vector<unsigned> close;
+        int64_t gain = 0, signaling = 0;
+    };
+    static bool predictions_differ(const Samples& n, const PriceTile& area, const Samples& a, bool at,
+                                   const Samples& b, bool bt) {
+        for (int y = area.y0; y < area.y0 + area.dy; ++y) {
+            for (int x = area.x0; x < area.x0 + area.dx; ++x) {
+                const int w = area.w;
+                const int i = y * w + x;
+                const auto native = TileNeighbours::load(n, i, w, x, y);
+                auto value = [&](const Samples& ref, bool temporal) {
+                    if (!temporal) return native.spatial();
+                    const auto taps = native.relative_to(TileNeighbours::load(ref, i, w, x, y));
+                    return taps.temporal(ref[i], (1 << depth) - 1);
+                };
+                if (value(a, at) != value(b, bt)) return true;
+            }
+        }
+        return false;
+    }
+    bool prefer_second(const Samples& n, const Finalist& best, const Finalist& second) const {
+        const auto& a = best.motion;
+        const auto& b = second.motion;
+        const auto& ar = reference(a.mode);
+        const auto& br = reference(b.mode);
+        int64_t delta = (second.signaling - best.signaling) * 32768;
+        for (int id = 0; id < shape.tile_count(); ++id) {
+            const bool at = a.mode && tile_bit(a.tiles, id);
+            const bool bt = b.mode && tile_bit(b.tiles, id);
+            if (!at && !bt) continue;
+            const PriceTile area(shape, id);
+            if (!predictions_differ(n, area, ar, at, br, bt)) continue;
+            const auto& model = pricing(area);
+            delta += tile_cost(model, n, br, b.tiles, area, bt) -
+                     tile_cost(model, n, ar, a.tiles, area, at);
+        }
+        return delta < 0;
+    }
+    void refine(const Samples& n, Finalist& winner) const {
+        if (winner.close.empty()) return;
+        auto& m = winner.motion;
+        const auto& ref = reference(m.mode);
+        // Price predictions against the original map. Only the run costs
+        // depend on flips already accepted in this pass.
+        Bytes selected = m.tiles;
+        for (unsigned id : winner.close) {
+            const bool temporal = tile_bit(m.tiles, id);
+            const PriceTile area(shape, id);
+            const auto& model = pricing(area);
+            const int gain = tile_cost(model, n, ref, m.tiles, area, false) -
+                             tile_cost(model, n, ref, m.tiles, area, true);
+            const auto delta = flip_bits(selected, id, shape.cols, m.wire_tiles.tag);
+            if ((temporal ? -gain : gain) > 4096LL * delta) selected[id / 8] ^= 1u << (id % 8);
+        }
+        if (selected != m.tiles) {
+            m.wire_tiles = measure_map(selected, shape);
+            m.tiles = std::move(selected);
+        }
+    }
+    Motion choose(const Samples& current, MotionRows& pool) {
+        const int w = shape.w, h = shape.h;
+        const auto& prior = previous[0];
+        // Post one plane per frame. Grid search overlaps the GPU and runs exactly once.
+        if (scorer) {
+            try { scorer->post(current.data()); }
+            catch (gpu::Unavailable&) { scorer.reset(); }
+        }
+        if (prior.empty()) return {};
+        grid.search(prior, current, w, h, pool);
+        if (scorer) {
+            try { scorer->collect(); }
+            catch (gpu::Unavailable&) { scorer.reset(); }
+        }
+        constexpr int64_t cost_per_byte = 2048;
+        auto score = [&](unsigned mode, size_t field_bytes) {
+            Finalist f;
+            auto& m = f.motion;
+            m.mode = mode;
+            auto tiles = mode == previous_mode ? stationary_scores(current, prior)
+                                                : score_tiles<depth>(current, reference(mode), shape, costs);
+            m.wire_tiles = measure_map(tiles.map, shape);
+            f.signaling = int64_t(m.wire_tiles.bytes + 4 + field_bytes);
+            f.gain = tiles.gain - cost_per_byte * f.signaling;
+            m.tiles = std::move(tiles.map);
+            f.close = std::move(tiles.close);
+            return f;
+        };
+        Finalist spatial;
+        auto stationary = score(previous_mode, 0);
+
+        // Strict comparisons retain spatial, stationary, then search on ties.
+        Finalist *best = &spatial, *second = &stationary;
+        if (second->gain > best->gain) std::swap(best, second);
+        Finalist searched;
+        const bool moved = std::any_of(grid.v.begin(), grid.v.end(), [](Vec v) { return v.x || v.y; });
+        if (moved) {
+            grid.warp(pool, prior, w, h, warped);
+            searched = score(warped_mode, grid_estimate(w, h, grid.v) + 4);
+            if (searched.gain > second->gain) {
+                second = &searched;
+                if (second->gain > best->gain) std::swap(best, second);
+            }
+        }
+        if (best->gain - second->gain <= int64_t(w) * h) {
+            // An identical search loses to stationary on signaling. It still
+            // displaces spatial from second place if its net gain is positive.
+            if (!moved && stationary.gain > 0 && !stationary_field_bytes)
+                stationary_field_bytes = grid_estimate(w, h) + 4;
+            const bool displaced = !moved && stationary.gain > cost_per_byte * int64_t(stationary_field_bytes);
+            if (!displaced && prefer_second(current, *best, *second)) best = second;
+        }
+        refine(current, *best);
+        auto& m = best->motion;
+        if (m.mode == warped_mode)
+            m.field =
+                quarter::Packet<quarter::Video>::encode({grid}, pool, m.tiles, shape, prior, current, warped);
+        return std::move(m);
+    }
+};
+
+// A secondary job owns its result until the coordinator collects it in plane order.
+// Each secondary worker writes its own packet slot. The coordinator retains
+// ownership of the header and appends the selected maps in component order.
+struct SecondaryMap {
     Bytes tiles;
     MapPlan plan{};
 };
+
 template <unsigned depth>
-ValuePacket encode_secondary(Session<depth>& session, Plane<depth> plane, size_t c, Shape shape,
-                             Secondary& motion) {
-    auto& prior = session.previous[c];
-    const auto [w, h] = shape;
-    if (!prior.empty()) {
-        auto score = score_tiles<depth, false>(plane, prior, w, h);
-        if (score.gain > 0) {
-            const auto plan = measure_map(score.map, w, h);
-            if (score.gain > 2048 * int64_t(plan.bytes + 4)) motion = {std::move(score.map), plan};
-        }
-    }
-    auto packet = encode_values<false>(plane, w, h, session.models[c], prior, motion.tiles);
-    prior = std::move(plane);
-    return packet;
+SecondaryMap select_secondary_map(const Plane<depth>& plane, const Plane<depth>& prior, Shape shape) {
+    if (prior.empty()) return {};
+    auto score = score_tiles<depth, false>(plane, prior, shape);
+    if (score.gain <= 0) return {};
+    const auto plan = measure_map(score.map, shape);
+    if (score.gain <= 2048 * int64_t(plan.bytes + 4)) return {};
+    return {std::move(score.map), plan};
 }
+
+// Compare complete opening planes. Only a strict win replaces both packets and histories.
+void resolve_opening_scale(const Layout& layout, Session<10>& session, bool price_next,
+                           ValuePacket* packets, const auto& code_primary) {
+    auto alternative = primary_models<10>(layout, price_next);
+    for (auto& model : alternative) model.relative_steps = true;
+    std::array<ValuePacket, quadrants> trial;
+    code_primary(alternative, trial.data());
+
+    const auto bytes = [&](const ValuePacket* data) {
+        size_t size = 0;
+        for (size_t r = 0; r < layout.primary_count; ++r) size += data[r].size();
+        return size;
+    };
+    if (bytes(trial.data()) >= bytes(packets)) return;
+    session.luma = std::move(alternative);
+    std::move(trial.begin(), trial.begin() + layout.primary_count, packets);
+}
+
+// Group encoders and stream-level dispatch.
+
 template <unsigned depth>
 EncodedGroup encode_group(std::vector<Frame> batch, const Layout& layout, MotionRows& pool, Operation& op) {
     const auto& shapes = layout.planes;
-    const auto [w, h] = shapes.front();
-    Session<depth> session(shapes.size(), ModelUse::priced_first);
-    ErrorHelper<depth> helper;
-    EncodedGroup output(batch.size(), shapes.size());
-    ActiveRole coordinator;
+    const auto& primary = shapes.front();
+    Session<depth> session(layout, batch.size() > 1);
+    ErrorHelper<depth> helper(pool.budget);
+    EncodedGroup output(batch.size(), layout);
     const bool regular = has_regular_metadata(batch);
     for (size_t i = 0; i < batch.size(); ++i) {
-        require(!op.stop.load(std::memory_order_relaxed), "Encoding stopped");
+        op.check_encoding();
         auto& frame = batch[i];
+        auto& header = output.headers[i];
+        auto* packets = output.frame_values(i);
+        const bool first = i == 0;
+        const bool price_next = i + 1 < batch.size();
+
+        // Jobs finish before their borrowed planes and padding buffers leave scope, even on failure.
         std::array<Bytes, Layout::max_planes> high;
-        std::array<Secondary, Layout::max_planes> secondary;
-        std::array<std::future<ValuePacket>, Layout::max_planes - 1> jobs;
+        std::array<std::future<SecondaryMap>, Layout::max_planes - 1> jobs;
         for (size_t c = 1; c < shapes.size(); ++c) {
-            jobs[c - 1] = std::async(std::launch::async, [&, c] {
-                ActiveRole active;
-                return encode_secondary(session, take_samples<depth>(frame, c, high[c]), c, shapes[c],
-                                        secondary[c]);
+            auto permit = pool.budget.try_take();
+            const auto policy = permit ? std::launch::async : std::launch::deferred;
+            jobs[c - 1] = std::async(policy, [&, c, permit = std::move(permit)]() mutable {
+                auto active = std::move(permit);
+                auto plane = take_samples<depth>(frame, c, high[c]);
+                auto& prior = session.previous[c];
+                auto map = select_secondary_map<depth>(plane, prior, shapes[c]);
+                const auto task = layout.task_for_plane(c);
+                packets[task] = encode_secondary(plane, shapes[c], session.secondary[c - 1], prior, map.tiles);
+                prior = std::move(plane);
+                return map;
             });
         }
-        auto current = take_samples<depth>(frame, 0, high[0]);
-        auto m = session.choose(current, w, h, pool);
-        auto& header = output.headers[i];
-        header.data.push_back(uint8_t(m.mode | (i ? 0 : 128)));
-        header.metadata(frame, i == 0, regular);
-        if (m.mode == warped_mode) header.blob(m.field);
-        if (m.mode) header.map(m.tiles, shapes.front(), m.wire_tiles);
 
-        auto& model = session.models.front();
-        auto& prior = session.previous.front();
-        const auto& ref = m.reference(prior);
-        auto y = encode_luma(current, w, h, model, ref, m.tiles, helper);
+        auto current = take_samples<depth>(frame, 0, high[0]);
+        const auto motion = session.choose(current, pool);
+        std::array<MotionRows::Retry<SecondaryMap>, Layout::max_planes - 1> retries;
+        // Retry only after the first luma batch is queued. Ten-bit opening
+        // scale trials can drain and restart the helper in the same frame.
+        bool offered = false;
+        const auto offer_secondary = [&] {
+            if (offered) return;
+            offered = true;
+            for (size_t c = 1; c < shapes.size(); ++c) retries[c-1].offer(pool, jobs[c-1]);
+        };
+        header.data.push_back(uint8_t(motion.mode | (first ? 128 : 0)));
+        header.metadata(frame, first, regular);
+        if (motion.mode == warped_mode) header.blob(motion.field);
+        if (motion.mode) header.map(motion.tiles, primary, motion.wire_tiles);
+
+        const auto& ref = session.reference(motion.mode);
+        const auto code_primary = [&](auto& models, ValuePacket* dest) {
+            encode_primary<false, depth>(current, primary, layout.primary_regions(), models, ref, motion.tiles,
+                                         helper, dest, price_next, (1 << depth) - 1, offer_secondary);
+        };
+        code_primary(session.luma, packets);
         if constexpr (depth == 10) {
-            if (i == 0) {
-                ValueModels<10> alternative(ModelUse::priced_first);
-                alternative.relative_steps = true;
-                auto other = encode_luma(current, w, h, alternative, ref, m.tiles, helper);
-                if (other.zeros.size() + other.errors.size() < y.zeros.size() + y.errors.size()) {
-                    model = std::move(alternative);
-                    y = std::move(other);
-                }
-            }
+            if (first) resolve_opening_scale(layout, session, price_next, packets, code_primary);
         }
-        prior = std::move(current);
-        output.store(i, 0, std::move(y), high[0]);
+        session.previous[0] = std::move(current);
+
         for (size_t c = 1; c < shapes.size(); ++c) {
-            output.store(i, c, jobs[c - 1].get(), high[c]);
-            const auto& motion = secondary[c];
-            if (motion.tiles.empty()) continue;
+            retries[c-1].join();
+            auto secondary = jobs[c - 1].get();
+            if (secondary.tiles.empty()) continue;
             header.data.front() |= chroma_flag(c);
-            header.map(motion.tiles, shapes[c], motion.plan);
+            header.map(secondary.tiles, shapes[c], secondary.plan);
+        }
+        if constexpr (depth == 10) {
+            for (size_t c = 0; c < shapes.size(); ++c) output.store_padding(i, c, high[c]);
         }
         op.frame_done();
     }
     if constexpr (depth == 10)
-        output.storage_mode = unsigned(!output.padding.empty()) | (session.models[0].relative_steps ? 4u : 0u);
+        output.storage_mode = unsigned(!output.padding.empty()) | (session.luma[0].relative_steps ? 4u : 0u);
     return output;
 }
 
 // A single off-lattice word (including any upper bit) requires native ten-bit prediction.
 EncodedGroup encode_ten(std::vector<Frame> group, const Layout& layout, MotionRows& pool, Operation& op) {
     for (const auto& frame : group) {
-        require(!op.stop.load(std::memory_order_relaxed), "Encoding stopped");
+        op.check_encoding();
         for (const auto& plane : frame.words) {
             if (std::any_of(plane.begin(), plane.end(), [](uint16_t word) { return (word & 0xfc03) != 0; }))
                 return encode_group<10>(std::move(group), layout, pool, op);
@@ -599,163 +510,16 @@ EncodedGroup encode_ten(std::vector<Frame> group, const Layout& layout, MotionRo
     return encoded;
 }
 
-struct ArchiveHeader {
-    Layout layout;
-    uint64_t frames, num, den;
-};
-ArchiveHeader read_header(Reader& in) {
-    std::array<char, 5> magic;
-    in.read(magic.data(), magic.size());
-    const std::string_view revision(magic.data(), magic.size());
-    require(in.number(1) == 50, "Expected a VHENG Format 50 archive");
-    const auto w = in.number(), h = in.number(), n = in.number(1);
-    require(n && n < 128, "Invalid pixel format name");
-    std::string name(n, ' ');
-    in.read(name.data(), n);
-    Layout layout(w, h, av_get_pix_fmt(name.c_str()));
-    require(revision == layout.revision && name == layout.name, "Archive signature and pixel format disagree");
-    const size_t value_roles = layout.planes.size() * 2;
-    auto num = in.number(), den = in.number();
-    require(num && den, "Invalid time base");
-    auto count = in.number(8);
-    require(count && count <= in.left / value_roles, "Invalid frame count");
-    const auto frame_bytes = layout.bytes();
-    require(count <= uint64_t(INT64_MAX) / frame_bytes, "Decoded video exceeds file size limit");
-    return {std::move(layout), count, num, den};
-}
+#include "detail/spatial/NativeGroup.inc"
 
-struct GroupSpan {
-    std::streamoff offset;
-    uint64_t bytes;
-};
-std::vector<GroupSpan> read_index(Reader& in, uint64_t size, const ArchiveHeader& header, Operation& op) {
-    const auto& layout = header.layout;
-    const size_t prefix = (layout.planes.size() * 2 + 3) / 4 + size_t(layout.revision == ten_revision);
-    std::vector<GroupSpan> groups;
-    // Grow only as each span is validated. The declared count is untrusted.
-    for (uint64_t i = 0; i < header.frames; i += frames_per_group) {
-        op.poll();
-        const auto length = in.number(8);
-        require(length > prefix, "Invalid group length");
-        const auto offset = std::streamoff(size - in.left);
-#if VHENG_SENSORS
-        require(in.in.tellg() == offset, "Group index position mismatch");
-#endif
-        in.skip(length, "Invalid group length");
-        groups.push_back({offset, length});
-    }
-    require(!in.left, "Trailing data after final frame");
-    return groups;
-}
-
-template <unsigned depth>
-void write_video_plane(std::ostream& dest, const Layout& layout, size_t c, const Plane<depth>& plane,
-                       const Bytes& high, bool shifted, Bytes& packed) {
-    // Restore storage bits while packing. References stay in prediction space.
-    if constexpr (depth == 10) {
-        if (!high.empty()) {
-            layout.pack<uint16_t>(dest, c, packed, [&](size_t i) {
-                require(high[i] < 64, "Invalid sample padding");
-                return uint16_t(plane[i] | (unsigned(high[i]) << 10));
-            });
-            return;
-        }
-    }
-    if constexpr (depth == 8) {
-        if (shifted) {
-            layout.pack<uint16_t>(dest, c, packed, [&](size_t i) { return uint16_t(plane[i] << 2); });
-            return;
-        }
-    }
-    layout.write(dest, c, plane.data(), packed);
-}
-
-template <unsigned depth>
-void decode_video(Reader& stream, std::ostream& dest, const Layout& layout, uint64_t count, Operation& op,
-                  size_t helpers) {
-    const auto& shapes = layout.planes;
-    const bool padding = depth == 10 && stream.has_padding;
-    const size_t stride = padding ? 3 : 2;
-    const unsigned allowed = 7u | (chroma_flag(shapes.size()) - 8u);
-    Session<depth> session(shapes.size(), ModelUse::first);
-    if constexpr (depth == 10) session.models[0].relative_steps = stream.relative_luma;
-    std::array<Plane<depth>, Layout::max_planes> planes;
-    Plane<depth> warped;
-    Bytes packed;
-    for (uint64_t frame = 0; frame < count; ++frame) {
-        if (op.stop.load(std::memory_order_relaxed)) return;
-        const auto command = stream.number(1);
-        const unsigned mode = command & 7;
-        require(frame == 0 ? command == 128
-                           : !(command & ~allowed) &&
-                                 (mode == spatial_mode || mode == previous_mode || mode == warped_mode),
-                "Invalid compact frame command");
-        stream.skip_frame_metadata(frame == 0);
-        std::array<Bytes, Layout::max_planes> maps, high;
-        const auto& ref = session.read_motion(stream, mode, shapes.front(), maps[0], warped);
-        for (size_t c = 1; c < shapes.size(); ++c) {
-            if (command & chroma_flag(c)) maps[c] = read_map(stream, shapes[c].width, shapes[c].height);
-        }
-        std::array<ValuePacket, Layout::max_planes> packets;
-        for (size_t c = 0; c < shapes.size(); ++c) {
-            const auto [w, h] = shapes[c];
-            const uint64_t area = uint64_t(w) * h;
-            const bool last = frame + 1 == count && c + 1 == shapes.size();
-            packets[c] = stream.values<depth>(area, c * stride, last && !padding);
-            if (padding) {
-                high[c] = stream.value_blob(area, c * stride + 2, last);
-                require(high[c].empty() || high[c].size() == area, "Invalid sample padding length");
-            }
-        }
-
-        auto decode_secondary = [&](size_t start, size_t step) {
-            for (size_t c = start; c < shapes.size(); c += step) {
-                const auto [w, h] = shapes[c];
-                decode_values<false>(planes[c], packets[c], w, h, session.models[c], session.previous[c], maps[c]);
-            }
-        };
-        std::array<std::future<void>, Layout::max_planes - 1> jobs;
-        for (size_t j = 0; j < helpers; ++j)
-            jobs[j] = std::async(std::launch::async, decode_secondary, j + 1, helpers);
-        decode_values<true>(planes[0], packets[0], shapes[0].width, shapes[0].height, session.models[0], ref,
-                            maps[0]);
-        if (!helpers) decode_secondary(1, 1);
-        for (size_t j = 0; j < helpers; ++j) jobs[j].get();
-
-        for (size_t c = 0; c < shapes.size(); ++c)
-            write_video_plane<depth>(dest, layout, c, planes[c], high[c], stream.shifted_bytes, packed);
-        session.previous.swap(planes);
-        op.frame_done();
-    }
-}
-
-void decode_ten(Reader& in, std::ostream& out, const Layout& layout, uint64_t count, Operation& op,
-                size_t helpers) {
-    if (in.shifted_bytes)
-        decode_video<8>(in, out, layout, count, op, helpers);
-    else
-        decode_video<10>(in, out, layout, count, op, helpers);
-}
-void decode_scan(Reader& in, std::ostream& out, const Layout& layout, uint64_t count, Operation& op, size_t) {
-    const auto mode = static_cast<DepthMode>(in.number(1));
-    if (mode == DepthMode::native) {
-        decode_depth_group<false>(in, out, layout, count, op);
-        return;
-    }
-    require(mode == DepthMode::spatial || mode == DepthMode::stationary, "Invalid depth group command");
-    decode_depth_group<true>(in, out, layout, count, op, mode == DepthMode::stationary);
+auto group_encoder(std::string_view revision) {
+    if (revision == depth_revision) return &encode_depth_group;
+    if (revision == ten_revision) return &encode_ten;
+    if (revision == word_revision) return &encode_group<16>;
+    return &encode_group<8>;
 }
 } // namespace
-std::string archive_info(const fs::path& input) {
-    Reader in(input, fs::file_size(input));
-    const auto h = read_header(in);
-    const auto& l = h.layout;
-    std::ostringstream result;
-    result << l.revision << " | " << l.width << "x" << l.height << " | " << l.name << " | " << h.frames
-           << (h.frames == 1 ? " frame" : " frames") << " | " << l.bytes() << " B/frame | time base " << h.num
-           << '/' << h.den << '\n';
-    return result.str();
-}
+
 std::string pixel_formats() {
     std::ostringstream list;
     const AVPixFmtDescriptor* desc = nullptr;
@@ -766,22 +530,20 @@ std::string pixel_formats() {
     }
     return list.str();
 }
+
 Result compress(const fs::path& input, const fs::path& output, const RawInput& raw, const std::atomic<bool>& cancel,
                 FrameDisplay* display) {
     Operation op(cancel, display);
     const auto capacity = processor_capacity();
-    VideoSource source(input, raw, capacity.threads);
+    // Let container decoding use one group share of the available CPUs.
+    VideoSource source(input, raw, capacity.threads / capacity.cores);
     Frame frame;
     require(source.next(frame), "Input contains no video frames");
     const auto& layout = *source.layout;
     Publication publication(output);
     auto& out = publication.out;
-    const auto revision = layout.revision;
-    const auto encode = revision == depth_revision  ? encode_depth_group
-                        : revision == ten_revision  ? encode_ten
-                        : revision == word_revision ? encode_group<16>
-                                                    : encode_group<8>;
-    out.write(revision.data(), revision.size());
+    const auto encode = group_encoder(layout.revision);
+    out.write(layout.wire_revision.data(), layout.wire_revision.size());
     number(out, 50, 1);
     number(out, layout.width);
     number(out, layout.height);
@@ -789,33 +551,52 @@ Result compress(const fs::path& input, const fs::path& output, const RawInput& r
     out.write(layout.name.data(), layout.name.size());
     number(out, source.timebase.num);
     number(out, source.timebase.den);
-    auto count_pos = out.tellp();
+    const auto count_pos = out.tellp();
     number(out, 0, 8);
     uint64_t frames = 0;
     MotionRows pool(capacity.threads);
+    // Completion frees a core immediately. Only publication requires input order.
+    std::counting_semaphore<> completed{0};
+    size_t waiting = 0;
     std::deque<std::future<EncodedGroup>> pending;
     std::vector<Frame> group;
-    group.reserve(frames_per_group);
     auto publish = [&] {
-        auto output = op.join(pending.front());
+        auto ready = op.join(pending.front());
         pending.pop_front();
-        output.publish(out);
+        ready.publish(out);
         op.poll();
     };
-    const unsigned group_limit = capacity.cores;
     auto submit = [&] {
-        pending.push_back(std::async(std::launch::async, encode, std::move(group), std::cref(layout),
-                                     std::ref(pool), std::ref(op)));
+        pending.push_back(std::async(std::launch::async, [&, batch = std::move(group)]() mutable {
+            struct Notify {
+                std::counting_semaphore<>& done;
+                ~Notify() { done.release(); }
+            } notify{completed};
+            auto coordinator = pool.budget.enter();
+            return encode(std::move(batch), layout, pool, op);
+        }));
         group.clear();
-        if (pending.size() == group_limit) publish();
-        group.reserve(frames_per_group);
+        // Keep the same physical-core limit on active groups. Backpressure
+        // the reader if a full wave of results is waiting behind a slow group.
+        if (pending.size() - waiting == capacity.cores) {
+            while (!completed.try_acquire_for(std::chrono::milliseconds(50))) op.poll();
+            ++waiting;
+        }
+        while (completed.try_acquire()) ++waiting;
+        while (waiting && (waiting >= capacity.cores ||
+               pending.front().wait_for(std::chrono::seconds(0)) == std::future_status::ready)) {
+            publish();
+            --waiting;
+        }
+        op.poll();
     };
     try {
         do {
+            if (group.empty()) group.reserve(frames_per_group);
             group.push_back(std::move(frame));
             ++frames;
             if (group.size() == frames_per_group) submit();
-            op.poll();
+            else op.poll();
         } while (source.next(frame));
         if (!group.empty()) submit();
         while (!pending.empty()) publish();
@@ -828,64 +609,5 @@ Result compress(const fs::path& input, const fs::path& output, const RawInput& r
     out.seekp(count_pos);
     number(out, frames, 8);
     return {frames, frames * frame_bytes, publication.finish()};
-}
-Result decompress(const fs::path& input, const fs::path& output, const std::atomic<bool>& cancel,
-                  FrameDisplay* display) {
-    Operation op(cancel, display);
-    const auto archive_bytes = fs::file_size(input);
-    Reader in(input, archive_bytes);
-    const auto header = read_header(in);
-    const auto& layout = header.layout;
-    const auto count = header.frames;
-    const auto revision = layout.revision;
-    const auto decode = revision == depth_revision  ? decode_scan
-                        : revision == ten_revision  ? decode_ten
-                        : revision == word_revision ? decode_video<16>
-                                                    : decode_video<8>;
-    const auto groups = read_index(in, archive_bytes, header, op);
-    const auto frame_bytes = layout.bytes();
-    const auto capacity = processor_capacity();
-    const size_t lanes = std::min<size_t>(groups.size(), capacity.cores);
-    const size_t helpers = std::min<size_t>(layout.planes.size() - 1, capacity.threads / lanes - 1);
-    Publication publication(output);
-    if (lanes > 1) publication.prepare_parallel_decode();
-    std::atomic<size_t> next{0};
-    auto decode_lane = [&] {
-        try {
-            Reader stream(input);
-            std::fstream dest(publication.staging_path(), std::ios::in | std::ios::out | std::ios::binary);
-            dest.exceptions(std::ios::failbit | std::ios::badbit);
-            while (!op.stop.load(std::memory_order_relaxed)) {
-                const auto g = next.fetch_add(1, std::memory_order_relaxed);
-                if (g >= groups.size()) break;
-                const uint64_t first = uint64_t(g) * frames_per_group;
-                const auto frames = std::min<uint64_t>(frames_per_group, count - first);
-                stream.open_group(groups[g].offset, groups[g].bytes, layout);
-                dest.seekp(std::streamoff(first * frame_bytes));
-                decode(stream, dest, layout, frames, op, helpers);
-                if (op.stop.load(std::memory_order_relaxed)) break;
-                require(!stream.left, "Group boundary mismatch");
-#if VHENG_SENSORS
-                require(dest.tellp() == std::streamoff((first + frames) * frame_bytes),
-                        "Decoded group length mismatch");
-#endif
-            }
-            dest.close();
-        } catch (...) {
-            op.stop.store(true, std::memory_order_relaxed);
-            throw;
-        }
-    };
-    std::vector<std::future<void>> jobs;
-    jobs.reserve(lanes);
-    try {
-        for (size_t i = 0; i < lanes; ++i) jobs.push_back(std::async(std::launch::async, decode_lane));
-        for (auto& job : jobs) op.join(job);
-        op.poll();
-    } catch (...) {
-        op.drain(jobs);
-        throw;
-    }
-    return {count, publication.finish(count * frame_bytes), archive_bytes};
 }
 } // namespace vheng50

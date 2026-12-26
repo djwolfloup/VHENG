@@ -40,7 +40,7 @@ inline size_t grid_estimate(int w, int h, std::span<const Vec> nodes = {}) {
         raw[9 * i / 8 + 1] = uint8_t(bits >> 8);
     }
     uLongf n = compressBound(raw.size());
-    Bytes packed(n);
+    OverwriteBuffer<uint8_t> packed(n);
     if (compress2(packed.data(), &n, raw.data(), raw.size(), 1) != Z_OK)
         throw std::runtime_error("Cannot estimate motion cost");
     return 1 + std::min<size_t>(n, raw.size());
@@ -118,7 +118,7 @@ template <class T> struct Interior {
         return sad * 32;
     }
 
-#if defined(__GNUC__) && defined(__x86_64__)
+#if VHENG_X86_SIMD
     __attribute__((target("avx2"))) static inline __m256i sparse(const T* p) noexcept {
         const auto row = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(p));
         if constexpr (sizeof(T) == 1) return _mm256_and_si256(row, _mm256_set1_epi32(255));
@@ -154,8 +154,8 @@ template <class T> struct Interior {
         });
     }
     static auto kernel() noexcept {
-#if defined(__GNUC__) && defined(__x86_64__)
-        if (simd::path != simd::Path::portable) return &match<avx2>;
+#if VHENG_X86_SIMD
+        if (simd::has_avx2()) return &match<avx2>;
 #endif
         return &match<portable>;
     }
@@ -165,7 +165,7 @@ template <class T> struct Interior {
 struct Grid {
     int nx, ny;
     std::vector<Vec> v;
-    Grid(int w, int h) : nx((w + pitch - 1) / pitch), ny((h + pitch - 1) / pitch), v(nx * ny) {}
+    Grid(int w, int h) : nx((w + pitch - 1) / pitch), ny((h + pitch - 1) / pitch) {}
     template <class Sample>
     void search_rows(std::span<const Sample> a, std::span<const Sample> target, int w, int h, int first,
                      int end) noexcept {
@@ -188,16 +188,16 @@ struct Grid {
         }
     }
     template <class Sample>
-    void search(const std::vector<Sample>& a, const std::vector<Sample>& target, int w, int h, MotionRows& pool) {
+    void search(const OverwriteBuffer<Sample>& a, const OverwriteBuffer<Sample>& target, int w, int h, MotionRows& pool) {
+        v.resize(size_t(nx) * ny);
         pool.run(ny, 1, [&](int first, int end) noexcept { search_rows<Sample>(a, target, w, h, first, end); });
     }
     // Within a motion-grid row segment the weighted displacement is linear in x.
     template <class Sample>
-    void warp_unit_row(const std::vector<Sample>& source, std::vector<Sample>& dest, int w, int h, int y,
-                       const int16_t* q5) const {
-        const int gy = y / pitch, ry = y % pitch;
+    void warp_unit_row(const OverwriteBuffer<Sample>& source, OverwriteBuffer<Sample>& dest, int w, int h, int y) const {
+        const int gy = y / pitch, gy1 = std::min(gy + 1, ny - 1), ry = y % pitch;
         for (int first = 0; first < w; first += pitch) {
-            const int gx = first / pitch, gx1 = std::min(gx + 1, nx - 1), gy1 = std::min(gy + 1, ny - 1);
+            const int gx = first / pitch, gx1 = std::min(gx + 1, nx - 1);
             auto tl = v[gy * nx + gx], tr = v[gy * nx + gx1], bl = v[gy1 * nx + gx], br = v[gy1 * nx + gx1];
             int lx = tl.x * (pitch - ry) + bl.x * ry, ly = tl.y * (pitch - ry) + bl.y * ry;
             int dx = tr.x * (pitch - ry) + br.x * ry - lx, dy = tr.y * (pitch - ry) + br.y * ry - ly;
@@ -208,8 +208,10 @@ struct Grid {
                 continue;
             }
             for (int x = first; x < end; ++x, sx += dx, sy += dy) {
-                int ax = std::clamp(x * 32 + q5[sx], 0, (w - 1) * 32);
-                int ay = std::clamp(y * 32 + q5[sy], 0, (h - 1) * 32);
+                // Convert the weighted grid offset to thirty-seconds of a pixel.
+                // C++20 signed right shift preserves the rounding of negative offsets.
+                const int ax = std::clamp(x * 32 + ((sx + 16) >> 5), 0, (w - 1) * 32);
+                const int ay = std::clamp(y * 32 + ((sy + 16) >> 5), 0, (h - 1) * 32);
                 int i = ax / 32, j = ay / 32, i1 = std::min(i + 1, w - 1), j1 = std::min(j + 1, h - 1);
                 int u = ax % 32, t = ay % 32;
                 int top = (32 - u) * int(source[j * w + i]) + u * int(source[j * w + i1]);
@@ -219,20 +221,12 @@ struct Grid {
         }
     }
     template <class Sample>
-    std::vector<Sample> warp(MotionRows& pool, const std::vector<Sample>& a, int w, int h) const {
-        std::vector<Sample> out(a.size());
-        // The reference is always one frame back. Round offsets toward minus infinity
-        // before the translated coordinate is clamped at the edge.
-        constexpr int bound = outer_x * pitch * pitch;
-        static constexpr auto offsets = [] {
-            std::array<int16_t, 2 * bound + 1> table{};
-            for (int n = -bound; n <= bound; ++n) table[n + bound] = int16_t((n + 16) >> 5);
-            return table;
-        }();
+    void warp(MotionRows& pool, const OverwriteBuffer<Sample>& a, int w, int h, OverwriteBuffer<Sample>& out) const {
+        // Every row is fully overwritten, including segments with zero displacement.
+        out.resize(a.size());
         pool.run(h, 16, [&](int first, int end) noexcept {
-            for (int y = first; y < end; ++y) warp_unit_row(a, out, w, h, y, offsets.data() + bound);
+            for (int y = first; y < end; ++y) warp_unit_row(a, out, w, h, y);
         });
-        return out;
     }
 };
 } // namespace spatial50

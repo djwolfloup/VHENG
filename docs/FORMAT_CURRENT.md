@@ -1,10 +1,8 @@
-# VHENG Format 50 · Stream and operating reference
+# VHENG · Stream specification
 
-**Format 50 RC6 · Windows x64 · User build F4364B7A · 18 December 2026**
+**Format 50 RC7 · Windows x64 · 25 December 2026**
 
-Executable SHA-256 `f4364b7adabfed52b9004fc61eae6ee3bc0a6655512bd833e106b642cc0dd6f8`
-
-Frame and sample indices start at zero. Packet sizes are in bytes. See the [technical manual](TECHNICAL-MANUAL.html) for validation, implementation details and measured results.
+Executable SHA-256 `2f37825fcc90b27c7b869ce8bdfd97efde49b44a6cadb991fdd98619c8ab5054`
 
 ## Contents
 
@@ -21,28 +19,30 @@ Frame and sample indices start at zero. Packet sizes are in bytes. See the [tech
 
 ## 1. Release identity and reconstruction contract
 
-The [RC6 verification report](RELEASE-NOTES.md) identifies the tested build and sample sets.
+**Archive compatibility.** Format 50 alone does not establish compatibility. RC7 checks the stream signature and named pixel format. Keep the matching decoder for older archives and verify restored samples before migrating. Use a fresh destination for each command.
 
-| Stream signature | Sample domain | Group options |
-|---|---|---|
-| **QB016** | Independently addressable 8-bit components or an 8-bit Bayer mosaic | Primary video motion, optional same-position maps on the other planes. |
-| **QQ016** | Addressable 10-bit components in 16-bit storage | Native video prediction with a group storage choice. |
-| **QD016** | gray16le or gray16be | Native scan motion or spatial and same-position palette ranks. |
-| **QW016** | Other addressable integer words through 16 bits | Full unsigned word prediction and video motion. |
-| **QS016** | Byte rows of bit-packed, indexed, floating-point, 32-bit and irregular layouts | Video prediction in storage coordinates. No numeric conversion. |
+The five-character codes printed by `--formats` identify internal layouts. `--info` reports the signature actually stored in an archive. The binary format byte is 50. Signature selection uses the first **coding plane** after layout mapping.
 
-**Reconstruction target.** Compare tightly packed raw input directly with restored bytes. For container or elementary-stream input, compare with the same decoder’s native output for the selected stream, frame order and orientation. Different source decoder versions can produce different native frames. The [input guide](FORMAT50-UPDATE.md) records the comparison for DNxHR.
+| Layout | Sample organization | One region | Four regions |
+|---|---|---|---|
+| QB016 | Addressable 8-bit samples | A108X | A408X |
+| QS016 | Opaque active bytes | A108X | A408X |
+| QQ016 | 10-bit samples in words | A110X | A410X |
+| QD016 | 16-bit grayscale | QD016 | X416Z |
+| QW016 | Other addressable integer words | QW016 | X4W16 |
+
+Width and height must both reach 32 samples for four regions. Verify the canonical pixel format as well as the signature. Two layouts can share a signature.
+
+**Reconstruction target.** Compare tightly packed raw input directly with restored bytes. For container or elementary-stream input, compare with the same decoder’s native output for the selected stream, frame order and orientation. Different source decoder versions can produce different native frames.
 
 The archive carries video timestamps and selected presentation fields. Decoding to a raw file emits picture data. Audio, subtitles, original container structure, arbitrary metadata and a display-rotation matrix are outside the reconstruction contract. A raw-file hash tests plane bytes. It cannot test timestamp or color-metadata preservation.
 
-Check version 50 and require that the stored canonical FFmpeg name and five-byte signature agree with the derived layout. The current reader rejects legacy byte-row interpretations of 10-bit planar YUV. QS016 has its own explicit meaning. It cannot override the inferred route for any named layout.
-
 ## 2. Building and operating VHENG
 
-Extract the Windows x64 runtime into one directory. Keep avcodec-62.dll, avformat-62.dll, avutil-60.dll and swresample-6.dll beside VHENG.exe. Run the executable without arguments for the interactive menu. The source package uses the MSYS2 UCRT64 C++ toolchain, zlib development files, nlohmann/json headers and the supplied FFmpeg SDK. The reference compiler is GCC 15.2.0.
+Extract the Windows x64 runtime into one directory. Keep avcodec-62.dll, avformat-62.dll, avutil-60.dll and swresample-6.dll beside VHENG.exe. Run the executable without arguments for the interactive menu. The source package uses the MSYS2 UCRT64 C++ toolchain, zlib development files, nlohmann/json headers and the supplied FFmpeg SDK. 
 
 ~~~powershell
-# In the extracted source directory
+# In a complete development checkout with the SDK and runtime DLLs
 .\Build.ps1 -CompileChecks                 # Build and test the review executable
 .\Build.ps1 -CompileChecks -Install        # Also replace the project-root executable
 .\VHENG.exe                               # Open the interactive menu
@@ -80,7 +80,7 @@ Here is a complete round trip for a 640 × 480 grayscale sequence.
 Get-FileHash 'depth.yuv','restored.yuv' -Algorithm SHA256
 ~~~
 
-Use the actual dimensions and rate of your sequence. Specify the exact format from `--formats`. Examples include yuv422p10le, p010le, gray16be and rgba. Check the headerless layout carefully. A wrong layout may still divide the file into an integral number of frames and pass a byte comparison. When building from an extracted source ZIP, run Build.ps1 from that directory. The bundled PowerShell checks pin the two-group demonstration to its complete demonstration archive hash. From the source root, run `python checks/range-check.py` to compare the range writer and reader with an independent arbitrary-precision integer implementation. This optional check uses Python 3 and the UCRT64 compiler.
+Check the source specification. A file can be divisible by a wrong frame size. Use `--version` for the release label and SHA-256 to identify the exact binary.
 
 ## 3. Ingest and upfront dispatch
 
@@ -89,6 +89,10 @@ For container input, FFmpeg opens the demuxer, reads stream information and sele
 For raw input the declared layout supplies the frame size. VHENG requires a positive integral frame count and reads tight native bytes directly. Timestamps start at zero with a duration of one and a time base equal to the reciprocal of the declared rate. Unspecified color properties and an unknown sample aspect ratio match the existing raw video contract.
 
 ### Storage and coding planes
+
+
+![A 4 by 4 luma patch and the samples in each corresponding chroma plane](figures/sampling.svg)
+
 
 The reader and writer derive a common layout from the FFmpeg format descriptor. The implementation uses av_image_fill_linesizes and av_image_fill_plane_sizes for active rows. Width and height are in 1–65,535. Each physical plane is limited to 512 MiB. Each decoded source plane must supply the required data and signed stride. The PAL8 palette occupies a separate 1,024-byte record. Alignment bytes beyond active rows are excluded.
 
@@ -105,6 +109,16 @@ In sections 4–8, the video terms luma and chroma refer to the first and subseq
 
 ## 4. Pipeline and ownership
 
+![Encoding and decoding pipeline](figures/pipeline.svg)
+
+Each group starts with a spatially coded frame and holds at most 48 frames. Its prediction references and probability counts remain local to the group. A video frame can use spatial prediction, the preceding frame at the same position or a displaced version of that frame. The encoder selects the mode and writes the decisions the reader needs.
+
+When both primary dimensions are at least 32 samples, the primary plane has four independent regions. Each starts with its own spatial boundary and carries its own probability counts to the next frame. The regions can all read the same completed reference. Secondary planes are separate tasks.
+
+![Regional task ownership for a two-worker group](figures/regions.svg)
+
+For 16-bit grayscale, a group can instead use a sorted table of up to 4,096 actual values. The decoder reconstructs the rank of each sample, then replaces each rank with its original value. Constant groups store one level. No intensity rounding or display transform is involved.
+
 The layout determines whether each frame owns byte planes or aligned 16-bit planes. Direct raw input fills these arrays. The source decoder copies or separates its active rows into the same representation. Workers take ownership of the plane they process. Native scan selection reads the words directly. An accepted palette replaces those words with ranks in place. Native ten-bit coding combines blocks of up to 32 aligned words with bitwise OR to detect upper bits. If the result exceeds 1,023, the encoder separates the upper six bits of each word in the block, preserving its low ten bits for prediction. A shifted group converts one plane at a time. On output, inverse alignment, channel interleaving and restoration of storage bits or palette levels share a physical-plane buffer.
 
 
@@ -114,10 +128,10 @@ The layout determines whether each frame owns byte planes or aligned 16-bit plan
 | Admit | Collect up to 48 frames in file order. | Each runnable group owns its references, adaptive models and output packets. |
 | Classify | Check grayscale palette eligibility or classify ten-bit storage where applicable. | The group determines how subsequent frame prefixes and packet roles are interpreted. |
 | Predict | Select a reference and tile map where the layout supports motion. A palette group selects one rank predictor after its spatial opening frame. | Selected instructions and any required warped reference. |
-| Emit values | Walk native planes in causal raster order. Emit zero decisions and nonzero error symbols. | Separate arithmetic packets for each plane and frame. |
+| Emit values | Walk native planes in causal raster order. Emit zero decisions and nonzero error symbols. | One zero/error packet pair per region or secondary plane per frame. |
 | Publish | Measure completed packet lengths, write the group envelope, then write the packet spans in prescribed order. | Group extent can be indexed by the reader without decoding its pixels. |
 
-References, probability counts and raster history have different lifetimes. References and probabilities carry within one group. Row histories restart for each plane image. Arithmetic intervals restart at each packet. Frames 0–47 therefore share learning, while frame 48 can start independently. Worker completion order has no effect on the order of published groups.
+References, probability counts and raster history have different lifetimes. References and probabilities carry within one group. Row histories restart for each region or secondary plane image. Arithmetic intervals restart at each packet. Frames 0–47 therefore share learning, while frame 48 can start independently. Worker completion order has no effect on the order of published groups.
 
 ### State lifetimes
 
@@ -126,9 +140,15 @@ References, probability counts and raster history have different lifetimes. Refe
 | Process layout and codec dispatch | Fixed after the input layout or archive header is validated. |
 | Previous native planes | Replaced after the current frame finishes. No reference crosses a group boundary. |
 | Probability counts | Updated in symbol order within a group. A new group starts from defined priors. |
-| Error neighbours and raster scratch | Logical history resets at each plane image. Dimensioned storage can be reused. |
+| Error neighbours and raster scratch | Logical history resets at each region or secondary plane image. Dimensioned storage can be reused. |
 | Probability interval | Independent per packet. Termination belongs to that packet. |
 | Group output | Retained until earlier groups have been published. |
+
+### Regional geometry
+
+For a split primary plane compute x = 16 × floor((width + 16) / 32) and y = 16 × floor((height + 16) / 32). This places both cuts on 16-sample boundaries. Region order is top left, top right, bottom left, bottom right. Right and bottom extents absorb partial tiles. For a 1920 × 1080 plane the four rectangles have widths of 960, with heights 544 and 536. A smaller unsplit plane has one full-size rectangle. The stream stores no cut coordinates.
+
+Spatial neighbourhoods use region-local coordinates. Reset the running error history at the start of a row and column histories at the start of each region image. Preserve probability models between frames within each group. Motion positions and the first-plane tile map use absolute plane coordinates.
 
 ## 5. Video motion search and tile selection
 
@@ -163,6 +183,8 @@ The luma tile map covers 16 × 16 native pixels per tile, with partial tiles at 
 
 **Coarse cost implementation.** The encoder loads 16 interior samples per row in one AVX-512 operation or two groups of eight for AVX2, widening to signed 32-bit lanes for prediction. The portable implementation uses the same fixed-width row. All implementations preserve the table indices, per-row cutoff and tie behaviour above. The top and left tile bands and incomplete widths keep the scalar edge rules. The selected instruction set has no stream field.
 
+**Direct3D 11.** An eligible multi-frame video session attempts to create a hardware scoring lane. Two typed sample buffers alternate as current and previous. The first submission supplies the reference. A 16 × 16 shader group calculates spatial and stationary scores per tile, with the video early rejection limit. CPU grid search overlaps submission. The readback contains pairs of scores. The CPU still chooses motion, refines tiles, prices maps and writes packets. An unavailable lane falls back to CPU scoring. The dedicated grayscale path uses CPU selection. The decoder has no GPU scoring dependency. The recorded user runs did not log device utilization.
+
 **Map vocabulary.** Tag 0 sends one literal bit per tile. Tags 1–7 encode alternating row runs with Rice parameter k=tag−1. Each row starts with its first bit value. Length minus one has a bound derived from the remaining columns. At maximum quotient the stop bit is inferred, and the remaining range determines the suffix width. The encoder prices all seven parameters. Literal wins an equal-length tie, and among winning run forms the first strictly shortest one survives. Padding must be zero.
 
 Detailed tile and reference pricing uses pooled first-plane probabilities. The encoder keeps these estimates separate from the probability subdivisions used for final coding. In particular, the tile estimate uses native zero gradients and horizontal and vertical activity. Final coding uses compensated gradients in temporal interiors, the four immediate flag combinations and the video activity bands described in section 8. Both pricing and emission use the compensated sign key on temporal interiors. They train distinct sign counts. The decoder follows the transmitted instructions without repeating the reference search or tile pricing.
@@ -189,9 +211,9 @@ Each field starts a new byte range packet and two independent banks of equal-odd
 
 ### Video frame commands
 
-For video signatures QB016, QQ016, QW016 and QS016 each frame starts with one command byte. At group entry it must be exactly 128. On later frames bit 7 is clear. Bits 0–2 select luma mode 0, 5 or 6. Values 1–4 and 7 are invalid. Bit 3 indicates a map for plane 1, bit 4 for plane 2 and bit 5 for plane 3 if present. A bit naming an absent plane is invalid. Bit 6 is reserved and must be zero.
+For video layouts QB016, QQ016, QW016 and QS016 each frame starts with one command byte. At group entry it must be exactly 128. On later frames bit 7 is clear. Bits 0–2 select luma mode 0, 5 or 6. Values 1–4 and 7 are invalid. Bit 3 indicates a map for plane 1, bit 4 for plane 2 and bit 5 for plane 3 if present. A bit naming an absent plane is invalid. Bit 6 is reserved and must be zero.
 
-After the command and frame metadata, read the vector field for mode 6 only. Read a first-plane map in modes 5 and 6. Then read each indicated secondary map in ascending plane order. Each field and map has a four-byte little-endian length. Value packets follow in plane order. For example, a three-plane frame with command 29 uses luma mode 5, no field, and three maps. Command 30 adds a luma field before those maps. Neither command changes the stored dimensions or sample precision.
+After the command and frame metadata, read the vector field for mode 6 only. Read a first-plane map in modes 5 and 6. Then read each indicated secondary map in ascending plane order. Each field and map has a four-byte little-endian length. Value packets follow in task order (section 9). For example, a three-plane frame with command 29 uses luma mode 5, no field, and three maps. Command 30 adds a luma field before those maps. Neither command changes the stored dimensions or sample precision.
 
 ## 6. Native-word prediction and storage
 
@@ -201,11 +223,11 @@ After the command and frame metadata, read the vector field for mode 6 only. Rea
 
 **Precision at group entry.** For all QQ016 formats, test all normalized words across all planes for membership in the set 0, 4, 8, …, 1,020. Stop on the first word with any bit from mask 0xFC03 set. If all qualify, signal storage mode 2 and use the byte video routine on words divided by four. Every prediction and history uses those byte values. The decoder multiplies by four only for native output. No rounding occurs. Any set low bit or upper storage bit disqualifies the entire group. If the group fails this test, use the ten-bit routine with base mode 0 for clean storage or base mode 1 when upper bits must be recorded. Adding the gradient flag produces byte 4 or 5 respectively.
 
-**Group gradient scale.** For a native ten-bit group, encode the opening luma plane at the ordinary and four-level gradient scales. Compare the combined zero and nonzero packet lengths. A strict saving selects the four-level scale and retains its probability history. Otherwise retain the ordinary result. Bit 2 of the storage byte signals the winning scale. The bit affects only the luma gradient and activity classes. All sample values and errors retain their full precision. Shifted-byte groups skip this comparison.
+**Group gradient scale.** For a native ten-bit group, encode the opening primary regions at the ordinary and four-level gradient scales. Compare the combined zero and nonzero packet lengths. A strict saving selects the four-level scale and retains its probability history. Otherwise retain the ordinary result. Bit 2 of the storage byte signals the winning scale. The bit affects only the luma gradient and activity classes. All sample values and errors retain their full precision. Shifted-byte groups skip this comparison.
 
 **Native depth.** The opening command is 128 for native words, 192 for spatial ranks or 193 for same-position ranks. Later native frames carry command 0 for spatial or 2 for quarter-pixel prediction on selected tiles. Command 2 carries a length-prefixed vector packet and then a length-prefixed tile map after the metadata. Palette continuations follow the opening command and omit the command byte.
 
-On temporal tiles add the median of causal reference differences to the selected reference and clamp to the native sample range. Each plane carries a zero packet followed by an error packet. A ten-bit group with nonzero upper bits has a third packet per plane, either empty or one byte per sample in raster order. Each byte is in 0–63. Restore these upper bits after reconstructing the ten-bit values.
+On temporal tiles add the median of causal reference differences to the selected reference and clamp to the native sample range. Each region or secondary plane carries a zero packet followed by an error packet. A ten-bit group with nonzero upper bits has one additional packet per plane, either empty or one byte per sample in raster order. Each byte is in 0–63. Restore these upper bits after reconstructing the ten-bit values.
 
 For a ten-bit example, storage word 0x8401 contains native prediction value 1 and upper-six-bit value 33. A plane with nonzero upper bits stores that upper value along with those for its other samples. Restoration computes `sample | (upper << 10)`. A completely clean group omits the padding role for every plane and frame.
 
@@ -237,7 +259,7 @@ Each QD016 group starts with an independent reference and probability history. T
 
 ### Table and prediction
 
-For both palette commands, a four-byte little-endian byte count and a table follow the opening frame metadata. The table contains 1–4,096 strictly increasing 16-bit levels, stored as canonical little-endian base-128 differences starting from zero. Only the first difference may be zero. The decoder rejects empty tables, overflow, invalid differences and any rank outside the table. Command 193 requires at least two frames and two levels. Palette continuations carry no frame command, motion vector or tile map. Frame metadata and both value packets retain the group framing rules.
+For both palette commands, a four-byte little-endian byte count and a table follow the opening frame metadata. The table contains 1–4,096 strictly increasing 16-bit levels, stored as canonical little-endian base-128 differences starting from zero. Only the first difference may be zero. The decoder rejects empty tables, overflow, invalid differences and any rank outside the table. Command 193 requires at least two frames and two levels. Palette continuations carry no frame command, motion vector or tile map. Frame metadata and each regional packet pair retain the group framing rules.
 
 The rank of a sample is its zero-based position in the sorted table. The highest legal prediction is the last rank. Command 192 and the opener of 193 use the spatial median on ranks. With one level, every rank is zero.
 
@@ -255,16 +277,13 @@ If same-position ranks win against spatial ranks, two safeguards apply. On chang
 
 Otherwise choose the cheaper palette method when its estimate plus the table is below the native estimate. For estimates at most 1% above or equal to native, the palette can still win if at least 16 sampled non-opening tiles express a preference and at most one in 32 of those votes disagrees with the selected palette predictor. The remaining groups use native coding. The estimate requires no competing complete encodes.
 
-For example, native levels 0, 1000 and 1005 become ranks 0, 1 and 2. Predicting rank 1 for a sample of rank 2 produces error +1. Decoding that error restores rank 2, then the table returns exactly 1005. A group with 457 levels has a maximum coded rank of 456. Increasing the reader ceiling to 4,096 leaves that group’s prediction and error bounds at 456.
-
 ### Index example
 
 For sorted levels [0, 1000, 1002, 4095], the transmitted deltas are [0, 1000, 2, 3093]. An input row [1002, 1000, 1002] becomes [2, 1, 2] with upper bound three. Summing the deltas and indexing that table recovers each original word. In the extreme case of one level, the table determines every sample. A group with 457 levels uses the interval 0–456 even though the admission ceiling is 4,096.
 
 ## 8. Raster prediction, zero decisions and nonzero errors
 
-Only first-plane video encoding keeps the additional pooled probabilities that price later tiles. The asynchronous luma writer, synchronous plane writer and reader use one bounded magnitude and sign implementation. The range writer appends bytes directly to its packet and resolves each pending carry before releasing the corresponding run. A row of prior error flags, sign and size classes is reset for each plane image and its allocation is reused within a group. Empty error batches require no worker submission.
-
+The encoder can queue nonzero errors for a helper while the calling thread emits zero decisions. Both preserve raster order in each region. Only the encoder needs separate price histories for future tile choices. The last frame in a group has no subsequent tile selection. Its value coding still updates the transmitted model normally.
 
 Let L, T, D and R denote reconstructed left, above, upper-left and above-right samples. The interior spatial predictor is clamp(L+T−D, min(L,T), max(L,T)). At the top edge use left, at the left edge use above, and at the top-left corner use zero. An unavailable above-right sample at the right boundary uses above for the gradient calculation.
 
@@ -289,13 +308,17 @@ Restore the difference sign on each class to obtain q1, q2 and q3. The signed ke
 
 Let Lm and Tm indicate a miss at left and above. Let F = 2Tm + Lm. Missing history entries are zero. D2 counts misses at upper-left and upper-right. D4 adds the two-left and two-above positions. The horizontal activity test compares left against two-left. The vertical test compares above against two-above. Both use an absolute difference of at least four native levels, or sixteen for scaled ten-bit luma. Unavailable comparisons give zero, except on the second row where the vertical test uses above-right and above when both exist.
 
-- The ordinary first-plane activity is twice horizontal plus vertical. When F is zero, use twice vertical plus column parity instead. Palette groups always use twice the indicator for a predicted rank of zero plus the indicator for two equal preceding ranks in the row.
-- The first-plane base index is ((coarse key + 207 × activity) × 4 + F) × 5 + D4.
-- The other planes use ((abs(K) × 4 + 2 × row parity + column parity) × 4 + F) × 3 + D2. Each plane has independent probabilities.
+### Selecting the zero probability
+
+For 8-bit and 10-bit primary coding, define B = column parity when F = 0, otherwise F + 1. The zero row is (5 × zero key + B) × 5 + D4. This gives 5,175 base rows with three probability slots each. It removes the horizontal and vertical activity classification from the actual primary zero decision. The encoder's separate tile estimate can still use activity.
+
+For 16-bit primary coding, activity is twice horizontal plus vertical, except when F = 0, where it is twice vertical plus column parity. For palette groups substitute twice the indicator for predicted rank zero plus the indicator that both preceding ranks exist and are equal. The index is ((zero key + 207 × activity) × 4 + F) × 5 + D4. Use a single probability there.
+
+On secondary planes let position = 4 × abs(K) + 2 × row parity + column parity. For 8-bit and 10-bit data the compact row is 9 × position + 2 × F + band, and slot D2 selects the probability. Only F = 0 can have a zero population, so the other three flag pairs need two rows each. Wide secondary data uses (4 × position + F) × 3 + D2.
 
 ### Recent misses in video planes
 
-The byte and ten-bit paths retain the hit or miss outcomes for up to eight preceding samples on the current row and eight earlier samples in the same column. One byte per column and one running byte for the current row suffice. Read the column before shifting in the next outcome. Reset the running byte at the left edge and the histories at each new plane image.
+The byte and ten-bit paths retain the hit or miss outcomes for up to eight preceding samples on the current row and eight earlier samples in the same column. One byte per column and one running byte for the current row suffice. Read the column before shifting in the next outcome. Reset the running byte at the left edge and the histories at each new region or secondary plane image.
 
 Let A be the number of misses across those two histories. On the first plane, calculate S = A − D4 − 2(Lm + Tm). This discounts positions the base context already distinguishes. Use the following bands within each base context.
 
@@ -316,7 +339,7 @@ For prediction P and inclusive ceiling U, the negative and positive room are P a
 | First plane, T = 4 | Larger left/above error class. |
 | First plane, T ≥ 8, and every threshold on other planes | One of three classes for the larger absolute neighbour error N, namely N < T, T ≤ N < 2T, or N ≥ 2T. |
 
-The early classes are 0, 1, 2–3 and ≥4. Each column stores the bit width of the absolute prediction error. This makes both the early classes and the later threshold comparisons available from the same row. The first-plane decoder uses the main slots for the quieter spatial case. The video writer maintains separate coding slots while continuing to update pooled probabilities for detailed tile pricing. Depth selection uses its own deterministic tile score.
+The early classes are 0, 1, 2–3 and ≥4. Each column stores the bit width of the absolute prediction error. This makes both the early classes and the later threshold comparisons available from the same row. The video writer maintains separate coding slots while continuing to update pooled probabilities for detailed tile pricing. Depth selection uses its own deterministic tile score.
 
 After the last threshold, start at 2^e. Visit suffix weights from 2^(e−1) down to one. Skip a weight if adding it to the current partial value would exceed M. Otherwise read one bit from the absolute-key and suffix-position bank. A set bit adds the weight. For example, if M = 5 and the magnitude has reached four, the weight two is impossible. Only the last bit separates four from five.
 
@@ -324,27 +347,25 @@ After the last threshold, start at 2^e. Visit suffix weights from 2^(e−1) down
 
 Infer the sign when the magnitude fits on only one side of P. Otherwise use a sign context with the current absolute key and order. Write l and t for the signs of the reconstructed left and above errors, each in {−1, 0, +1}. Define direction as −1 for negative K and +1 otherwise. The sign slot is 4 + direction × (l + 3t). These nine slots distinguish the two neighbours independently and share mirrored gradient situations.
 
-The label is one when the actual error is negative, inverted if the expected direction is negative. On the first plane, two matching nonzero neighbour signs establish that direction. In every other case use the gradient direction. A spatial first-plane interior with L = T, D different from L and P = L uses the fitted odds from TieOdds.hpp for orders below eight. The index is 2 × (8 × abs(K) + e) plus the indicator for matching nonzero signs. With odds W, underlying counts z and o give the temporary zero count round(1023 × 65536z / (65536z + Wo)), clamped to 1–1022. The other count completes the total of 1,023. Unity odds use the original pair directly. Only the underlying pair keeps the observed label for subsequent samples.
+The label is one when the actual error is negative, inverted if the expected direction is negative. On the first plane, two matching nonzero neighbour signs establish that direction. In every other case use the gradient direction. A spatial first-plane interior with L = T, D different from L and P = L uses the fitted odds from TieOdds.hpp for orders below eight. The index is 2 × (8 × abs(K) + e) plus the indicator for matching nonzero signs. With odds W, underlying counts z and o give the temporary zero count round(1023 × 65536z / (65536z + Wo)), clamped to 1–1022. The other count completes the total of 1,023. Only the underlying pair keeps the observed label for subsequent samples.
 
-### RC6 decoder implementation
+### Reconstruction order
 
-The first plane of 8-bit and 10-bit video uses one lookup for the two diagonal gradient contributions. Each entry contains the weighted diagonal term for the error key and the corresponding term for the zero key. Both keys reuse the axial terms. Border contexts and the causal neighbourhood are unchanged.
-
-For a known nonzero video luma error, the first magnitude decision distinguishes one from at least two. An error of magnitude one proceeds to the existing sign rule. A larger error resumes the exponent loop at the second decision. This preserves the sample bound, probability update sequence and packet order. Native 16-bit and palette decoding retain their bounded magnitude loop.
+The primary byte and ten-bit reader obtains both diagonal terms in one gradient lookup. It can resolve the zero decision before evaluating the median. Palette activity depends on the predicted rank, so this ordering does not apply there. On a miss the reader takes one bank reference for the magnitude and sign. It tests the first two thresholds directly and calls the separate primary tail for orders two and higher. Secondary decoding keeps this tail inline. Suffix probabilities use absolute bit positions. When only one sign fits, the reader consumes no sign decision. It commits the updated hit history, sign and error width to the column before proceeding.
 
 ### Starting probabilities and updates
 
-Each component begins a group with independent integer count pairs. Priors.hpp supplies packed high-nibble zero counts and low-nibble one counts. The zero banks come first, then exponent, suffix and sign priors for orders 0–7 per key, then the first-plane early-magnitude priors. Higher orders begin at 1 and 1. The two matching-sign slots 0 and 8 on the first plane start from the shared-sign priors. All three later magnitude bands begin from the same exponent prior for their key and order. Busy and quiet first-decision histories have identical starts. Zero bands inherit the same base prior.
+Each region and secondary plane begins a group with independent integer count pairs. Priors.hpp supplies packed high-nibble zero counts and low-nibble one counts. The zero banks come first, then exponent, suffix and sign priors for orders 0–7 per key, then the first-plane early-magnitude priors. Higher orders begin at 1 and 1. The two matching-sign slots 0 and 8 on the first plane start from the shared-sign priors. All three later magnitude bands begin from the same exponent prior for their key and order. Busy and quiet first-decision histories have identical starts. Zero bands inherit the same base prior.
 
-For first-plane zero indices with F = 0, initialize the two parity cases from the same odds. Combine the two original horizontal cases at the specified vertical activity. Round the resulting zero frequency to a total of 16, limiting the zero count to 1–15. All other initial base counts are taken directly from the tables. The exact integer expressions are in detail/spatial/Values.hpp.
+For F = 0, pool the original horizontal cases at the same vertical activity and round their combined zero share to a strength of 16, clamped to 1–15 zeros. For multiregion video the immutable starting rows receive the overrides in `ZeroStart.inc`. For the compact primary model, pool the activities matching the selected parity when F = 0, or all four activities otherwise. For each slot take the rounded mean total and multiply by the aggregate zero share, then round and clamp to keep both counts positive. See `ValueContext.hpp` for the integer definitions.
 
 For each coded decision increment the selected count. At a total of 1,024, replace each count c by floor((c+1)/2). First-plane hit decisions and the first two magnitude thresholds on any plane shorten at 256 using the same rounding. Suffix and sign counts use the ordinary limit. Probability histories persist across frames within the group. Range state restarts with each packet.
 
-RC6 stores the zero count Z and total N in two unsigned 16-bit fields. The one count is N − Z. For decoded bit b, first compute N′ = N + 1 and Z′ = Z + (1 − b) in wide arithmetic. When the threshold is reached, both original counts must round up independently. The equivalent total is floor(N′ / 2) + ((Z′ OR N′) AND 1). Compute that total before replacing Z′ with floor((Z′ + 1) / 2).
+Each probability occupies four bytes. The low 16 bits hold the zero count Z and the high 16 bits hold the total N on little-endian x64. Primary decoding updates these fields separately. Secondary decoding adds 0x10001 for zero or 0x10000 for one and performs rescaling separately when needed. The count bounds prevent a carry between fields. Both implement the same update. No transition table is transmitted.
 
 ### Byte range coding and termination
 
-The RC6 decoder inlines the arithmetic decision. It selects the lower or upper interval with an unsigned mask derived from the comparison. The interval arithmetic, bounded input cursor and termination checks are unchanged.
+The decoder selects its interval with an unsigned mask. If normalization is required it consumes one or two bytes with a bounds check. A probability no smaller than 1/1,024 and the normalized width guarantee that two bytes suffice.
 
 Use a 32-bit width initially 4,294,967,295 and a 64-bit low accumulator initially zero. Before a decision the width is at least 2^24. The exact split is floor(width × Z / N). Both directions compute this quotient with an upward-rounded 64-bit reciprocal and a double-width product. Both outcomes have positive width. The implementation is in VHENG_Entropy.hpp and IntervalSplit.hpp.
 
@@ -371,40 +392,32 @@ At end of packet advance five more times to resolve the low endpoint. An empty d
 
 Each group begins with an unsigned little-endian eight-byte count of the bytes following that count through the end of this group. The number of groups is ceiling(frame count / 48). Only the final group can be short. No end marker follows the final group.
 
-QQ016 group bodies start with a storage byte. Bits 0–1 specify clean native storage (0), native storage with upper-bit roles (1) or shifted bytes (2). Bit 2 selects scaled luma gradients in native groups only. Exactly 0, 1, 2, 4 and 5 are legal. QB016, QD016, QW016 and QS016 start directly with length-width selectors. Each role gets two bits, least-significant role first. A role identifies the plane and packet type. Its code specifies the smallest byte width of its largest packet minus one. Widths range from one through four bytes. Unused high selector bits must be zero. The last packet in each group fills the remaining bytes. Other packets carry little-endian lengths of the selected width. Vectors, maps and palette declarations use separate four-byte lengths.
+### Packet roles and lengths
 
-Frame headers receive their fields and tile maps directly. The writer retains completed packets, measures them and publishes each group in order. Padding slots are allocated only on the first actual upper-bit payload in a group. A group has at most twelve value packet roles, including any upper-bit packets. The application writes little-endian integer fields at the specified widths. The range coder uses its own byte order as described in section 8.
+A QQ016 group body begins with its storage byte (section 6). The other layouts begin directly with width selectors. Define P as the number of coding planes, R as 1 or 4 primary regions, and T = R + P − 1 tasks. First visit primary regions in raster order, then secondary planes in ascending order. Each task contributes a zero packet followed by a nonzero packet. For groups with upper-bit storage, the last task of each plane contributes one additional padding role immediately after its pair.
+
+There are 2T roles without padding or 2T + P with padding. The maximum is 18. Pack four two-bit selectors per byte, least-significant first. The selector plus one specifies a one-to-four-byte little-endian length field for that role. Unused selector bits are zero. All frames in a group share these widths. The final role of the final frame consumes the group remainder without a length prefix. Map, vector and palette payloads use separate four-byte lengths.
+
+For ordinary split planar YUV, P = 3 and R = 4. Six tasks give twelve roles in three selector bytes. If a native ten-bit group needs upper bits, there are fifteen roles and four selector bytes. The primary padding follows the bottom-right error packet. For split grayscale, four tasks give eight roles in two selector bytes.
 
 One metadata selector byte immediately follows the opening command of each group. Mode 0 supplies a literal 48-byte record for every frame, including frames with an inferred command. Mode 1 supplies the opening record alone. Later frames inherit duration and all eight metadata words and add duration to the previous signed timestamp. Overflow is invalid. The encoder checks all fields across the complete group before selecting mode 1.
 
 The 48-byte metadata record contains signed 64-bit timestamp and duration, followed by eight 32-bit fields covering color range, color primaries, transfer characteristic, matrix, chroma location, sample-aspect numerator and denominator, and interlace flags. In a palette continuation, there is no intervening command byte, so a literal metadata record begins immediately at the frame boundary.
 
-**Worked packet layout.** A clean three-plane ten-bit group has six roles in the order Y zero, Y error, Cb zero, Cb error, Cr zero, Cr error. It uses two selector bytes at the group start. With storage mode 1 there are nine roles and three selector bytes, with a padding role directly after the error packet of each plane. A clean plane inside such a group still has an empty padding role. Only the final role of the final frame derives its length from the group boundary. A reader that omits every clean plane’s length would lose alignment.
+### Indexing example
 
-### Group extent example
-
-The first group starts at offset 31 + N, where N is the pixel format name length in bytes. For `yuv420p10le` the length is 11, so the first group’s length field starts at offset 42. If its unsigned value is S, the next group begins at offset 50 + S. The reader first bounds S against the file extent. Each ordinary packet consumes part of that bounded interval. The final value packet receives the remainder. In a 49-frame stream the procedure then repeats for a single opening frame.
+The first group length starts at byte 31 + N, where N is the pixel format name length. If its value is B, the body starts eight bytes later and the next length is at 39 + N + B. The reader checks every span against the remaining input, derives the final population from the total frame count and rejects trailing bytes. Seeking to a group needs no earlier history. Decoding a later frame inside that group requires its predecessors.
 
 ## 10. Parallel reconstruction, throughput and memory
 
-The reader indexes each group by its starting offset and byte length, two eight-byte fields in memory. For zero-based group g, the first frame is 48 × g and the population is min(48, frame count − 48 × g). The reader derives the offset from the initial file size and remaining bytes and validates lengths before seeking. Each lane writes to its assigned output range. Both builds require packet and group exhaustion, successful writes, all expected frames and a closed file size of exactly frame count times native bytes per frame. A detected error or cancellation discards the staged output.
+The reader assigns L = min(group count, eligible physical cores) group lanes. With H available logical processors, a lane uses min(task count, floor(H / L)) participants including its coordinator. The helper team persists for the group. Participant p processes tasks p, p + team size and so on. With eight active lanes and sixteen logical processors the two participants in each lane retain their respective columns. Fewer groups can expose more participants per group. This policy also applies to single-plane grayscale.
 
-The developer build adds independent input and output position checks, a tile size comparison, a check on the internally selected packet role, and a consistency check on bounded sample reconstruction. These checks have no role in the archive syntax. See [the build and validation notes](FORMAT50-UPDATE.md#developer-build).
+A lane reads packet lengths and prepares its destinations before workers borrow them. The motion reader restores each selected vector, validates its bounds and immediately interpolates the displaced tile using the immutable reference. It retains the neighbouring vector history required by later tiles. The workers complete the frame before the reader publishes the next reference. Independent regions do not permit arbitrary jumps across frames.
 
-The group limit is the smaller of the archive's group count and the count of eligible physical cores reported by Windows. Hardware threads on the same core share one group slot. Performance and efficiency cores both contribute. Plane helpers use remaining logical processor capacity within this budget. If topology cannot be queried, decoding uses one lane.
+The encoder allocates group coordinators against physical capacity and shares a logical-worker budget for nested work. Unavailable secondary jobs can run inline. The coordinator offers deferred secondary work again after submitting the first primary error batch. The two-buffer error helper consumes ordered batches across primary regions. The last batch for a region completes its own stream pair. No CPU count is stored in the archive.
 
-Both writer and reader use physical cores as the group budget. Eight eligible cores with sixteen hardware threads can run eight groups when enough groups exist. A 96-frame input supplies only two. Helpers can process motion bands, independent planes and ordered luma error symbols. The video error helper uses two bounded buffers. A single adaptive stream still consumes its symbols in order. Each luma buffer covers at most eight rows of miss records. At six bytes each for byte samples and eight bytes each for word samples, the maximum logical payload in both buffers together is 96 or 128 times the plane width in bytes, respectively. Each record carries the gradient context, magnitude, legal limit, packed neighbour order and sign slot, and flags. The helper consumes records in order and drains before packet termination.
+**Output.** Each decoder lane writes to the offset determined by its first frame and the active bytes per frame. On supporting Windows volumes, parallel output uses temporary sparse allocation. For outputs of at least 128 MiB, a shared byte counter requests coordinated flushing at 128 MiB intervals. A large frame triggers at most one request per completion. The reader clears and verifies sparse status before publishing. When sparse allocation is unavailable the writer uses regular allocation. Output size and storage throughput remain important for large raw files.
 
-For even-sized eight-bit 4:2:0, native input occupies 1.5 × width × height bytes per frame. A full 48-frame group is about 142 MiB at 1080p or 2.22 GiB at 7680×4320. Ten-bit 4:2:0 doubles this byte inventory at the same size. References, warp buffers, model state and unpublished packets add to the live working set. These calculations describe native input capacity. Measure process memory independently.
-
-Indexing validates the group extent. Packet reconstruction additionally checks role lengths, legal commands and references, bounded symbols, palette deltas and upper storage bits. A successful parse cannot detect every possible change to otherwise legal image data. Compare native hashes for an integrity or reproducibility test.
- 
-### Scheduling and publication
-
-The encoder collects frames in source order and moves complete groups into independent tasks. Reaching the group limit causes it to publish the oldest pending result before admitting another group. End of input triggers the last partial group and drains the queue in order. Until publication, later results may retain their compressed packets.
-
-Windows CPU sets and process restrictions determine the eligible physical core count. In decoding, let G be the number of groups, C the eligible physical cores and T the logical processors reported for the process. The reader uses L = min(G, C) group lanes. Each lane can use min(plane count − 1, floor(T / L) − 1) additional plane workers. A single-plane image therefore needs no plane workers.
-
-Encoding can overlap secondary planes with the first plane. For H logical processors available to the process according to Windows, the motion band pool is enabled above six and can use H − 6 workers. A borrowing task can claim an unused reserved role and process still-unclaimed bands until the six-role allowance is occupied. Jobs drain before their inputs are recycled. The physical-core limit controls groups. The source decoder receives H divided by four, rounded down and limited to 1–16 threads. One capacity reading at operation entry supplies the decoder, group and motion limits. The source decoder, motion workers, plane tasks and luma helper have distinct lifetimes.
+For even-sized 8-bit 4:2:0 a frame uses 1.5 × width × height bytes. At 7680 × 4320 that is 49,766,400 bytes per frame. Current, reference and warped buffers, packets and group concurrency all affect peak memory. On 16-bit grayscale, the spatial palette reader can expand indices in place. Stationary palettes retain the current rank plane and reuse the prior plane for output. AVX2 validates blocks of ranks before expansion.
 
 The command-line application refuses an existing output. It writes a temporary file beside the intended destination and publishes a completed result. Leave enough storage for the output, including a complete raw sequence on restore. On error, inspect the return code and diagnostic before retrying with an unused destination.

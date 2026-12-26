@@ -7,6 +7,15 @@ struct ScoredTiles {
     Bytes map;
     int64_t gain = 0;
     std::vector<unsigned> close{};
+
+    template<bool primary> void consider(unsigned id, int pixels, int gain) {
+        if constexpr (primary)
+            if (gain >= 16 * pixels && gain <= 64 * pixels) close.push_back(id);
+        if (gain > 32 * pixels) {
+            map[id / 8] |= 1u << (id % 8);
+            this->gain += gain;
+        }
+    }
 };
 
 namespace coarse {
@@ -45,8 +54,8 @@ template <unsigned depth> struct Tile {
                     pred = median(get(i - 1), get(i - stride), get(i - stride - 1));
                 } else {
                     const int u = x0 + x, v = y0 + y;
-                    pred = predict(u, v, u ? get(i - 1) : 0, v ? get(i - stride) : 0,
-                                   u && v ? get(i - stride - 1) : 0);
+                    pred = median(u ? get(i - 1) : 0, v ? get(i - stride) : 0,
+                            u && v ? get(i - stride - 1) : 0);
                 }
                 if constexpr (temporal) pred = std::clamp(int(ref[i]) + pred, 0, maximum);
                 sum += cost[std::abs(int(native[i]) - pred)];
@@ -60,14 +69,10 @@ template <unsigned depth> struct Tile {
         return t.scalar<temporal, true>(limit);
     }
 
-#if defined(__GNUC__) && defined(__x86_64__)
-    __attribute__((target("avx2"))) static inline __m256i load8(const Sample* p) {
-        if constexpr (depth == 8) return _mm256_cvtepu8_epi32(_mm_loadl_epi64(reinterpret_cast<const __m128i*>(p)));
-        else return _mm256_cvtepu16_epi32(_mm_loadu_si128(reinterpret_cast<const __m128i*>(p)));
-    }
+#if VHENG_X86_SIMD
     template <bool temporal> __attribute__((target("avx2"))) inline __m256i neighbour8(int i) const {
-        const auto a = load8(native + i);
-        if constexpr (temporal) return _mm256_sub_epi32(a, load8(ref + i));
+        const auto a = simd::load8(native + i);
+        if constexpr (temporal) return _mm256_sub_epi32(a, simd::load8(ref + i));
         return a;
     }
     template <bool temporal> __attribute__((target("avx2"))) static int avx2(const Tile& t, int limit) {
@@ -82,28 +87,22 @@ template <unsigned depth> struct Tile {
                 auto p = _mm256_sub_epi32(_mm256_add_epi32(l, a), d);
                 p = _mm256_max_epi32(_mm256_min_epi32(l, a), _mm256_min_epi32(_mm256_max_epi32(l, a), p));
                 if constexpr (temporal) {
-                    p = _mm256_add_epi32(load8(t.ref + i), p);
+                    p = _mm256_add_epi32(simd::load8(t.ref + i), p);
                     p = _mm256_min_epi32(_mm256_set1_epi32(maximum), _mm256_max_epi32(_mm256_setzero_si256(), p));
                 }
-                const auto e = _mm256_abs_epi32(_mm256_sub_epi32(load8(t.native + i), p));
+                const auto e = _mm256_abs_epi32(_mm256_sub_epi32(simd::load8(t.native + i), p));
                 row = _mm256_add_epi32(row, _mm256_i32gather_epi32(t.cost, e, 4));
             }
-            auto r = _mm_add_epi32(_mm256_castsi256_si128(row), _mm256_extracti128_si256(row, 1));
-            r = _mm_add_epi32(r, _mm_srli_si128(r, 8));
-            sum += _mm_cvtsi128_si32(_mm_add_epi32(r, _mm_srli_si128(r, 4)));
+            sum += simd::sum8(row);
             if (temporal && sum > limit) break;
         }
         return sum;
     }
 
-    __attribute__((target("avx512f,avx512bw,avx512vl"))) static inline __m512i load16(const Sample* p) {
-        if constexpr (depth == 8) return _mm512_cvtepu8_epi32(_mm_loadu_si128(reinterpret_cast<const __m128i*>(p)));
-        else return _mm512_cvtepu16_epi32(_mm256_loadu_si256(reinterpret_cast<const __m256i*>(p)));
-    }
     template <bool temporal> __attribute__((target("avx512f,avx512bw,avx512vl")))
     inline __m512i neighbour16(int i) const {
-        const auto a = load16(native + i);
-        if constexpr (temporal) return _mm512_sub_epi32(a, load16(ref + i));
+        const auto a = simd::load16(native + i);
+        if constexpr (temporal) return _mm512_sub_epi32(a, simd::load16(ref + i));
         return a;
     }
     template <bool temporal> __attribute__((target("avx512f,avx512bw,avx512vl")))
@@ -117,10 +116,10 @@ template <unsigned depth> struct Tile {
             auto p = _mm512_sub_epi32(_mm512_add_epi32(l, a), d);
             p = _mm512_max_epi32(_mm512_min_epi32(l, a), _mm512_min_epi32(_mm512_max_epi32(l, a), p));
             if constexpr (temporal) {
-                p = _mm512_add_epi32(load16(t.ref + i), p);
+                p = _mm512_add_epi32(simd::load16(t.ref + i), p);
                 p = _mm512_min_epi32(_mm512_set1_epi32(maximum), _mm512_max_epi32(_mm512_setzero_si512(), p));
             }
-            const auto e = _mm512_abs_epi32(_mm512_sub_epi32(load16(t.native + i), p));
+            const auto e = _mm512_abs_epi32(_mm512_sub_epi32(simd::load16(t.native + i), p));
             sum += _mm512_reduce_add_epi32(_mm512_i32gather_epi32(e, t.cost, 4));
             if (temporal && sum > limit) break;
         }
@@ -133,13 +132,13 @@ template <unsigned depth> struct Tile {
         Kernel spatial, temporal;
     };
     static constexpr Kernels kernels(simd::Path use) {
-#if defined(__GNUC__) && defined(__x86_64__)
-        if (use == simd::Path::avx512) return {avx512<false>, avx512<true>};
-        if (use == simd::Path::avx2) return {avx2<false>, avx2<true>};
+#if VHENG_X86_SIMD
+        return simd::select<Kernels>(use, {portable<false>, portable<true>},
+                                     {avx2<false>, avx2<true>}, {avx512<false>, avx512<true>});
 #else
         (void)use;
-#endif
         return {portable<false>, portable<true>};
+#endif
     }
 };
 
@@ -151,11 +150,12 @@ template <unsigned depth> auto selected() {
 
 // Luma reuses the spatial sum for both reference candidates. Secondary planes
 // have one candidate and calculate their spatial sum during that same visit.
-template <unsigned depth> std::vector<int> spatial_costs(const Plane<depth>& n, int w, int h) {
+template <unsigned depth> void spatial_costs(const Plane<depth>& n, Shape shape, std::vector<int>& sums) {
+    const int w = shape.w, h = shape.h;
     const auto* cost = coarse::prices<depth>().data();
     const auto spatial = coarse::selected<depth>().spatial;
-    std::vector<int> sums;
-    sums.reserve(size_t((w + 15) / 16) * ((h + 15) / 16));
+    sums.clear();
+    sums.reserve(shape.tile_count());
     for (int y = 0; y < h; y += 16)
         for (int x = 0; x < w; x += 16) {
             const int cols = std::min(16, w - x);
@@ -163,15 +163,15 @@ template <unsigned depth> std::vector<int> spatial_costs(const Plane<depth>& n, 
             sums.push_back(x && y && cols == 16 ? spatial(tile, 0)
                                                 : tile.template scalar<false, false>(0, x, y, cols));
         }
-    return sums;
 }
 
 template <unsigned depth, bool first = true>
-ScoredTiles score_tiles(const Plane<depth>& native, const Plane<depth>& ref, int w, int h,
+ScoredTiles score_tiles(const Plane<depth>& native, const Plane<depth>& ref, Shape shape,
                         std::span<const int> spatial = {}) {
+    const int w = shape.w, h = shape.h;
     const auto* cost = coarse::prices<depth>().data();
     const auto kernels = coarse::selected<depth>();
-    ScoredTiles result{Bytes(map_size(w, h))};
+    ScoredTiles result{Bytes(shape.map_bytes())};
     unsigned id = 0;
     for (int y = 0; y < h; y += 16)
         for (int x = 0; x < w; x += 16, ++id) {
@@ -187,12 +187,7 @@ ScoredTiles score_tiles(const Plane<depth>& native, const Plane<depth>& ref, int
             if (gain < minimum) continue;
             const int limit = gain - minimum;
             gain -= interior ? kernels.temporal(tile, limit) : tile.template scalar<true, false>(limit, x, y, cols);
-            if constexpr (first)
-                if (gain >= minimum && gain <= 64 * pixels) result.close.push_back(id);
-            if (gain > 32 * pixels) {
-                result.map[id / 8] |= 1u << (id % 8);
-                result.gain += gain;
-            }
+            result.consider<first>(id, pixels, gain);
         }
     return result;
 }

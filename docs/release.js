@@ -2,10 +2,10 @@
 (() => {
   const byId = id => document.getElementById(id);
   const clips = JSON.parse(byId('data').textContent);
-  const display = name => ({ VHENG: 'VHENG RC6', x264: 'x264 lossless', 'JPEG XL 9': 'JPEG XL · effort 9' }[name] || name);
+  const display = name => ({ VHENG: 'VHENG RC7', x264: 'x264 lossless', 'JPEG XL 9': 'JPEG XL · effort 9' }[name] || name);
   const format = (n, digits = 0) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-  // Each collection uses the same three codecs. File times are medians over three runs.
+  // Each collection uses the same three codecs. File times are medians.
   function totals(set) {
     const rows = set[0].rows.map(([name]) => [name, 0, 0, 0]);
     let frames = 0, raw = 0;
@@ -39,14 +39,14 @@
       head.scope = 'row';
       head.textContent = display(name);
       row.append(head);
-      for (const field of [format(bytes), format(raw / bytes, 2) + '×', format(enc/(clip ? 1 : selected.length), 3), format(dec/(clip ? 1 : selected.length), 3)])
+      for (const field of [format(bytes), format(raw / bytes, 2) + '×', ...(collection.value==='8K' && name==='x264' ? ['—','—'] : [format(enc, 3),format(dec, 3)])])
         row.insertCell().textContent = field;
     }
   }
   function populate() {
     const key = collection.value;
     selected = clips.filter(c => c.band === key || (c.group === key && (key !== '8-bit 420' || c.frames < 386)));
-    input.replaceChildren(new Option('Collection totals and means', 'total'));
+    input.replaceChildren(new Option('Collection totals', 'total'));
     selected.forEach((c, i) => input.add(new Option(c.name === 'Freiburg' ? 'Freiburg Desk' : c.label, String(i))));
     render();
   }

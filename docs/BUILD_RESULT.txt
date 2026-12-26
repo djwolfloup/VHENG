@@ -1,37 +1,5 @@
-VHENG Format 50 | Windows x64 | RC6 decoder update, build F4364B7A
-User executable SHA-256 f4364b7adabfed52b9004fc61eae6ee3bc0a6655512bd833e106b642cc0dd6f8
-
-Parallel decoding uses temporary sparse allocation when available. Each lane
-continues to write its own groups synchronously. After all lanes close, the
-decoder checks the file length and clears and verifies the sparse attribute
-before publishing the completed file. Serial output remains unchanged.
-
-Both builds passed Build.ps1 -CompileChecks. Seven small fixtures matched the
-original RC6 archives and source bytes. The first 97 frames of Test Video 2
-matched the original archive and all 4,827,340,800 restored bytes. The failure
-fixture covered unsupported sparse files, cancellation, refusal to clear the
-attribute, cleanup and recovery. The user executable has diagnostics disabled.
-
-The package and benchmark records below apply to the original public RC6 build.
-The published benchmark data retain their original executable hash.
-
-VHENG Format 50 RC6 | Windows x64 | 18 December 2026
-User executable SHA-256 a12c2eb04c3a7c8a688c152882bd8e1fa9599929c46cc88c0219460f448c36c9
-
-Build.ps1 with UCRT64 GCC, C++20, -O3, NDEBUG and VHENG_SENSORS=0.
-The release executable is stripped. Developer builds use the separate -Sensors switch.
-The Windows package contains the same executable as the retained stored-total and inlined control.
-Locally linked executable hashes can differ with the compiler, dependency paths and import order.
-Check archive bytes and restored hashes separately.
-
-The regular and developer builds passed the native sample checks, including 4:2:2, invalid
-inputs, packet lengths, partial groups and the known 49-frame grayscale vector.
-The independent range-coder reference matched 355,440 symbols in 1,111 streams.
-The retained control passed 1,110,276 probability transitions and 3,330,828 interval checks.
-The packet fixture accepted 2,044 valid packets and rejected 5,620 altered endings.
-All samples, model states, column histories and packet endings matched in 11 luma snapshots.
-
-All thirteen small compatibility cases passed. See verification/compatibility.csv.
-The two focused checks in verification/round-trips.csv preceded the release benchmarks.
-The 55-input suite and two 8K videos passed all 171 RC6 round trips.
-See evidence/runs.csv, 8K-RUNS.csv and VIDEO-386.csv.
+VHENG Format 50 RC7 · Windows x64
+Build.ps1 · C++20 · -O3 · NDEBUG · VHENG_SENSORS=0
+Executable SHA-256 2f37825fcc90b27c7b869ce8bdfd97efde49b44a6cadb991fdd98619c8ab5054
+57 inputs × 3 RC7 round trips. All 171 decoded hashes match their inputs. One archive hash per input.
+See evidence/runs.csv and 8K-RUNS.csv for separate records.

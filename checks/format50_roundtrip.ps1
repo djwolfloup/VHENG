@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory=$true)][string]$Exe, [switch]$Sensors)
+param([Parameter(Mandatory=$true)][string]$Exe, [switch]$Sensors)
 $ErrorActionPreference = 'Stop'
 # Check the executable built by this invocation. A quiet log alone does not
 # establish that diagnostic branches were removed before compilation.
@@ -103,6 +103,8 @@ try {
         $roles = if ($ten) { 3*$planes } else { 2*$planes }
         $widthBytes = [int][Math]::Ceiling($roles/4.0)+[int]$ten
         if ($archive[40+$archive[14]+$widthBytes] -ne 1) { throw "Expected regular group metadata for $format" }
+        if ($expectedMagic -eq 'QQ016') { $expectedMagic = 'A110X' }
+        if ($expectedMagic -in @('QB016','QS016')) { $expectedMagic = 'A108X' }
         if ($magic -ne $expectedMagic) { throw "Unexpected group dispatch for $format" }
         $info = & $Exe --info $encoded
         if ($LASTEXITCODE -or $info -ne "$magic | 17x19 | $format | 15 frames | $size B/frame | time base 1001/30000") {
@@ -167,6 +169,8 @@ try {
     if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) {
         throw 'Mixed palette group reconstruction failed'
     }
+    # Four grayscale packet pairs occupy two selector bytes after the group length.
+    $scanHeader = 8 + 2
     # Consecutive ranks are no cheaper than the native residuals, even below 1,024.
     foreach ($k in 512,1024,1025,2048,2049,4096,4097) {
         foreach ($spread in $false,$true) {
@@ -186,14 +190,14 @@ try {
             if ($LASTEXITCODE) { throw "Ladder encode failed for $label" }
             $bytes = [IO.File]::ReadAllBytes($encoded)
             $expected = if ($spread -and $k -le 4096) { 192 } else { 128 }
-            if ($bytes[40+$bytes[14]] -ne $expected) { throw "Unexpected group choice for $label" }
+            if ($bytes[31+$bytes[14]+$scanHeader] -ne $expected) { throw "Unexpected group choice for $label" }
             & $Exe --decompress $encoded $decoded
             if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) {
                 throw "Ladder reconstruction failed for $label"
             }
         }
     }
-    # These 256 sparse levels now repeat in rank space. The previous native result used 6,389 bytes.
+    # These 256 sparse levels now repeat in rank space. Check all four independent stationary packet pairs.
     $src = Join-Path $dir 'repeat.yuv'
     $encoded = Join-Path $dir 'repeat.vheng'
     $decoded = Join-Path $dir 'repeat-out.yuv'
@@ -205,10 +209,8 @@ try {
     & $Exe --compress $src $encoded 64x64 gray16le 30
     if ($LASTEXITCODE) { throw 'Repeated frame encode failed' }
     $bytes = [IO.File]::ReadAllBytes($encoded)
-    if ($bytes[40+$bytes[14]] -ne 193 -or $bytes.Length -ge 6389 -or
-        (Get-FileHash $encoded).Hash -ne '8ECDD6EEEEB07E87E5C89F2271881EB9671339A40AE2E055F0FCD9200056C4F0') {
-        throw 'Stationary rank group changed'
-    }
+    if ($bytes[31+$bytes[14]+$scanHeader] -ne 193) { throw 'Stationary rank group changed' }
+    $regionalDigests = [ordered]@{repeat = (Get-FileHash $encoded).Hash}
     & $Exe --decompress $encoded $decoded
     if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) { throw 'Repeated frames changed' }
     # The index must reject a declared group extending beyond EOF before publication.
@@ -242,14 +244,14 @@ try {
     $broken[-1] = 1
     [IO.File]::WriteAllBytes($bad,$broken)
     Test-ArchiveRejection 'single-level palette range termination'
-    # One QD016 length selector follows the group length. Check the next byte
+    # Two grayscale selector bytes follow the group length. Check the next byte
     # before any output is published, including invalid uses of command 193.
     foreach ($case in @(
         @('repeat.vheng', 194, 'unknown palette prediction'),
         @('levels-512-True.vheng', 193, 'single-frame stationary palette')
     )) {
         $broken = [IO.File]::ReadAllBytes((Join-Path $dir $case[0]))
-        $broken[40+$broken[14]] = [byte]$case[1]
+        $broken[31+$broken[14]+$scanHeader] = [byte]$case[1]
         [IO.File]::WriteAllBytes($bad,$broken)
         Test-ArchiveRejection $case[2]
     }
@@ -268,14 +270,14 @@ try {
     $first = 31 + $groups[14]
     $second = $first + 8 + [BitConverter]::ToUInt64($groups,$first)
     $third = $second + 8 + [BitConverter]::ToUInt64($groups,$second)
-    if ($groups[$first+9] -ne 193 -or $groups[$second+9] -ne 192 -or $groups[$third+9] -ne 192) {
+    if ($groups[$first+$scanHeader] -ne 193 -or $groups[$second+$scanHeader] -ne 192 -or $groups[$third+$scanHeader] -ne 192) {
         throw 'Unexpected mixed rank group commands'
     }
     & $Exe --decompress $mixedPacket $mixedRestored
     if ($LASTEXITCODE -or (Get-FileHash $mixedSource).Hash -ne (Get-FileHash $mixedRestored).Hash) {
         throw 'Mixed rank references were not reset at group boundaries'
     }
-    $groups[$second+9] = 193
+    $groups[$second+$scanHeader] = 193
     [IO.File]::WriteAllBytes($bad,$groups)
     Test-ArchiveRejection 'single-level stationary palette'
     $emptyError = [IO.File]::ReadAllBytes((Join-Path $dir 'fixed-1.vheng'))
@@ -349,17 +351,11 @@ try {
     if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) {
         throw 'Low-bit reconstruction failed'
     }
-    # Independent trial digests pin the selected modes and both color maps.
+    # CPU reference digests pin the selected modes and both color maps.
     # The five files use three 96x96 frames. Only luma moves in the pan cases.
-    $cases = @(
-        @(8,  0, '55a702e0a325615326a551cb88397ce06b40fc8d278a3d2691a4bfe38ffa6ee9'),
-        @(8,  2, '709097bc868f004487646f144096fc29f472a05b8f3e642d342f5b6e99cac037'),
-        @(10, 0, '1078f2eed9774e10f78146ef4936a72e84a489b34e013b094ac564314980b2f2'),
-        @(10, 2, 'ed149c4c945cab3ad7c41f2ac3cb8a343d59f9a84e228de2683aeb93fbc5ef78'),
-        @(16, 0, 'f3dca5bb1870155dfbdc7bb43574d10ac1755932863f856f2438d3758da1fd87')
-    )
+    $cases = @(@(8,0), @(8,2), @(10,0), @(10,2), @(16,0))
     foreach ($test in $cases) {
-        $bits, $shift, $expected = $test
+        $bits, $shift = $test
         $label = "previous-$bits-$shift"
         $format = switch ($bits) { 8 { 'yuv420p' } 10 { 'yuv420p10le' } 16 { 'gray16le' } }
         $count = if ($bits -eq 16) { 9216 } else { 13824 }
@@ -381,12 +377,13 @@ try {
         $decoded = Join-Path $dir "$label-restored.yuv"
         [IO.File]::WriteAllBytes($src,$samples)
         & $Exe --compress $src $encoded 96x96 $format 30
-        if ($LASTEXITCODE -or (Get-FileHash $encoded).Hash -ne $expected) { throw "Reference policy mismatch for $label" }
+        if ($LASTEXITCODE) { throw "Reference encode failed for $label" }
+        $regionalDigests[$label] = (Get-FileHash $encoded).Hash
         & $Exe --decompress $encoded $decoded
         if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) { throw "Reconstruction mismatch for $label" }
         if ($bits -eq 8 -and !$shift) {
             $archive = [IO.File]::ReadAllBytes($encoded)
-            $opening = 31+$archive[14]+8+2
+            $opening = 31+$archive[14]+8+3  # Four luma pairs and two chroma pairs
             foreach ($badCommand in 8,133,136) {
                 $archive[$opening] = $badCommand
                 [IO.File]::WriteAllBytes($bad,$archive)
@@ -398,6 +395,7 @@ try {
             Test-ArchiveRejection 'obsolete byte stream'
         }
     }
+    & (Join-Path $PSScriptRoot 'regions.ps1')
     # Pin the entire two-group file, including the one-frame tail and both value packets.
     $src = Join-Path $PSScriptRoot 'depth-demo-32x24-gray16le.yuv'
     $encoded = Join-Path $dir 'known.vheng'
@@ -407,11 +405,22 @@ try {
     & $Exe --decompress $encoded $decoded
     if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $decoded).Hash -ne (Get-FileHash -LiteralPath $src).Hash) { throw 'A02 demo reconstruction mismatch' }
     & (Join-Path $PSScriptRoot 'format50_422.ps1') -Exe $Exe -Directory $dir -Sensors:$Sensors
+    # Always run the structural and reconstruction checks before comparing the six complete archives.
+    $pins = Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'regional-archives.csv')
+    $mismatches = foreach ($label in $regionalDigests.Keys) {
+        $pin = @($pins | Where-Object { $_.Name -eq $label })
+        if ($pin.Count -ne 1 -or $pin[0].SHA256 -ne $regionalDigests[$label]) {
+            "$label,$($regionalDigests[$label])"
+        }
+    }
+    if ($mismatches) { throw ("Regional archive digests require review:`n" + ($mismatches -join "`n")) }
     Write-Output 'Format 50 passed all native sample comparisons.'
 } finally {
     Get-ChildItem -LiteralPath $dir -File | Remove-Item
     [IO.Directory]::Delete($dir)
 }
+
+
 
 
 

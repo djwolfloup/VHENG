@@ -1,45 +1,27 @@
-# VHENG release notes
+# VHENG changes
 
-## Format 50 RC6 · 18 December 2026
+## Format 50 RC7 · 25 December 2026
 
-[Release and downloads](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc6) · [Release notes](docs/RELEASE-NOTES.md) · [Benchmark report](docs/BENCHMARKS.md)
+### Changes in this candidate
 
-**Windows x64 pre-release · Updated build F4364B7A.** When later groups finish first, the decoder can leave gaps in a temporary file until the earlier groups fill them. After every group has finished writing, VHENG checks the length and clears the sparse flag before publishing the restored file. Volumes that decline sparse allocation use ordinary writes.
+- Four independently reconstructed primary regions on eligible frames, including grayscale. Smaller planes retain a single region.
+- Persistent decoder workers share the group budget. Regional probability histories continue within a group. Each group starts independently.
+- Compact zero contexts on 8-bit and 10-bit primary planes. Wide samples and grayscale retain their activity models. Secondary planes use packed probability updates.
+- The motion reader interpolates each displaced tile as its vector is restored. The encoder can use Direct3D 11 for video tile scoring with CPU fallback.
+- Output assembly includes SIMD routines for packed layouts and palette expansion. Parallel output requests temporary sparse allocation where supported. Large outputs coordinate flushes at 128 MiB boundaries.
 
-In one test on the first 97 frames of 8K Test Video 2, Windows reported 4.89 GB of volume writes, down from 9.50 GB for the same 4.83 GB output. Decode time was essentially unchanged at 61.65 s versus 61.48 s. Both builds produced identical archives and restored the original sample bytes.
+**Archive compatibility.** Format 50 alone does not establish compatibility. RC7 checks the stream signature and named pixel format. Keep the matching decoder for older archives and verify restored samples before migrating. Use a fresh destination for each command.
 
-**Original build A12C2EB0.** RC6 updates the decoder while keeping the archive syntax, group size, input layouts and command line unchanged.
+### Verification and results
 
-- Store the zero count and total in each four-byte probability entry and use the total directly in the arithmetic decoder.
-- Combine the two diagonal gradient lookups for luma. Decode the sign directly for errors of magnitude one.
-- Verify 171 exact round trips on 57 inputs. Report the two 8K inputs separately and group processing times by input length.
-- Include the full comparison records, updated manuals and a seven-video report for the longer 1080p sequences.
+All 171 RC7 runs and 171 Fast-32 runs matched the SHA-256 of their respective raw inputs. Both codecs produced one repeatable archive digest per input. The 285 reference runs also have matching restored hashes. These checks cover the 57 benchmark inputs. The format inventory is larger than the tested set.
 
-## Format 50 RC5 · 18 December 2026
+On **55 non-8K inputs**, RC7 produced a smaller file than FFV1 Fast-32 every time. It used **5.08% fewer bytes** overall. Across 48 videos it used **12.55% fewer bytes** than lossless x264. Across seven grayscale sequences it used **2.61% fewer bytes** than JPEG XL at effort 9. The [two 8K recordings](docs/8K.md) are reported separately.
 
-[Release and downloads](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc5) · [Operating guide](https://djwolfloup.github.io/VHENG/BEGINNERS-GUIDE.html) · [Benchmark report](https://djwolfloup.github.io/VHENG/BENCHMARKS.html)
+The 55-input total was 89.82 seconds to decode with RC7 and 51.32 seconds with Fast-32. For the seven longer videos it was 39.44 and 24.37 seconds respectively. The paired FFV1 measurement is the appropriate speed comparison. Earlier x264 and JPEG XL results use separate sessions.
 
-**Windows x64 pre-release · User build F829E00B.** This release expands the accepted pixel layouts, updates 16-bit grayscale prediction and adds runtime CPU dispatch. The 48-frame group structure stays in place.
+### Installation
 
-### Codec and application
+Extract the Windows package with all four DLLs. See the [operating guide](docs/BEGINNERS-GUIDE.md) for a sample round trip, [benchmarks](docs/BENCHMARKS.md) for measured times and [format reference](docs/FORMAT_CURRENT.md) for the new signatures.
 
-- Added 8-bit and 10-bit 4:2:2 processing, including packed layouts. The input reader determines the pixel layout up front. The implementation now covers five storage signatures, including integer words and storage rows for formats without independently addressable components.
-- Extended grayscale palette selection to compare spatial and same-position temporal index prediction against native coding, including the table cost.
-- Added portable, AVX2 and AVX-512 implementations for selected operations. The [dispatch table](https://djwolfloup.github.io/VHENG/FORMAT50-UPDATE.html) gives the operations, hardware requirements and fallbacks.
-- Simplified progress reporting and separated developer instrumentation from the user executable. Input, stream and allocation validation remain enabled.
-
-### Documentation and measurements
-
-The [55-input report](https://djwolfloup.github.io/VHENG/BENCHMARKS.html) includes 4:2:2 inputs, six 600-frame UVG clips, seven grayscale sequences, and three timed runs per codec and input. All 495 decoded byte counts and hashes matched their raw sources. The earlier 49 inputs retain their reference measurements. The six UVG titles add 54 runs.
-
-The report compares complete archives, records the two grayscale cases where JPEG XL compressed further, and gives encode and decode times for each input. [Trial records and verification instructions](https://github.com/djwolfloup/VHENG/tree/format50-rc5/docs/evidence) accompany the online and offline manuals.
-
-### Compatibility
-
-Use the reader distributed with the archive's build. Format version 50 alone does not guarantee compatibility across development revisions. Keep original media for non-image tracks, acquisition metadata and container information. This pre-release has no independent archival or clinical certification.
-
-## Format 50 RC4 · 17 December 2026
-
-[Previous release](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc4) · [Source and documentation at RC4](https://github.com/djwolfloup/VHENG/tree/format50-rc4)
-
-The first public review package included planar video, 10-bit 4:2:0 and 16-bit grayscale coding, manuals and a 35-input comparison.
+[Earlier release records](https://github.com/djwolfloup/VHENG/releases)
