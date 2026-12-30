@@ -1,0 +1,60 @@
+name: Verify and publish VHENG Format 80 RC8
+on:
+  push:
+    branches: ['codex/rc8-stage-4c6af33b']
+    paths: ['.github/workflows/rc8-stage.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: vheng-codex/rc8-stage-4c6af33b
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.repository == 'djwolfloup/VHENG' && github.actor == 'djwolfloup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the original RC7 commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '8f9bdce0cb373db36bf5f320277809711794426138801ddd08d4e68896399e63'
+      - name: Reassemble and verify all five local downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '8f9bdce0cb373db36bf5f320277809711794426138801ddd08d4e68896399e63'
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = '8f9bdce0cb373db36bf5f320277809711794426138801ddd08d4e68896399e63'
+          test "$(git ls-remote origin refs/tags/format50-rc7 | cut -f1)" = '8f9bdce0cb373db36bf5f320277809711794426138801ddd08d4e68896399e63'
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:.github/workflows/rc8-stage.zip" > "$RUNNER_TEMP/bundle.zip"
+          cd "$RUNNER_TEMP"
+          echo '29e7349aa4544282c33a71e3e75b566ad5f1c6625b2d1a7253ac58d27d089266  bundle.zip' | sha256sum --check
+          curl -fsSL --retry 3 'https://github.com/djwolfloup/VHENG/releases/download/format50-rc7/VHENG-Format50-RC7-source.zip' -o original.zip
+          echo 'ea0333267126c4bd0a744d8637e2f449f0a5752cfa56e650a442b5c5e0bce073  original.zip' | sha256sum --check
+          unzip -q bundle.zip assemble.py refresh.py expected.json stage_draft.py release-notes.md
+          python3 assemble.py "$GITHUB_WORKSPACE" bundle.zip original.zip out
+          (cd out && sha256sum --check SHA256SUMS.txt)
+          cd "$GITHUB_WORKSPACE"
+          test "$(git write-tree)" = 'dd5e3c6cc36f152bfb8e11367bf1153ddedb13d959e905153bb16ca7284c0623'
+          python3 docs/evidence/verify.py
+      - name: Present only the verified update for maintainer review
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Release VHENG Format 80 RC8 with regional decoding and verified benchmarks'
+          test "$(git show -s --format=%T HEAD)" = 'dd5e3c6cc36f152bfb8e11367bf1153ddedb13d959e905153bb16ca7284c0623'
+          test "$(git show -s --format=%P HEAD)" = '8f9bdce0cb373db36bf5f320277809711794426138801ddd08d4e68896399e63'
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test "$GITHUB_REF" = refs/heads/codex/rc8-stage-4c6af33b
+          git push origin HEAD:refs/heads/codex/rc8-review-4c6af33b
+      - name: Require the approved tree on main and successful Windows checks
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u "$RUNNER_TEMP/refresh.py" wait
+      - name: Publish the RC8 pre-release after verifying all five assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u "$RUNNER_TEMP/refresh.py" publish
