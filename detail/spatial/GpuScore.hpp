@@ -7,7 +7,7 @@
 #include <memory>
 
 #include "TileShader.inc"
-namespace spatial50::gpu {
+namespace spatial70::gpu {
 using Microsoft::WRL::ComPtr;
 using Buf=ComPtr<ID3D11Buffer>;
 using View=ComPtr<ID3D11ShaderResourceView>;

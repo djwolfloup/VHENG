@@ -2,7 +2,7 @@
 #include "TileMap.hpp"
 #include "Simd.hpp"
 
-namespace spatial50 {
+namespace spatial70 {
 struct ScoredTiles {
     Bytes map;
     int64_t gain = 0;
@@ -191,4 +191,4 @@ ScoredTiles score_tiles(const Plane<depth>& native, const Plane<depth>& ref, Sha
         }
     return result;
 }
-} // namespace spatial50
+} // namespace spatial70

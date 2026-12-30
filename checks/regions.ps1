@@ -30,11 +30,13 @@ foreach ($case in @(
     if ($LASTEXITCODE) {throw "Regional encode failed for $format"}
     $stream = [IO.File]::ReadAllBytes($packet)
     $magic = switch -Wildcard ($format) {
-        'gray16*'    { 'X416Z' }
-        '*10le'      { 'A410X' }
-        'grayf32le'  { 'A408X' }
-        'yuv422p12le' { 'X4W16' }
-        default      { 'A408X' }
+        'gray16*'    { 'D4C17' }
+        'yuv444p'    { 'V4167'; break }
+        'yuv444p10le' { 'T4167'; break }
+        '*10le'      { 'T4166' }
+        'grayf32le'  { 'V4166' }
+        'yuv422p12le' { 'W4P08' }
+        default      { 'V4166' }
     }
     if ([Text.Encoding]::ASCII.GetString($stream,0,5) -ne $magic) {throw "Wrong regional dispatch for $format"}
     $offset = 31 + $stream[14]
@@ -65,4 +67,5 @@ foreach ($case in @(
         Test-ArchiveRejection 'invalid lower region packet width'
     }
 }
+
 

@@ -7,7 +7,7 @@
 #define VHENG_X86_SIMD 0
 #endif
 
-namespace spatial50::simd {
+namespace spatial70::simd {
 enum class Path { portable, avx2, avx512 };
 
 // GCC's x86 feature detection includes OS support for the extended register state.
@@ -57,4 +57,4 @@ __attribute__((target("avx2"))) inline int sum8(__m256i lanes) noexcept {
     return _mm_cvtsi128_si32(_mm_add_epi32(r, _mm_srli_si128(r, 4)));
 }
 #endif
-} // namespace spatial50::simd
+} // namespace spatial70::simd

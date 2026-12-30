@@ -1,27 +1,28 @@
-# VHENG changes
+# Changes in Format 80 RC8
 
-## Format 50 RC7 · 25 December 2026
+Windows x64 · Pre-release · 30 December 2026
 
-### Changes in this candidate
+**46% less CPU time to decode than FFV1 Fast-32.** Across 55 non-8K inputs, VHENG used 366.42 CPU seconds versus 679.25 for FFV1. Across two 8K recordings, it used 48.07% less CPU time. Lower CPU demand could reduce energy use during repeated restoration. Electrical power and energy were not measured.
 
-- Four independently reconstructed primary regions on eligible frames, including grayscale. Smaller planes retain a single region.
-- Persistent decoder workers share the group budget. Regional probability histories continue within a group. Each group starts independently.
-- Compact zero contexts on 8-bit and 10-bit primary planes. Wide samples and grayscale retain their activity models. Secondary planes use packed probability updates.
-- The motion reader interpolates each displaced tile as its vector is restored. The encoder can use Direct3D 11 for video tile scoring with CPU fallback.
-- Output assembly includes SIMD routines for packed layouts and palette expansion. Parallel output requests temporary sparse allocation where supported. Large outputs coordinate flushes at 128 MiB boundaries.
+VHENG archives decoded video and grayscale samples and restores tightly packed raw frames. Keep the original file for audio, subtitles, container metadata, timing details and any calibration or clinical information.
 
-**Archive compatibility.** Format 50 alone does not establish compatibility. RC7 checks the stream signature and named pixel format. Keep the matching decoder for older archives and verify restored samples before migrating. Use a fresh destination for each command.
+## Changes since RC7
 
-### Verification and results
+- The encoder writes eligible colour residuals in the order the decoder consumes them. It maintains prediction prices in raster order to preserve motion decisions.
+- The decoder processes eight staggered rows at a time on eligible colour regions. Paired prediction outcomes, compiled magnitude distributions and adaptive signs reduce serial work.
+- Full-resolution planar three-component YUV can split each chroma plane into two regions. Subsampled chroma keeps one region per plane.
+- Native ten-bit and grayscale paths use wider magnitude distributions. Grayscale retains native and palette prediction modes.
 
-All 171 RC7 runs and 171 Fast-32 runs matched the SHA-256 of their respective raw inputs. Both codecs produced one repeatable archive digest per input. The 285 reference runs also have matching restored hashes. These checks cover the 57 benchmark inputs. The format inventory is larger than the tested set.
+## Measured performance
 
-On **55 non-8K inputs**, RC7 produced a smaller file than FFV1 Fast-32 every time. It used **5.08% fewer bytes** overall. Across 48 videos it used **12.55% fewer bytes** than lossless x264. Across seven grayscale sequences it used **2.61% fewer bytes** than JPEG XL at effort 9. The [two 8K recordings](docs/8K.md) are reported separately.
+Across 55 non-8K inputs, summed median decode time fell from **89.82 s in RC7 to 42.04 s in RC8**. Archives grew 1.53% against RC7. Against FFV1 Fast-32, RC8 used 3.64% fewer bytes and 18.07% less decode time. Encoding took 2.51 times as long as FFV1. These measurements describe one Windows system.
 
-The 55-input total was 89.82 seconds to decode with RC7 and 51.32 seconds with Fast-32. For the seven longer videos it was 39.44 and 24.37 seconds respectively. The paired FFV1 measurement is the appropriate speed comparison. Earlier x264 and JPEG XL results use separate sessions.
+All 281 RC8 round trips across 57 inputs restored the expected raw SHA-256. On the two 8K recordings RC8 used 9.38% fewer bytes and 29.42% less decode time than FFV1 Fast-32. Lossless x264 Ultrafast still decoded sooner.
 
-### Installation
+**Compatibility.** Use Windows x64 with AVX2, BMI2 and POPCNT for this build. Keep the matching reader for every previous archive, including [Format 50 RC7](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc7). RC8 writes and reads Format 80. To migrate, restore with the original reader, confirm the layout, encode a new archive and compare the two raw outputs before retiring anything.
 
-Extract the Windows package with all four DLLs. See the [operating guide](docs/BEGINNERS-GUIDE.md) for a sample round trip, [benchmarks](docs/BENCHMARKS.md) for measured times and [format reference](docs/FORMAT_CURRENT.md) for the new signatures.
+The ongoing goal is to reduce decode time and processor work while preserving compression. [Benchmark methods](https://djwolfloup.github.io/VHENG/BENCHMARKS.html) · [8K results](https://djwolfloup.github.io/VHENG/8K.html) · [Getting started](https://djwolfloup.github.io/VHENG/BEGINNERS-GUIDE.html)
 
-[Earlier release records](https://github.com/djwolfloup/VHENG/releases)
+Independent review is welcome. Please [report issues](https://github.com/djwolfloup/VHENG/issues) with the CPU, input layout, command and expected result. Remove sensitive details before sharing. [The author](https://github.com/djwolfloup) is available for hire in software development, data management and automation.
+
+[Earlier release history](https://github.com/djwolfloup/VHENG/releases)

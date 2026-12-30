@@ -69,9 +69,11 @@ void decode_constant_depth(Reader& stream, std::ostream& dest, const Layout& lay
     }
 }
 
-template <bool indexed>
+template <DepthMode mode>
 void decode_depth_group(Reader& stream, std::ostream& dest, const Layout& layout, uint64_t frames, DecodeOutput& output,
-                        size_t helpers, bool stationary = false) {
+                        const WorkerShare& share) {
+    constexpr bool indexed = mode != DepthMode::native;
+    constexpr bool stationary = mode == DepthMode::stationary;
     NativePlane levels;
     auto restore = checked_words;
     // The opening command has already selected the group. Only native
@@ -85,10 +87,12 @@ void decode_depth_group(Reader& stream, std::ostream& dest, const Layout& layout
         if (layout.format == AV_PIX_FMT_GRAY16BE)
             for (auto& word : levels) word = uint16_t((word << 8) | (word >> 8));
 #if VHENG_X86_SIMD
-        if (spatial50::simd::has_avx2()) restore = block_words;
+        if (spatial70::simd::has_avx2()) restore = block_words;
 #endif
     }
-    Session<16> session(layout, helpers);
+    Session<16> session(layout, share, false, unsigned(levels.size()));
+    session.compiled=std::make_unique<magnitude_codec::DecodeTables>();
+    session.compiled->wider(stream,true);
     auto& plane = session.planes[0];
     auto& previous = session.previous[0];
     OverwriteBuffer<uint8_t> packed;
@@ -98,7 +102,11 @@ void decode_depth_group(Reader& stream, std::ostream& dest, const Layout& layout
         if constexpr (indexed) {
             // Palette groups never carry maps. Only stationary groups retain a reference.
             if (frame) stream.skip_frame_metadata(false);
-            session.reconstruct<true>(stream, frame + 1 == frames, previous, ceiling);
+            // A stationary group opens spatially, before its first rank reference exists.
+            if (stationary && !frame)
+                session.reconstruct<DepthMode::spatial>(stream, frame + 1 == frames, previous, ceiling);
+            else
+                session.reconstruct<mode>(stream, frame + 1 == frames, previous, ceiling);
             // All regions have finished reading the old reference. Keep the new
             // ranks for stationary prediction and reuse the old plane for output.
             // Spatial groups can replace their ranks directly.

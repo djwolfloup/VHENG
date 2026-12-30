@@ -1,4 +1,6 @@
 #pragma once
+#include <algorithm>
+#include <atomic>
 #include <condition_variable>
 #include <exception>
 #include <functional>
@@ -6,10 +8,38 @@
 #include <mutex>
 #include <vector>
 
-namespace reader_spatial50 {
-// The calling thread owns lane zero. Each helper keeps the same stride for the group.
+namespace reader_spatial70 {
+// Shares include the coordinator. Retire only after the queue is empty and the
+// retiring team's tasks and helpers have finished. Surviving shares only grow.
+using WorkerShare = std::atomic<size_t>;
+class DecodeBudget {
+    std::mutex mutex;
+    std::vector<WorkerShare> shares;
+  public:
+    DecodeBudget(size_t groups, size_t threads) : shares(groups) {
+        for (size_t i=0; i<groups; ++i)
+            shares[i].store(threads/groups + (i < threads%groups), std::memory_order_relaxed);
+    }
+    const WorkerShare& operator[](size_t i) const { return shares[i]; }
+    void retire(size_t i) {
+        std::lock_guard lock(mutex);
+        const auto freed = shares[i].exchange(0, std::memory_order_relaxed);
+        for (size_t n=0; n<freed; ++n) {
+            WorkerShare* least = nullptr;
+            for (auto& slot : shares) {
+                const auto count = slot.load(std::memory_order_relaxed);
+                if (count && (!least || count < least->load(std::memory_order_relaxed))) least = &slot;
+            }
+            if (!least) break;
+            least->fetch_add(1, std::memory_order_relaxed);
+        }
+    }
+};
+
+// The caller owns lane zero. All assignments stay fixed until the frame ends.
 // All borrowed frame data remains alive until every lane has stopped using it.
 class DecodeTeam {
+    const WorkerShare& share;
     std::mutex mutex;
     std::condition_variable ready, finished;
     std::vector<std::future<void>> helpers;
@@ -27,8 +57,7 @@ class DecodeTeam {
         }
     }
 
-    void serve(size_t lane) {
-        size_t seen = 0;
+    void serve(size_t lane, size_t seen) {
         std::unique_lock lock(mutex);
         for (;;) {
             ready.wait(lock, [&] { return stopping || seen != generation; });
@@ -42,15 +71,16 @@ class DecodeTeam {
     }
 
   public:
-    // Start only after construction, so a partial launch is also joined on failure.
-    void start(size_t count) {
-        helpers.reserve(count);
-        for (size_t i = 1; i <= count; ++i)
-            helpers.emplace_back(std::async(std::launch::async, &DecodeTeam::serve, this, i));
-    }
+    explicit DecodeTeam(const WorkerShare& allocation) : share(allocation) {}
 
     template <class F> void run(size_t tasks, F decode) {
-        const size_t stride = helpers.size() + 1;
+        const size_t stride = std::min(tasks, share.load(std::memory_order_relaxed));
+        // New helpers start at the last completed generation, never at a stale job.
+        if (stride > helpers.size()+1) {
+            helpers.reserve(stride-1);
+            for (size_t i=helpers.size()+1; i<stride; ++i)
+                helpers.emplace_back(std::async(std::launch::async, &DecodeTeam::serve, this, i, generation));
+        }
         auto lane = [&](size_t i) {
             for (; i < tasks; i += stride) decode(i);
         };
@@ -78,4 +108,4 @@ class DecodeTeam {
         for (auto& helper : helpers) helper.wait();
     }
 };
-} // namespace reader_spatial50
+} // namespace reader_spatial70

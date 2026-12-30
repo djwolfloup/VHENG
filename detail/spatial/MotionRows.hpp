@@ -5,7 +5,7 @@
 #include <type_traits>
 #include "WorkerBudget.hpp"
 
-namespace spatial50 {
+namespace spatial70 {
 class MotionRows {
     PTP_POOL workers = nullptr;
     TP_CALLBACK_ENVIRON environment{};

@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <type_traits>
 
-namespace spatial50 {
+namespace spatial70 {
 
 // Callers supply zero for missing neighbours. At either edge the planar
 // term then equals the available neighbour, even for signed corrections.
@@ -66,6 +66,7 @@ struct Prediction {
     int dl, dt, dd;
     int key, zero_key;
     bool temporal, tie;
+    int axial_key = 0; // Native scans omit the diagonal only for paired zeros.
 
     template <class Samples> int value(const Samples& ref, size_t i, int ceiling) const {
         const int correction = median(dl, dt, dd);
@@ -75,7 +76,7 @@ struct Prediction {
 
 template <bool first, bool paired, class Samples, class Diagonal, class Axial>
 [[gnu::always_inline]] inline Prediction sample_context(const Samples& native, const Samples& ref, size_t i,
-        int stride, int x, int y, int width, bool temporal, Diagonal diagonal, Axial axial) {
+        int stride, int x, int y, int width, bool temporal, Diagonal diagonal, Axial axial, bool classify = true) {
     const int l = x ? native[i - 1] : 0;
     const int t = y ? native[i - stride] : 0;
     const int d = x && y ? native[i - stride - 1] : 0;
@@ -83,11 +84,13 @@ template <bool first, bool paired, class Samples, class Diagonal, class Axial>
     const int dl = temporal && x ? l - ref[i - 1] : l;
     const int dt = temporal && y ? t - ref[i - stride] : t;
     const int dd = temporal && x && y ? d - ref[i - stride - 1] : d;
-    int key, zero_key;
+    int key, zero_key, axial_key;
     if (x && y) {
         const int dr = !temporal ? ar : x + 1 < width ? ar - ref[i - stride + 1] : dt;
+        if (!classify) return {l, t, ar, dl, dt, dd, 0, 0, temporal, false};
         const auto q = diagonal(dr - dt);
         const int rest = 9 * axial(dt - dd) + axial(dd - dl);
+        axial_key = rest;
         if constexpr (paired) {
             key = q.error + rest;
             zero_key = std::abs(q.zero + rest);
@@ -97,9 +100,10 @@ template <bool first, bool paired, class Samples, class Diagonal, class Axial>
         }
     } else {
         key = 365 + int(x != 0) + 2 * int(y != 0);
+        axial_key = key;
         zero_key = first ? 203 + key - 365 : key;
     }
-    return {l, t, ar, dl, dt, dd, key, zero_key, temporal, first && x && y && !temporal && l == t && d != l};
+    return {l, t, ar, dl, dt, dd, key, zero_key, temporal, first && x && y && !temporal && l == t && d != l, axial_key};
 }
 
-} // namespace spatial50
+} // namespace spatial70

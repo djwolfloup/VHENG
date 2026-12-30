@@ -5,7 +5,7 @@
 #include <climits>
 #include <cstdint>
 #include <zlib.h>
-namespace spatial50 {
+namespace spatial70 {
 constexpr int pitch = 32, radius = 8;
 struct Vec {
     std::int8_t x, y;
@@ -125,8 +125,8 @@ template <class T> struct Interior {
         else return _mm256_and_si256(row, _mm256_set1_epi64x(65535));
     }
 
-    __attribute__((target("avx2"))) static int avx2(const T* ref, const T* cur, int w, int cutoff) noexcept {
-        int sad = 0;
+    __attribute__((target("avx2"))) static int avx2(const T* ref, const T* cur, int w, int) noexcept {
+        auto total = _mm256_setzero_si256();
         for (int y = 0; y < pitch; y += step) {
             const int row = y * w;
             __m256i sums;
@@ -139,12 +139,11 @@ template <class T> struct Interior {
                 const auto b = _mm256_sub_epi32(sparse(cur + row + 16), sparse(ref + row + 16));
                 sums = _mm256_add_epi32(_mm256_abs_epi32(a), _mm256_abs_epi32(b));
             }
-            // Both forms leave four sums in the low halves of 64-bit lanes.
-            const auto pair = _mm_add_epi32(_mm256_castsi256_si128(sums), _mm256_extracti128_si256(sums, 1));
-            sad += _mm_cvtsi128_si32(_mm_add_epi32(pair, _mm_srli_si128(pair, 8)));
-            if (sad * 32 >= cutoff) break;
+            total = _mm256_add_epi32(total, sums);
         }
-        return sad * 32;
+        // Eight sampled rows fit four independent 32-bit sums even for full native words.
+        const auto pair = _mm_add_epi32(_mm256_castsi256_si128(total), _mm256_extracti128_si256(total, 1));
+        return 32 * _mm_cvtsi128_si32(_mm_add_epi32(pair, _mm_srli_si128(pair, 8)));
     }
 #endif
 
@@ -165,6 +164,10 @@ template <class T> struct Interior {
 struct Grid {
     int nx, ny;
     std::vector<Vec> v;
+
+#if VHENG_SENSORS
+    mutable ULONG64 warp_cycles=0,warp_ticks=0;
+#endif
     Grid(int w, int h) : nx((w + pitch - 1) / pitch), ny((h + pitch - 1) / pitch) {}
     template <class Sample>
     void search_rows(std::span<const Sample> a, std::span<const Sample> target, int w, int h, int first,
@@ -223,10 +226,26 @@ struct Grid {
     template <class Sample>
     void warp(MotionRows& pool, const OverwriteBuffer<Sample>& a, int w, int h, OverwriteBuffer<Sample>& out) const {
         // Every row is fully overwritten, including segments with zero displacement.
+
+#if VHENG_SENSORS
+        std::atomic<ULONG64> cycles{}; LARGE_INTEGER start; QueryPerformanceCounter(&start);
+#endif
         out.resize(a.size());
         pool.run(h, 16, [&](int first, int end) noexcept {
+
+#if VHENG_SENSORS
+            ULONG64 t;QueryThreadCycleTime(GetCurrentThread(),&t);
+#endif
             for (int y = first; y < end; ++y) warp_unit_row(a, out, w, h, y);
+
+#if VHENG_SENSORS
+            ULONG64 last;QueryThreadCycleTime(GetCurrentThread(),&last);cycles.fetch_add(last-t,std::memory_order_relaxed);
+#endif
         });
+
+#if VHENG_SENSORS
+        LARGE_INTEGER stop; QueryPerformanceCounter(&stop); warp_ticks=stop.QuadPart-start.QuadPart;warp_cycles=cycles.load();
+#endif
     }
 };
-} // namespace spatial50
+} // namespace spatial70

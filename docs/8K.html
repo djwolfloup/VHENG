@@ -1,198 +1,138 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHENG RC7 · 8K supplement</title><link rel="stylesheet" href="manual.css"><link rel="icon" href="vheng.svg"></head><body class="8K"><nav><a href="index.html">VHENG</a><a href="FORMAT_INDEX.html">Documents</a><a href="BENCHMARKS.html">Benchmarks</a><a href="8K.pdf">PDF</a></nav><main><h1>VHENG · 8K supplement</h1>
-<p><strong>Format 50 RC7 · Windows x64 · 25 December 2026</strong></p>
-<p>Executable SHA-256 <code>2f37825fcc90b27c7b869ce8bdfd97efde49b44a6cadb991fdd98619c8ab5054</code></p>
-<p>These recordings are excluded from all headline totals. Both are 7680 × 4320 8-bit 4:2:0. The input preparation step decoded each camera recording without autorotation and checked its raw hash. The 5,742 frames occupy 285,758,668,800 raw bytes.</p>
-<h2 id="complete-archives">Complete archives</h2>
-<div class="wide"><table>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two 8K recordings · VHENG RC8</title><link href="manual.css" rel="stylesheet"></head><body><nav><a href="index.html"><strong>VHENG</strong></a><a href="BEGINNERS-GUIDE.html">Get started</a><a href="BENCHMARKS.html">Benchmarks</a><a href="8K.html">8K</a><a href="TECHNICAL-MANUAL.html">Engineering</a><a href="FORMAT_INDEX.html">All guides</a></nav><main><small>FORMAT 80 &nbsp; / &nbsp; RC8 &nbsp; / &nbsp; WINDOWS x64</small><h1>Two 8K recordings</h1><a class="online" href="8K.pdf">Download PDF</a>
+<p>Both inputs are 7680 × 4320, yuv420p at 30 frames per second. Each RC8 result uses three verified runs.</p>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Codec</th>
-<th style="text-align:right">Archive MB</th>
+<th style="text-align:right">MB</th>
 <th style="text-align:right">Encode s</th>
 <th style="text-align:right">Decode s</th>
+<th style="text-align:right">Decode CPU s</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>VHENG RC8</td>
+<td style="text-align:right">62,164.441</td>
+<td style="text-align:right">797.894</td>
+<td style="text-align:right">325.405</td>
+<td style="text-align:right">3,565.406</td>
+</tr>
 <tr>
 <td>VHENG RC7</td>
 <td style="text-align:right">61,250.457</td>
 <td style="text-align:right">1,327.306</td>
 <td style="text-align:right">721.958</td>
+<td style="text-align:right">10,005.875</td>
 </tr>
 <tr>
 <td>FFV1 Fast-32</td>
 <td style="text-align:right">68,597.581</td>
 <td style="text-align:right">432.911</td>
 <td style="text-align:right">461.061</td>
+<td style="text-align:right">6,865.859</td>
+</tr>
+<tr>
+<td>x264 ultrafast</td>
+<td style="text-align:right">88,635.192</td>
+<td style="text-align:right">243.059</td>
+<td style="text-align:right">284.389</td>
+<td style="text-align:right">2,092.344</td>
 </tr>
 </tbody>
 </table></div>
-<p>RC7 used <strong>7.347 GB fewer bytes</strong> than Fast-32, a 10.71% reduction. Its total decode time was 56.59% longer. Combined throughput was 7.95 versus 12.45 frames/s.</p>
-<div class="wide"><table>
+<p>Against FFV1, RC8 reduced total archive size by 9.38% and decode time by 29.42%. Against x264 Ultrafast, RC8 used 29.86% fewer bytes but required 14.42% more decode time and 70.21% more decoding cycles.</p>
+<h2>Test Video 2 · 2,560 frames</h2>
+<div class="scroll"><table>
 <thead>
 <tr>
-<th>Input</th>
-<th style="text-align:right">RC7 GB</th>
-<th style="text-align:right">Fast-32 GB</th>
-<th style="text-align:right">x264 GB</th>
-<th style="text-align:right">Saved vs Fast-32</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Test Video 2</td>
-<td style="text-align:right">29.460</td>
-<td style="text-align:right">34.810</td>
-<td style="text-align:right">30.103</td>
-<td style="text-align:right">15.37%</td>
-</tr>
-<tr>
-<td>Test Video 3</td>
-<td style="text-align:right">31.791</td>
-<td style="text-align:right">33.788</td>
-<td style="text-align:right">35.073</td>
-<td style="text-align:right">5.91%</td>
-</tr>
-</tbody>
-</table></div>
-<p><img alt="Paired 8K archive sizes and processing times" src="figures/eight.svg"/></p>
-<h2 id="fresh-trials">Fresh trials</h2>
-<div class="wide"><table>
-<thead>
-<tr>
-<th>Input</th>
-<th style="text-align:right">Codec</th>
-<th style="text-align:right">Encode median s</th>
-<th style="text-align:right">Decode 1 s</th>
-<th style="text-align:right">Decode 2 s</th>
-<th style="text-align:right">Decode 3 s</th>
-<th style="text-align:right">Decode median s</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Test Video 2</td>
-<td style="text-align:right">VHENG RC7</td>
-<td style="text-align:right">594.92</td>
-<td style="text-align:right">331.11</td>
-<td style="text-align:right">329.51</td>
-<td style="text-align:right">331.09</td>
-<td style="text-align:right">331.09</td>
-</tr>
-<tr>
-<td>Test Video 2</td>
-<td style="text-align:right">FFV1 Fast-32</td>
-<td style="text-align:right">212.73</td>
-<td style="text-align:right">223.66</td>
-<td style="text-align:right">222.91</td>
-<td style="text-align:right">222.37</td>
-<td style="text-align:right">222.91</td>
-</tr>
-<tr>
-<td>Test Video 3</td>
-<td style="text-align:right">VHENG RC7</td>
-<td style="text-align:right">732.39</td>
-<td style="text-align:right">392.94</td>
-<td style="text-align:right">390.31</td>
-<td style="text-align:right">390.87</td>
-<td style="text-align:right">390.87</td>
-</tr>
-<tr>
-<td>Test Video 3</td>
-<td style="text-align:right">FFV1 Fast-32</td>
-<td style="text-align:right">220.18</td>
-<td style="text-align:right">238.15</td>
-<td style="text-align:right">239.15</td>
-<td style="text-align:right">237.27</td>
-<td style="text-align:right">238.15</td>
-</tr>
-</tbody>
-</table></div>
-<p>The three decode times for each RC7 recording span less than 0.7% of its median. The matched Fast-32 decoder used 16 threads. RC7 used approximately 13.86 CPU seconds per elapsed second versus 14.89 for Fast-32. RC7 consumed 45.73% more CPU time. The measurements do not identify a specific hardware bottleneck.</p>
-<h2 id="historical-h264-results">Historical H.264 results</h2>
-<p>The saved x264 archives total 65.176 GB. RC7 used 6.02% fewer bytes. The original three x264 runs restored to G and the later two restored to C. The five-run medians mix different storage conditions. Use these for provenance only. No x264 decode ranking is drawn from them.</p>
-<div class="wide"><table>
-<thead>
-<tr>
-<th>Input</th>
-<th style="text-align:right">Run</th>
-<th style="text-align:right">Drive</th>
+<th>Codec</th>
+<th style="text-align:right">MB</th>
 <th style="text-align:right">Encode s</th>
 <th style="text-align:right">Decode s</th>
+<th style="text-align:right">Decode CPU s</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Test Video 2</td>
-<td style="text-align:right">1</td>
-<td style="text-align:right">G</td>
-<td style="text-align:right">678.520</td>
-<td style="text-align:right">364.741</td>
+<td>VHENG RC8</td>
+<td style="text-align:right">29,870.975</td>
+<td style="text-align:right">367.798</td>
+<td style="text-align:right">152.273</td>
+<td style="text-align:right">1,690.109</td>
 </tr>
 <tr>
-<td>Test Video 2</td>
-<td style="text-align:right">2</td>
-<td style="text-align:right">G</td>
-<td style="text-align:right">678.840</td>
-<td style="text-align:right">308.397</td>
+<td>VHENG RC7</td>
+<td style="text-align:right">29,459.799</td>
+<td style="text-align:right">594.917</td>
+<td style="text-align:right">331.087</td>
+<td style="text-align:right">4,632.656</td>
 </tr>
 <tr>
-<td>Test Video 2</td>
-<td style="text-align:right">3</td>
-<td style="text-align:right">G</td>
-<td style="text-align:right">681.796</td>
-<td style="text-align:right">302.999</td>
+<td>FFV1 Fast-32</td>
+<td style="text-align:right">34,809.893</td>
+<td style="text-align:right">212.735</td>
+<td style="text-align:right">222.910</td>
+<td style="text-align:right">3,333.703</td>
 </tr>
 <tr>
-<td>Test Video 2</td>
-<td style="text-align:right">4</td>
-<td style="text-align:right">C</td>
-<td style="text-align:right">621.524</td>
-<td style="text-align:right">178.452</td>
+<td>x264 ultrafast</td>
+<td style="text-align:right">42,485.657</td>
+<td style="text-align:right">127.656</td>
+<td style="text-align:right">131.375</td>
+<td style="text-align:right">978.000</td>
 </tr>
 <tr>
-<td>Test Video 2</td>
-<td style="text-align:right">5</td>
-<td style="text-align:right">C</td>
-<td style="text-align:right">628.228</td>
-<td style="text-align:right">178.452</td>
-</tr>
-<tr>
-<td>Test Video 3</td>
-<td style="text-align:right">1</td>
-<td style="text-align:right">G</td>
-<td style="text-align:right">894.265</td>
-<td style="text-align:right">509.854</td>
-</tr>
-<tr>
-<td>Test Video 3</td>
-<td style="text-align:right">2</td>
-<td style="text-align:right">G</td>
-<td style="text-align:right">893.475</td>
-<td style="text-align:right">745.960</td>
-</tr>
-<tr>
-<td>Test Video 3</td>
-<td style="text-align:right">3</td>
-<td style="text-align:right">G</td>
-<td style="text-align:right">888.110</td>
-<td style="text-align:right">574.337</td>
-</tr>
-<tr>
-<td>Test Video 3</td>
-<td style="text-align:right">4</td>
-<td style="text-align:right">C</td>
-<td style="text-align:right">834.875</td>
-<td style="text-align:right">209.344</td>
-</tr>
-<tr>
-<td>Test Video 3</td>
-<td style="text-align:right">5</td>
-<td style="text-align:right">C</td>
-<td style="text-align:right">835.675</td>
-<td style="text-align:right">208.459</td>
+<td>x264 placebo</td>
+<td style="text-align:right">30,035.111</td>
+<td style="text-align:right">7,112.405</td>
+<td style="text-align:right">184.361</td>
+<td style="text-align:right">2,395.719</td>
 </tr>
 </tbody>
 </table></div>
-<p><a href="8K-RUNS.csv">All 22 records</a> · <a href="evidence/8K-summary.csv">Medians</a> · <a href="BENCHMARKS.html">Protocol</a></p>
-</main></body></html>
+<h2>Test Video 3 · 3,182 frames</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Codec</th>
+<th style="text-align:right">MB</th>
+<th style="text-align:right">Encode s</th>
+<th style="text-align:right">Decode s</th>
+<th style="text-align:right">Decode CPU s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VHENG RC8</td>
+<td style="text-align:right">32,293.465</td>
+<td style="text-align:right">430.095</td>
+<td style="text-align:right">173.132</td>
+<td style="text-align:right">1,875.297</td>
+</tr>
+<tr>
+<td>VHENG RC7</td>
+<td style="text-align:right">31,790.658</td>
+<td style="text-align:right">732.390</td>
+<td style="text-align:right">390.871</td>
+<td style="text-align:right">5,373.219</td>
+</tr>
+<tr>
+<td>FFV1 Fast-32</td>
+<td style="text-align:right">33,787.688</td>
+<td style="text-align:right">220.176</td>
+<td style="text-align:right">238.150</td>
+<td style="text-align:right">3,532.156</td>
+</tr>
+<tr>
+<td>x264 ultrafast</td>
+<td style="text-align:right">46,149.535</td>
+<td style="text-align:right">115.403</td>
+<td style="text-align:right">153.014</td>
+<td style="text-align:right">1,114.344</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two available Test Video 3 Placebo trials are in the CSV only. The three-run comparison and combined Placebo figures are withheld pending the final reference.</p>
+<p><a href="8K-RUNS.csv">8K trials</a> · <a href="BENCHMARKS.html">Methods and non-8K results</a></p>
+</main><footer><a href="RELEASE-NOTES.html">Release notes</a><a href="https://github.com/djwolfloup/VHENG">GitHub</a><a href="https://github.com/djwolfloup/VHENG/issues">Report an issue</a></footer></body></html>

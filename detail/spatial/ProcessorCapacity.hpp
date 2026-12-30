@@ -4,7 +4,7 @@
 #include <set>
 #include <vector>
 
-namespace vheng50 {
+namespace vheng70 {
 struct ProcessorCapacity {
     unsigned cores, threads;
 };
@@ -45,4 +45,4 @@ inline ProcessorCapacity processor_capacity() {
     if (!threads) return {1, 1};
     return {unsigned(cores.size()), threads};
 }
-} // namespace vheng50
+} // namespace vheng70

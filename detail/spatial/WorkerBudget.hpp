@@ -2,7 +2,7 @@
 #include <atomic>
 #include <utility>
 
-namespace spatial50 {
+namespace spatial70 {
 // One budget per encoding operation. Only group coordinators wait for entry.
 // Nested work always has an inline path, including on a single logical CPU.
 class WorkerBudget {

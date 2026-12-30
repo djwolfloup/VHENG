@@ -48,18 +48,35 @@ function Publish-VhengExecutable([string]$Source, [string]$Target, [string]$Dige
         throw "Published executable does not match the build at $Target"
     }
 }
+$binary = Join-Path $PSScriptRoot 'tables/universal.bin'
+if ((Get-FileHash $binary).Hash -ne 'C456845ABBD2D41BA213A37587773AF2378E16A66D8CC1CDCD7D1C6DBAD9B177') { throw 'Wrong magnitude table revision' }
+$object = Join-Path $OutputDirectory 'universal.o'
+Push-Location (Split-Path -Parent $binary)
+try {
+    & (Join-Path (Split-Path -Parent $Compiler) 'objcopy.exe') -I binary -O pe-x86-64 -B i386:x86-64 --rename-section '.data=.rdata,alloc,load,readonly,data,contents' universal.bin $object
+    if ($LASTEXITCODE) { throw 'Embedding magnitude table failed' }
+} finally { Pop-Location }
+$units += $object
+if ((Get-FileHash (Join-Path $PSScriptRoot 'tables/wider.bin')).Hash -ne 'B895BE2840AB5EF3921746ECAA8050963FC3EA63727150A45E6035272E626A93') {throw 'Wider library mismatch'}
+$wide=Join-Path $OutputDirectory 'wider.o'
+Push-Location (Split-Path -Parent $binary)
+try {
+    & (Join-Path (Split-Path -Parent $Compiler) 'objcopy.exe') -I binary -O pe-x86-64 -B i386:x86-64 --rename-section '.data=.rdata,alloc,load,readonly,data,contents' wider.bin $wide
+    if ($LASTEXITCODE) {throw 'Embedding wider library failed'}
+} finally {Pop-Location}
+$units += $wide
 $leaf = 'VHENG-' + [guid]::NewGuid().ToString('N') + '.exe'
 $candidate = Join-Path $OutputDirectory $leaf
 $copy = Join-Path $PSScriptRoot $leaf
 try {
     & $Compiler @common @units @libs '-ld3d11' '-ldxgi' '-lz' '-lole32' '-lshell32' '-luuid' '-o' $candidate
-    if ($LASTEXITCODE -or ![IO.File]::Exists($candidate)) { throw 'Format 50 application build failed.' }
+    if ($LASTEXITCODE -or ![IO.File]::Exists($candidate)) { throw 'Format 80 application build failed.' }
     $digest = (Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash
     foreach ($dll in 'avcodec-62.dll','avformat-62.dll','avutil-60.dll','swresample-6.dll') {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $dll) -Destination $OutputDirectory -Force
     }
     if ($CompileChecks -or $Install) {
-        & (Join-Path $PSScriptRoot 'checks\format50_roundtrip.ps1') -Exe $candidate -Sensors:$Sensors
+        & (Join-Path $PSScriptRoot 'checks\format80_roundtrip.ps1') -Exe $candidate -Sensors:$Sensors
     }
     Publish-VhengExecutable $candidate $exe $digest
     if ($Install) {
@@ -68,7 +85,7 @@ try {
         Publish-VhengExecutable $copy $installed $digest
         Write-Output "Installed user build $installed"
     }
-    Write-Output "Built VHENG Format 50 (sensors $([bool]$Sensors)): $exe"
+    Write-Output "Built VHENG Format 80 RC8 (sensors $([bool]$Sensors)): $exe"
     Write-Output "SHA-256 $digest"
 } finally {
     if ([IO.File]::Exists($candidate)) { [IO.File]::Delete($candidate) }

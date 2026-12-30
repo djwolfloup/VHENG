@@ -13,10 +13,10 @@ extern "C" {
 #include <ostream>
 #include <string_view>
 
-namespace vheng50 {
-using spatial50::Shape;
-using spatial50::OverwriteBuffer;
-using NativePlane = spatial50::Plane<16>;
+namespace vheng70 {
+using spatial70::Shape;
+using spatial70::OverwriteBuffer;
+using NativePlane = spatial70::Plane<16>;
 namespace fs = std::filesystem;
 
 inline void require(bool ok, const char* message) {
@@ -29,7 +29,7 @@ inline void avcheck(int rc, const char* operation) {
     throw std::runtime_error(std::string(operation) + ": " + buf);
 }
 
-// Format 50 stores the FFmpeg name. Both ends derive a reversible mapping
+// Format 80 stores the FFmpeg name. Both ends derive a reversible mapping
 // between tight image rows and coding planes once, before the first group.
 inline constexpr std::string_view byte_revision = "QB016", ten_revision = "QQ016", depth_revision = "QD016",
                                   word_revision = "QW016", storage_revision = "QS016";
@@ -50,8 +50,9 @@ struct Layout {
     AVPixelFormat format;
     std::string_view name, revision, wire_revision;
     // Packet order is top left, top right, bottom left, bottom right, then secondary planes.
-    static constexpr size_t max_tasks = max_planes + spatial50::quadrants - 1;
-    std::array<spatial50::Region, max_tasks> regions{};
+    static constexpr size_t max_tasks = max_planes + spatial70::quadrants;
+    size_t secondary_count = 1;
+    std::array<spatial70::Region, max_tasks> regions{};
     size_t primary_count = 1;
     std::vector<Shape> planes;
     std::vector<Row> rows;
@@ -181,7 +182,7 @@ struct Layout {
         if (split) {
             const int x = 16 * ((primary.w + 16) / 32);
             const int y = 16 * ((primary.h + 16) / 32);
-            primary_count = spatial50::quadrants;
+            primary_count = spatial70::quadrants;
             regions[0] = {0, 0, x, y};
             regions[1] = {x, 0, primary.w - x, y};
             regions[2] = {0, y, x, primary.h};
@@ -191,28 +192,46 @@ struct Layout {
         }
 
         // Internal layouts can share a wire signature when their primary models agree.
-        if (revision == ten_revision) wire_revision = split ? "A410X" : "A110X";
+        if (revision == ten_revision) wire_revision = split ? "T4166" : "T1166";
         else if (revision == byte_revision || revision == storage_revision)
-            wire_revision = split ? "A408X" : "A108X";
-        else if (!split) wire_revision = revision;
-        else wire_revision = revision == depth_revision ? "X416Z" : "X4W16";
+            wire_revision = split ? "V4166" : "V1166";
+        else if (!split) wire_revision = revision == depth_revision ? "D1C17" : "W1P08";
+        else wire_revision = revision == depth_revision ? "D4C17" : "W4P08";
 
-        for (size_t c = 1; c < planes.size(); ++c) regions[task_for_plane(c)] = planes[c].full();
+        // Split secondary planes only for three-plane, full-resolution YUV.
+        if (split && planes.size()==3 && desc->nb_components==3 &&
+            (desc->flags & AV_PIX_FMT_FLAG_PLANAR) && !(desc->flags & AV_PIX_FMT_FLAG_RGB) &&
+            (revision==byte_revision || revision==ten_revision) &&
+            planes[1].w==primary.w && planes[2].w==primary.w &&
+            planes[1].h==primary.h && planes[2].h==primary.h) {
+            secondary_count=2;
+            wire_revision=revision==ten_revision ? "T4167" : "V4167";
+        }
+        for (size_t c=1;c<planes.size();++c){
+            auto* dst=regions.data()+first_task(c);
+            if(secondary_count==1) dst[0]=planes[c].full();
+            else {
+                const int y=regions[0].end_row;
+                dst[0]={0,0,planes[c].w,y};
+                dst[1]={0,y,planes[c].w,planes[c].h};
+            }
+        }
     }
-    spatial50::ModelUse primary_model() const {
-        if (revision == depth_revision) return spatial50::ModelUse::scan;
-        return primary_count > 1 ? spatial50::ModelUse::regional : spatial50::ModelUse::video;
+    spatial70::ModelUse primary_model() const {
+        if (revision == depth_revision) return spatial70::ModelUse::scan;
+        return primary_count > 1 ? spatial70::ModelUse::regional : spatial70::ModelUse::video;
     }
 
     // Packet order and native plane order coincide only for unsplit frames.
-    size_t task_count() const { return primary_count + planes.size() - 1; }
+    size_t task_count() const { return primary_count + (planes.size() - 1)*secondary_count; }
     // The last region of each native plane owns its optional padding packet.
-    size_t task_for_plane(size_t c) const { return primary_count - 1 + c; }
-    size_t plane_for_task(size_t task) const { return task < primary_count ? 0 : task - primary_count + 1; }
+    size_t task_for_plane(size_t c) const { return primary_count - 1 + c*secondary_count; }
+    size_t first_task(size_t c) const {return c ? task_for_plane(c-1)+1 : 0;}
+    size_t plane_for_task(size_t task) const { return task < primary_count ? 0 : (task - primary_count)/secondary_count + 1; }
     size_t value_roles(bool padding = false) const {
         return 2 * task_count() + (padding ? planes.size() : 0);
     }
-    std::span<const spatial50::Region> primary_regions() const {
+    std::span<const spatial70::Region> primary_regions() const {
         return {regions.data(), primary_count};
     }
     // Each task has a zero/error pair. Only the final task for a plane can carry its padding.
@@ -260,4 +279,4 @@ struct Layout {
     }
 };
 
-} // namespace vheng50
+} // namespace vheng70

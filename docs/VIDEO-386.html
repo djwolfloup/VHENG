@@ -1,124 +1,122 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHENG RC7 · Seven longer 1080p videos</title><link rel="stylesheet" href="manual.css"><link rel="icon" href="vheng.svg"></head><body class="VIDEO-386"><nav><a href="index.html">VHENG</a><a href="FORMAT_INDEX.html">Documents</a><a href="BENCHMARKS.html">Benchmarks</a><a href="VIDEO-386.pdf">PDF</a></nav><main><h1>VHENG · Seven longer 1080p videos</h1>
-<p><strong>Format 50 RC7 · Windows x64 · 25 December 2026</strong></p>
-<p>Executable SHA-256 <code>2f37825fcc90b27c7b869ce8bdfd97efde49b44a6cadb991fdd98619c8ab5054</code></p>
-<p>Seven 1080p 8-bit 4:2:0 recordings · 3,998 frames · 398 frames from Test Video 1 and six 600-frame UVG clips.</p>
-<p>RC7 produced the smallest file on all seven inputs. It saved 85.91 MB against Fast-32 and 322.88 MB against lossless x264. Fast-32 decoded the set in 24.37 seconds. RC7 needed 39.44 seconds, or 61.82% longer.</p>
-<div class="wide"><table>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Longer colour sequences · VHENG RC8</title><link href="manual.css" rel="stylesheet"></head><body><nav><a href="index.html"><strong>VHENG</strong></a><a href="BEGINNERS-GUIDE.html">Get started</a><a href="BENCHMARKS.html">Benchmarks</a><a href="8K.html">8K</a><a href="TECHNICAL-MANUAL.html">Engineering</a><a href="FORMAT_INDEX.html">All guides</a></nav><main><small>FORMAT 80 &nbsp; / &nbsp; RC8 &nbsp; / &nbsp; WINDOWS x64</small><h1>Longer colour sequences</h1><a class="online" href="VIDEO-386.pdf">Download PDF</a>
+<p>These seven non-8K colour inputs each contain at least 386 frames. They are already included in the main report.</p>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Codec</th>
-<th style="text-align:right">Archive MB</th>
+<th style="text-align:right">MB</th>
 <th style="text-align:right">Encode s</th>
 <th style="text-align:right">Decode s</th>
+<th style="text-align:right">Decode CPU s</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>VHENG RC8</td>
+<td style="text-align:right">3,874.459</td>
+<td style="text-align:right">43.679</td>
+<td style="text-align:right">18.209</td>
+<td style="text-align:right">210.578</td>
+</tr>
 <tr>
 <td>VHENG RC7</td>
 <td style="text-align:right">3,844.419</td>
 <td style="text-align:right">67.290</td>
 <td style="text-align:right">39.436</td>
+<td style="text-align:right">471.406</td>
 </tr>
 <tr>
 <td>FFV1 Fast-32</td>
 <td style="text-align:right">3,930.325</td>
 <td style="text-align:right">23.021</td>
 <td style="text-align:right">24.370</td>
+<td style="text-align:right">360.391</td>
 </tr>
 <tr>
-<td>Lossless x264</td>
-<td style="text-align:right">4,167.297</td>
-<td style="text-align:right">102.658</td>
-<td style="text-align:right">26.818</td>
+<td>x264 ultrafast</td>
+<td style="text-align:right">5,001.952</td>
+<td style="text-align:right">7.597</td>
+<td style="text-align:right">8.849</td>
+<td style="text-align:right">117.688</td>
+</tr>
+<tr>
+<td>x264 placebo</td>
+<td style="text-align:right">4,132.867</td>
+<td style="text-align:right">822.836</td>
+<td style="text-align:right">41.567</td>
+<td style="text-align:right">304.953</td>
 </tr>
 </tbody>
 </table></div>
-<div class="wide"><table>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Input</th>
 <th style="text-align:right">Frames</th>
-<th style="text-align:right">RC7 MB</th>
-<th style="text-align:right">vs Fast-32¹</th>
-<th style="text-align:right">vs Lossless x264¹</th>
-<th style="text-align:right">RC7 s</th>
-<th style="text-align:right">Fast-32 s</th>
-<th style="text-align:right">Lossless x264 s</th>
+<th style="text-align:right">RC8 MB</th>
+<th style="text-align:right">RC8 decode s</th>
+<th style="text-align:right">FFV1 decode s</th>
+<th style="text-align:right">Ultrafast decode s</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Test Video 1</td>
-<td style="text-align:right">398</td>
-<td style="text-align:right">197.547</td>
-<td style="text-align:right">+6.86%</td>
-<td style="text-align:right">+6.26%</td>
-<td style="text-align:right">2.942</td>
-<td style="text-align:right">1.785</td>
-<td style="text-align:right">1.508</td>
-</tr>
-<tr>
 <td>Beauty</td>
 <td style="text-align:right">600</td>
-<td style="text-align:right">782.853</td>
-<td style="text-align:right">+1.35%</td>
-<td style="text-align:right">+6.57%</td>
-<td style="text-align:right">6.848</td>
+<td style="text-align:right">788.43</td>
+<td style="text-align:right">3.169</td>
 <td style="text-align:right">4.483</td>
-<td style="text-align:right">4.841</td>
+<td style="text-align:right">1.460</td>
 </tr>
 <tr>
 <td>Bosphorus</td>
 <td style="text-align:right">600</td>
-<td style="text-align:right">499.811</td>
-<td style="text-align:right">+2.48%</td>
-<td style="text-align:right">+8.37%</td>
-<td style="text-align:right">5.624</td>
+<td style="text-align:right">499.64</td>
+<td style="text-align:right">2.602</td>
 <td style="text-align:right">3.298</td>
-<td style="text-align:right">3.187</td>
+<td style="text-align:right">1.266</td>
 </tr>
 <tr>
 <td>HoneyBee</td>
 <td style="text-align:right">600</td>
-<td style="text-align:right">660.645</td>
-<td style="text-align:right">+2.29%</td>
-<td style="text-align:right">+6.18%</td>
-<td style="text-align:right">6.317</td>
+<td style="text-align:right">658.98</td>
+<td style="text-align:right">2.991</td>
 <td style="text-align:right">4.016</td>
-<td style="text-align:right">4.213</td>
+<td style="text-align:right">1.439</td>
 </tr>
 <tr>
 <td>Jockey</td>
 <td style="text-align:right">600</td>
-<td style="text-align:right">605.500</td>
-<td style="text-align:right">+1.00%</td>
-<td style="text-align:right">+8.53%</td>
-<td style="text-align:right">5.975</td>
+<td style="text-align:right">611.29</td>
+<td style="text-align:right">2.745</td>
 <td style="text-align:right">3.705</td>
-<td style="text-align:right">3.616</td>
+<td style="text-align:right">1.368</td>
 </tr>
 <tr>
 <td>ReadySteadyGo</td>
 <td style="text-align:right">600</td>
-<td style="text-align:right">556.477</td>
-<td style="text-align:right">+3.34%</td>
-<td style="text-align:right">+5.68%</td>
-<td style="text-align:right">5.970</td>
+<td style="text-align:right">564.00</td>
+<td style="text-align:right">2.675</td>
 <td style="text-align:right">3.633</td>
-<td style="text-align:right">3.357</td>
+<td style="text-align:right">1.325</td>
+</tr>
+<tr>
+<td>TV1</td>
+<td style="text-align:right">398</td>
+<td style="text-align:right">203.40</td>
+<td style="text-align:right">1.337</td>
+<td style="text-align:right">1.785</td>
+<td style="text-align:right">0.692</td>
 </tr>
 <tr>
 <td>YachtRide</td>
 <td style="text-align:right">600</td>
-<td style="text-align:right">541.586</td>
-<td style="text-align:right">+1.29%</td>
-<td style="text-align:right">+12.23%</td>
-<td style="text-align:right">5.760</td>
+<td style="text-align:right">548.72</td>
+<td style="text-align:right">2.690</td>
 <td style="text-align:right">3.451</td>
-<td style="text-align:right">6.096</td>
+<td style="text-align:right">1.300</td>
 </tr>
 </tbody>
 </table></div>
-<p>¹ Positive percentages mean fewer bytes with RC7. The last three columns show median decode seconds.</p>
-<p>Totals sum each input’s median. RC7 and Fast-32 have three fresh runs. Lossless x264 has five stored runs. Times include process startup and output. All restored hashes matched. <a href="VIDEO-386.csv">Measurements</a> · <a href="BENCHMARKS.html">Protocol</a></p>
-</main></body></html>
+<p><a href="VIDEO-386.csv">Per-title data</a> · <a href="BENCHMARKS.html">Methods</a></p>
+</main><footer><a href="RELEASE-NOTES.html">Release notes</a><a href="https://github.com/djwolfloup/VHENG">GitHub</a><a href="https://github.com/djwolfloup/VHENG/issues">Report an issue</a></footer></body></html>

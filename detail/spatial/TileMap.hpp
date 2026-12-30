@@ -1,7 +1,7 @@
 #pragma once
 #include "ValueContext.hpp"
 #include <bit>
-namespace spatial50 {
+namespace spatial70 {
 
 inline bool tile_bit(std::span<const uint8_t> map, unsigned p) {
     return (map[p / 8] >> (p % 8)) & 1;

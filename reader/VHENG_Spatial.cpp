@@ -14,9 +14,9 @@
 #include <chrono>
 #include <sstream>
 
-namespace vheng50 {
+namespace vheng70 {
 namespace {
-using namespace reader_spatial50;
+using namespace reader_spatial70;
 static_assert(std::endian::native == std::endian::little);
 #include "../detail/spatial/Operation.inc"
 
@@ -105,9 +105,11 @@ struct Reader {
     InputBytes value_blob(uint64_t limit, size_t role, bool last) {
         return payload(value_length(role, last), limit, "Invalid compact packet length");
     }
-    template <unsigned depth> InputPacket values(uint64_t area, size_t role, bool last) {
-        return {value_blob(6 + 2 * area, role, false),
-                value_blob(16 + (depth == 8 ? 32 : 64) * area, role + 1, last)};
+    template <unsigned depth> InputPacket values(uint64_t area, size_t role, bool last,bool direct) {
+        auto zeros=value_blob((depth<16?128:6) + 2 * area, role, false);
+        if constexpr(depth<16)if(direct)zeros.resize(zeros.size()+4,0);
+        return {std::move(zeros),
+                value_blob(160 + (depth == 8 ? 32 : 64) * area, role + 1, last)};
     }
     InputBytes blob(uint64_t limit) { return payload(number(), limit, "Invalid packet length"); }
 };
@@ -121,7 +123,7 @@ ArchiveHeader read_header(Reader& in) {
     std::array<char, 5> magic;
     in.read(magic.data(), magic.size());
     const std::string_view revision(magic.data(), magic.size());
-    require(in.number(1) == 50, "Expected a VHENG Format 50 archive");
+    require(in.number(1) == archive_format, "Expected a VHENG Format 80 archive");
     const auto w = in.number(), h = in.number(), n = in.number(1);
     require(n && n < 128, "Invalid pixel format name");
     std::string name(n, ' ');
@@ -180,15 +182,25 @@ template <unsigned depth> struct Session {
     Samples warped;
     quarter::Field motion_rows;
     using Warp = quarter::Interpolate<Pixel<depth>, true>;
-    const typename Warp::Kernel interpolate = Warp::template decoder_kernel<depth>();
+    const typename Warp::Kernel interpolate = Warp::template publication_kernel<depth>();
+    std::unique_ptr<magnitude_codec::DecodeTables> compiled;
     DecodeTeam workers;
 
-    Session(const Layout& layout, size_t helpers, bool relative = false) : layout(layout) {
+    Session(const Layout& layout, const WorkerShare& share, bool relative = false, unsigned palette_size = 0) : layout(layout), workers(share) {
         models.reserve(layout.task_count());
         for (size_t r = 0; r < layout.primary_count; ++r)
-            models.emplace_back(layout.primary_model()).relative_steps = relative;
-        for (size_t c = 1; c < layout.planes.size(); ++c) models.emplace_back(ModelUse::secondary);
-        workers.start(helpers);
+            models.emplace_back(layout.primary_model(), palette_size).relative_steps = relative;
+        for (size_t c = 1; c < layout.planes.size(); ++c) {
+            const auto& plane = layout.planes[c];
+            const auto& primary = layout.planes.front();
+            for(size_t r=0;r<layout.secondary_count;++r)
+                models.emplace_back(ModelUse::secondary).configure_secondary(plane.h == primary.h && plane.w < primary.w,plane.w==primary.w && plane.h==primary.h);
+        }
+        if constexpr (depth == 8) {
+            if (layout.revision == ten_revision) {
+                for (auto& model : models) model.shifted_bytes = true;
+            }
+        }
     }
 
     template <class Policy>
@@ -211,14 +223,14 @@ template <unsigned depth> struct Session {
         return previous[0];
     }
 
-    template <bool indexed = false>
+    template <DepthMode mode = DepthMode::native>
     void reconstruct(Reader& stream, bool final_frame, const Samples& ref, int ceiling = (1 << depth) - 1) {
         const auto& shapes = layout.planes;
         std::array<InputPacket, Layout::max_tasks> packets;
         const size_t tasks = layout.task_count();
         layout.visit_tasks(stream.has_padding, [&](size_t task, size_t plane, size_t role, bool padded) {
             const bool last = final_frame && task + 1 == tasks;
-            packets[task] = stream.values<depth>(layout.regions[task].samples(), role, last && !padded);
+            packets[task] = stream.values<depth>(layout.regions[task].samples(), role, last && !padded,plane==0 || models[task].secondary_map);
             if (padded) {
                 const auto size = shapes[plane].samples();
                 high[plane] = stream.value_blob(size, role + 2, last);
@@ -232,10 +244,16 @@ template <unsigned depth> struct Session {
             const auto region = layout.regions[task];
             const size_t c = layout.plane_for_task(task);
             if (c == 0) {
-                decode_rows<true, indexed>(planes[0], packets[task], shapes[0], region, models[task], ref, maps[0],
-                                           ceiling);
+                decode_rows<true, mode != DepthMode::native, mode == DepthMode::stationary>(planes[0], packets[task], shapes[0], region, models[task], ref, maps[0],
+                                           ceiling,compiled.get());
             } else {
-                decode_rows<false>(planes[c], packets[task], shapes[c], region, models[task], previous[c], maps[c]);
+                if constexpr(depth<16){
+                    if(models[task].secondary_map){
+                        decode_rows<false,false,false,true>(planes[c], packets[task], shapes[c], region, models[task], previous[c], maps[c], (1<<depth)-1,compiled.get(),unsigned(c));
+                        return;
+                    }
+                }
+                decode_rows<false>(planes[c], packets[task], shapes[c], region, models[task], previous[c], maps[c], (1<<depth)-1,compiled.get(),unsigned(c));
             }
         });
     }
@@ -343,10 +361,19 @@ class DecodeOutput {
 
 template <unsigned depth>
 void decode_video(Reader& stream, std::ostream& dest, const Layout& layout, uint64_t count, DecodeOutput& output,
-                  size_t helpers) {
+                  const WorkerShare& share) {
     const auto& shapes = layout.planes;
     const unsigned allowed = chroma_flag(shapes.size()) - 1;
-    Session<depth> session(layout, helpers, depth == 10 && stream.relative_luma);
+    Session<depth> session(layout, share, depth == 10 && stream.relative_luma);
+    if constexpr(depth==8){
+        std::array<uint8_t,2+magnitude_codec::map_bytes> header;
+        stream.read(header.data(),header.size());
+        session.compiled=std::make_unique<magnitude_codec::DecodeTables>();
+        session.compiled->load(header.data());
+    }else{
+        session.compiled=std::make_unique<magnitude_codec::DecodeTables>();
+        session.compiled->wider(stream,false);
+    }
     VideoWriter<depth> writer(layout, stream.shifted_bytes);
     for (uint64_t frame = 0; frame < count; ++frame) {
         if (output.stopped()) return;
@@ -370,23 +397,26 @@ void decode_video(Reader& stream, std::ostream& dest, const Layout& layout, uint
 }
 
 void decode_ten(Reader& in, std::ostream& out, const Layout& layout, uint64_t count, DecodeOutput& output,
-                size_t helpers) {
+                const WorkerShare& share) {
     if (in.shifted_bytes)
-        decode_video<8>(in, out, layout, count, output, helpers);
+        decode_video<8>(in, out, layout, count, output, share);
     else
-        decode_video<10>(in, out, layout, count, output, helpers);
+        decode_video<10>(in, out, layout, count, output, share);
 }
 
 #include "detail/spatial/NativeGroup.inc"
 
-void decode_scan(Reader& in, std::ostream& out, const Layout& layout, uint64_t count, DecodeOutput& output, size_t helpers) {
+void decode_scan(Reader& in, std::ostream& out, const Layout& layout, uint64_t count, DecodeOutput& output, const WorkerShare& share) {
     const auto mode = static_cast<DepthMode>(in.number(1));
     if (mode == DepthMode::native) {
-        decode_depth_group<false>(in, out, layout, count, output, helpers);
+        decode_depth_group<DepthMode::native>(in, out, layout, count, output, share);
         return;
     }
     require(mode == DepthMode::spatial || mode == DepthMode::stationary, "Invalid depth group command");
-    decode_depth_group<true>(in, out, layout, count, output, helpers, mode == DepthMode::stationary);
+    if (mode == DepthMode::stationary)
+        decode_depth_group<DepthMode::stationary>(in, out, layout, count, output, share);
+    else
+        decode_depth_group<DepthMode::spatial>(in, out, layout, count, output, share);
 }
 
 auto group_decoder(std::string_view revision) {
@@ -404,12 +434,11 @@ void decode_groups(const fs::path& input, const ArchiveHeader& header, std::span
     const auto frame_bytes = layout.bytes();
     const auto capacity = processor_capacity();
     const size_t lanes = std::min<size_t>(groups.size(), capacity.cores);
-    // Every active group already has one coordinator inside its worker budget.
-    const size_t helpers = std::min<size_t>(layout.task_count(), capacity.threads / lanes) - 1;
+    DecodeBudget budget(lanes,capacity.threads);
     if (lanes > 1) publication.prepare_parallel_decode();
     DecodeOutput output(op, publication.staging_path(), header);
     std::atomic<size_t> next{0};
-    auto decode_lane = [&] {
+    auto decode_lane = [&](size_t lane) {
         try {
             Reader stream(input);
             std::fstream dest(publication.staging_path(), std::ios::in | std::ios::out | std::ios::binary);
@@ -421,7 +450,7 @@ void decode_groups(const fs::path& input, const ArchiveHeader& header, std::span
                 const auto frames = std::min<uint64_t>(frames_per_group, count - first);
                 stream.open_group(groups[g].offset, groups[g].bytes, layout);
                 dest.seekp(std::streamoff(first * frame_bytes));
-                decode(stream, dest, layout, frames, output, helpers);
+                decode(stream, dest, layout, frames, output, budget[lane]);
                 if (output.stopped()) break;
                 require(!stream.left, "Group boundary mismatch");
 #if VHENG_SENSORS
@@ -430,6 +459,7 @@ void decode_groups(const fs::path& input, const ArchiveHeader& header, std::span
 #endif
             }
             dest.close();
+            budget.retire(lane);
         } catch (...) {
             op.stop.store(true, std::memory_order_relaxed);
             throw;
@@ -438,7 +468,7 @@ void decode_groups(const fs::path& input, const ArchiveHeader& header, std::span
     std::vector<std::future<void>> jobs;
     jobs.reserve(lanes);
     try {
-        for (size_t i = 0; i < lanes; ++i) jobs.push_back(std::async(std::launch::async, decode_lane));
+        for (size_t i = 0; i < lanes; ++i) jobs.push_back(std::async(std::launch::async, decode_lane, i));
         for (auto& job : jobs) op.join(job);
         op.poll();
     } catch (...) {
@@ -470,4 +500,4 @@ Result decompress(const fs::path& input, const fs::path& output, const std::atom
     decode_groups(input, header, groups, publication, op);
     return {header.frames, publication.finish(header.native_bytes), archive_bytes};
 }
-} // namespace vheng50
+} // namespace vheng70
