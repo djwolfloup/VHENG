@@ -27,7 +27,7 @@ extern "C" {
 
 namespace vheng::ui {
 namespace fs = std::filesystem;
-constexpr wchar_t release_name[] = L"VHENG Format 50 RC7";
+constexpr wchar_t release_name[] = L"VHENG Format 80 RC8";
 
 std::atomic<bool> cancellation_requested{false};
 BOOL WINAPI handle_cancel(DWORD event) {
@@ -187,7 +187,7 @@ std::vector<FileScanEntry> scan_files(const Preferences& prefs, const fs::path& 
     return files;
 }
 
-vheng50::RawInput parse_layout(const std::wstring& input) {
+vheng70::RawInput parse_layout(const std::wstring& input) {
     std::wistringstream fields(input);
     std::wstring size, format, rate, extra;
     if (!(fields >> size >> format >> rate) || (fields >> extra))
@@ -218,7 +218,7 @@ class RawLayouts {
     std::map<std::wstring, nlohmann::json, Less> entries;
 
   public:
-    vheng50::RawInput lookup(const fs::path& input) {
+    vheng70::RawInput lookup(const fs::path& input) {
         const auto manifest = input.parent_path() / L"vheng-yuv.json";
         if (manifest != loaded) {
             std::ifstream stream(manifest, std::ios::binary);
@@ -428,7 +428,7 @@ std::wstring byte_count(uint64_t bytes) {
 }
 
 using Clock = std::chrono::steady_clock;
-class LiveLine final : public vheng50::FrameDisplay {
+class LiveLine final : public vheng70::FrameDisplay {
     const Console& console;
     const std::wstring& name;
     Clock::time_point start, next;
@@ -449,7 +449,7 @@ class LiveLine final : public vheng50::FrameDisplay {
 };
 
 #if VHENG_SENSORS
-struct DiagnosticProgress final : vheng50::FrameDisplay {
+struct DiagnosticProgress final : vheng70::FrameDisplay {
     uint64_t reported = 0;
     void refresh() override {
         const auto done = finished.load(std::memory_order_relaxed);
@@ -463,18 +463,18 @@ struct DiagnosticProgress final : vheng50::FrameDisplay {
 
 // File processing and batch review
 void process_file(const Console& console, const fs::path& input, const fs::path& output, const std::wstring& name,
-                  bool restore, const vheng50::RawInput& raw) {
+                  bool restore, const vheng70::RawInput& raw) {
     const auto start = Clock::now();
     std::optional<LiveLine> live;
-    vheng50::FrameDisplay* progress = nullptr;
+    vheng70::FrameDisplay* progress = nullptr;
     if (console.interactive()) progress = &live.emplace(console, name, start);
 #if VHENG_SENSORS
     DiagnosticProgress diagnostic;
     if (!progress) progress = &diagnostic;
 #endif
     try {
-        const auto result = restore ? vheng50::decompress(input, output, cancellation_requested, progress)
-                                    : vheng50::compress(input, output, raw, cancellation_requested, progress);
+        const auto result = restore ? vheng70::decompress(input, output, cancellation_requested, progress)
+                                    : vheng70::compress(input, output, raw, cancellation_requested, progress);
         const auto seconds = std::chrono::duration<double>(Clock::now() - start).count();
         std::wostringstream line;
         line << std::fixed << std::setprecision(3) << seconds << L" s | "
@@ -518,7 +518,7 @@ bool review_files(const Console& console, const Preferences& prefs) {
         const auto& name = f.relative_path.native();
         try {
             const auto input = root / f.relative_path;
-            const auto raw = f.raw ? layouts.lookup(input) : vheng50::RawInput{};
+            const auto raw = f.raw ? layouts.lookup(input) : vheng70::RawInput{};
             process_file(console, input, f.output_file, name, false, raw);
         } catch (const std::exception& e) {
             console.print(name + L": " + wide(e.what()) + L"\n");
@@ -578,11 +578,11 @@ int command_line(int argc, wchar_t** argv) {
         return 0;
     }
     if (cmd == L"--info" && argc == 3) {
-        std::cout << vheng50::archive_info(argv[2]);
+        std::cout << vheng70::archive_info(argv[2]);
         return 0;
     }
     if (cmd == L"--formats" && argc == 2) {
-        std::cout << vheng50::pixel_formats();
+        std::cout << vheng70::pixel_formats();
         return 0;
     }
     const bool restore = cmd == L"--decompress" && argc == 4;
@@ -590,7 +590,7 @@ int command_line(int argc, wchar_t** argv) {
         CompressionCancellation cancel;
         Console console;
         const fs::path input = argv[2];
-        vheng50::RawInput raw;
+        vheng70::RawInput raw;
         if (!restore) {
             const auto ext = input.extension().wstring();
             if (argc == 7) {

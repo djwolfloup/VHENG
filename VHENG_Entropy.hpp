@@ -1,5 +1,6 @@
 #pragma once
 #include "IntervalSplit.hpp"
+#include <array>
 #include <bit>
 #include <cstdint>
 #include <vector>
@@ -35,6 +36,30 @@ inline uint32_t subdivision(uint32_t width, const Probability& p) {
 // The first cached byte receives any carry from unresolved 0xff bytes.
 // At a total of at most 1023 and width >= 2^24, a decision needs at most two byte shifts.
 constexpr uint32_t normalize_at = 1u << 24;
+// Doubled counts include a half observation for each outcome.
+// Each 16-bit lane is a cumulative endpoint. No update can carry.
+struct Pair {
+    uint16_t a=1,b=2,c=3,total=4;
+    [[gnu::noinline]] void halve() {
+        auto f=[](unsigned x){return ((x>>2)<<1)+1;};
+        unsigned d0=f(a),d1=f(b-a),d2=f(c-b),d3=f(total-c);
+        a=d0;b=a+d1;c=b+d2;total=c+d3;
+    }
+    template<bool packed_total=false> void update(unsigned symbol) {
+        static_assert(std::endian::native==std::endian::little);
+        const uint64_t counts=std::bit_cast<uint64_t>(*this)+(0x0002000200020002ULL<<(16*symbol));
+        *this=std::bit_cast<Pair>(counts);
+        if(packed_total ? counts >= (uint64_t{2052}<<48) : total>=2052) [[unlikely]] halve();
+    }
+    uint32_t unit(uint32_t w) const {
+        static constexpr auto reciprocal=[]{
+            std::array<uint64_t,1026> t{};
+            for(unsigned i=2;i<t.size();++i)t[i]=UINT64_MAX/(2*i)+1;
+            return t;
+        }();
+        return (__uint128_t(w)*reciprocal[total>>1])>>64;
+    }
+};
 class Encoder {
     uint64_t low = 0, deferred = 0;
     uint32_t width = UINT32_MAX;
@@ -68,6 +93,13 @@ class Encoder {
             advance();
         }
         return bit;
+    }
+    void pair(Pair& p,unsigned symbol) {
+        const auto u=p.unit(width);
+        const uint32_t cuts[]={0,u*p.a,u*p.b,u*p.c,width};
+        low+=cuts[symbol];width=cuts[symbol+1]-cuts[symbol];
+        p.update(symbol);
+        while(width<normalize_at){width<<=8;advance();}
     }
     void finish() {
         // Resolve the carry cache and write the low endpoint, including its four final bytes.
@@ -125,6 +157,42 @@ template<bool packed> class RangeDecoder {
             }
         }
         return bit;
+    }
+    // Two zero symbols in the same model. Preserve both integer roundings.
+    // Decline before any mutation when either step would need normalization or rescaling.
+    [[gnu::always_inline]] bool exact_twice(Pair& p) {
+        if (p.total >= 2048) return false;
+        const uint32_t first_width = p.unit(width) * p.a;
+        Pair second = p;
+        second.total += 2;
+        const uint32_t final_width = second.unit(first_width) * (p.a + 2);
+        if (final_width < normalize_at || offset >= final_width) return false;
+        width = final_width;
+        p = std::bit_cast<Pair>(std::bit_cast<uint64_t>(p) + 0x0004000400040004ULL);
+        return true;
+    }
+    [[gnu::always_inline]] unsigned pair(Pair& p) {
+        const auto u=p.unit(width);
+        const uint32_t a=u*p.a,b=u*p.b,c=u*p.c;
+        const unsigned symbol = unsigned(offset >= a) + unsigned(offset >= b) + unsigned(offset >= c);
+        const uint32_t cuts[] = {0, a, b, c, width};
+        offset -= cuts[symbol];
+        width = cuts[symbol + 1] - cuts[symbol];
+        p.update<true>(symbol);
+        // Even a one-count symbol has at least floor(2^24/2050) units.
+        static_assert(normalize_at/2050 >= normalize_at>>16);
+        if(width<normalize_at){
+            if(width<(normalize_at>>8)) [[unlikely]] {
+                if(end-next<2)throw std::runtime_error("Truncated pair packet");
+                width<<=16;
+                offset=(offset<<16)|(uint32_t(next[0])<<8)|next[1];
+                next+=2;
+            }else{
+                if(next==end)throw std::runtime_error("Truncated pair packet");
+                width<<=8;offset=(offset<<8)|*next++;
+            }
+        }
+        return symbol;
     }
     void finish() const {
         if (next != end || offset) throw std::runtime_error("Invalid range packet termination");

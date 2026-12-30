@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Input layouts in Format 80 · VHENG RC8</title><link href="manual.css" rel="stylesheet"></head><body><nav><a href="index.html"><strong>VHENG</strong></a><a href="BEGINNERS-GUIDE.html">Get started</a><a href="BENCHMARKS.html">Benchmarks</a><a href="8K.html">8K</a><a href="TECHNICAL-MANUAL.html">Engineering</a><a href="FORMAT_INDEX.html">All guides</a></nav><main><small>FORMAT 80 &nbsp; / &nbsp; RC8 &nbsp; / &nbsp; WINDOWS x64</small><h1>Input layouts in Format 80</h1>
+<p>The frozen executable lists 251 software pixel formats. Its second column describes an internal layout family. Archive signatures depend on geometry as well. Use --info to inspect an archive.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Representation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QB016</td>
+<td>Byte components</td>
+</tr>
+<tr>
+<td>QQ016</td>
+<td>Ten-bit components</td>
+</tr>
+<tr>
+<td>QD016</td>
+<td>Grayscale depth</td>
+</tr>
+<tr>
+<td>QW016</td>
+<td>Wider words</td>
+</tr>
+<tr>
+<td>QS016</td>
+<td>Storage rows</td>
+</tr>
+</tbody>
+</table></div>
+<p>The benchmark covers six native layouts. A listed format can still fail if the input size, decoder or dimensions are unsuitable. Preserve packing, byte order and pixel-format spelling when restoring raw files.</p>
+<p><a href="evidence/formats.csv">Full CSV inventory</a> · <a href="FORMAT_CURRENT.html">Archive reference</a></p>
+</main><footer><a href="RELEASE-NOTES.html">Release notes</a><a href="https://github.com/djwolfloup/VHENG">GitHub</a><a href="https://github.com/djwolfloup/VHENG/issues">Report an issue</a></footer></body></html>

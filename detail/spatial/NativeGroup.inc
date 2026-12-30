@@ -168,8 +168,9 @@ EncodedGroup encode_depth_impl(std::vector<Frame> batch, const Layout& layout, O
     const bool regular_metadata = has_regular_metadata(batch);
     const bool keep_reference = mode != DepthMode::spatial;
     const int ceiling = indexed ? int(palette->levels.size() - 1) : 65535;
-    auto models = primary_models<16>(layout, false);
-    ErrorHelper<16> helper(pool.budget);
+    auto models = primary_models<16>(layout, false, indexed ? unsigned(ceiling + 1) : 0u);
+    ErrorHelper<16, true> helper(pool.budget);
+    magnitude_codec::Journal journal(output.values.size(),layout.planes,batch.size(),true,magnitude_codec::primary_keys);
     for (size_t frame_index = 0; frame_index < batch.size(); ++frame_index) {
         op.check_encoding();
         auto& frame = batch[frame_index];
@@ -188,15 +189,18 @@ EncodedGroup encode_depth_impl(std::vector<Frame> batch, const Layout& layout, O
             if (first) header.blob(declaration);
             for (auto& word : plane) word = palette->rank[word];
         } else if (!tiles.empty()) {
-            header.blob(quarter::Packet<quarter::Scan>::encode({}, pool, tiles, shape, previous, plane, warped));
+            header.blob(quarter::Packet<quarter::Scan>::encode<16>({}, pool, tiles, shape, previous, plane, warped));
             header.map(tiles, shape, plan);
         }
         const auto& ref = warped.empty() ? previous : warped;
+        for(size_t r=0;r<layout.primary_count;r++)models[r].collection=journal.bind(frame_index*layout.task_count()+r,0);
         encode_primary<indexed, 16>(plane, shape, layout.primary_regions(), models, ref, tiles, helper,
                                     output.frame_values(frame_index), false, ceiling);
+        journal.collect((frame_index+1)*layout.task_count());
         if (keep_reference) previous = std::move(plane);
         op.frame_done();
     }
+    finish_wide(output,journal,layout,true,op);
     return output;
 }
 // A one-level palette has no residuals, but each region still terminates both arithmetic streams.

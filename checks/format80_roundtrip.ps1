@@ -2,6 +2,15 @@ param([Parameter(Mandatory=$true)][string]$Exe, [switch]$Sensors)
 $ErrorActionPreference = 'Stop'
 # Check the executable built by this invocation. A quiet log alone does not
 # establish that diagnostic branches were removed before compilation.
+function Get-ReferenceDigest([string]$Path) {
+    # Compare every payload byte to the frozen reference and check the new version separately.
+    $data = [IO.File]::ReadAllBytes($Path)
+    if ($data[5] -ne 80) { throw 'Incorrect archive version' }
+    $data[5] = 70
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($hash.ComputeHash($data)).Replace('-','') }
+    finally { $hash.Dispose() }
+}
 function Test-VhengBuildMode {
     $image = [IO.File]::ReadAllBytes($Exe)
     $binary = [Text.Encoding]::ASCII.GetString($image)
@@ -52,7 +61,7 @@ function Test-GroupReport([string]$Path, [int]$Frames, [long]$NativeBytes, [stri
         throw "Unexpected completion line for $Frames frames ($Lines)"
     }
 }
-$dir = Join-Path ([IO.Path]::GetTempPath()) ('vheng50-' + [guid]::NewGuid())
+$dir = Join-Path ([IO.Path]::GetTempPath()) ('vheng80-' + [guid]::NewGuid())
 [IO.Directory]::CreateDirectory($dir) | Out-Null
 try {
     # Independent 17x19 sample counts. 4:2:2 has 9 columns and all 19 chroma rows.
@@ -102,9 +111,15 @@ try {
         $ten = $expectedMagic -eq 'QQ016'
         $roles = if ($ten) { 3*$planes } else { 2*$planes }
         $widthBytes = [int][Math]::Ceiling($roles/4.0)+[int]$ten
+        if ($expectedMagic -in @("QB016","QS016")) { $widthBytes += 8720 }
+        if ($expectedMagic -in @('QQ016','QW016')) {
+            $widthBytes += 8721 + 3*[int]$archive[39+$archive[14]+$widthBytes+8720]
+        }
         if ($archive[40+$archive[14]+$widthBytes] -ne 1) { throw "Expected regular group metadata for $format" }
-        if ($expectedMagic -eq 'QQ016') { $expectedMagic = 'A110X' }
-        if ($expectedMagic -in @('QB016','QS016')) { $expectedMagic = 'A108X' }
+        if ($expectedMagic -eq 'QQ016') { $expectedMagic = 'T1166' }
+        if ($expectedMagic -in @('QB016','QS016')) { $expectedMagic = 'V1166' }
+        if ($expectedMagic -eq 'QD016') { $expectedMagic='D1C17' }
+        if ($expectedMagic -eq 'QW016') { $expectedMagic='W1P08' }
         if ($magic -ne $expectedMagic) { throw "Unexpected group dispatch for $format" }
         $info = & $Exe --info $encoded
         if ($LASTEXITCODE -or $info -ne "$magic | 17x19 | $format | 15 frames | $size B/frame | time base 1001/30000") {
@@ -210,7 +225,7 @@ try {
     if ($LASTEXITCODE) { throw 'Repeated frame encode failed' }
     $bytes = [IO.File]::ReadAllBytes($encoded)
     if ($bytes[31+$bytes[14]+$scanHeader] -ne 193) { throw 'Stationary rank group changed' }
-    $regionalDigests = [ordered]@{repeat = (Get-FileHash $encoded).Hash}
+    $regionalDigests = [ordered]@{repeat = (Get-ReferenceDigest $encoded)}
     & $Exe --decompress $encoded $decoded
     if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) { throw 'Repeated frames changed' }
     # The index must reject a declared group extending beyond EOF before publication.
@@ -281,8 +296,24 @@ try {
     [IO.File]::WriteAllBytes($bad,$groups)
     Test-ArchiveRejection 'single-level stationary palette'
     $emptyError = [IO.File]::ReadAllBytes((Join-Path $dir 'fixed-1.vheng'))
-    # A flat black frame has a final five-byte error packet without any decisions.
-    foreach ($index in 1,5) {
+    $invalid = $emptyError.Clone()
+    $invalid[5] = 70
+    [IO.File]::WriteAllBytes($bad,$invalid)
+    Test-ArchiveRejection 'previous archive revision'
+
+    # A flat frame ends in a 68-byte striped sign stream and eight terminal rANS states.
+    $headerAt = 31+$emptyError[14]+8+3
+    foreach ($pos in $headerAt,($headerAt+1),($headerAt+8719)) {
+        $invalid = $emptyError.Clone()
+        $invalid[$pos] = $invalid[$pos] -bor 128
+        [IO.File]::WriteAllBytes($bad,$invalid)
+        Test-ArchiveRejection 'Invalid magnitude selector or map padding'
+    }
+    $invalid = $emptyError.Clone()
+    $invalid[-136] = 255
+    [IO.File]::WriteAllBytes($bad,$invalid)
+    Test-ArchiveRejection 'Invalid magnitude sign length' 
+    foreach ($index in 65,69,104,1,8) {
         if ($emptyError[-$index] -ne 0) { throw 'Unexpected empty range packet' }
         $emptyError[-$index] = 1
         [IO.File]::WriteAllBytes($bad,$emptyError)
@@ -378,12 +409,12 @@ try {
         [IO.File]::WriteAllBytes($src,$samples)
         & $Exe --compress $src $encoded 96x96 $format 30
         if ($LASTEXITCODE) { throw "Reference encode failed for $label" }
-        $regionalDigests[$label] = (Get-FileHash $encoded).Hash
+        $regionalDigests[$label] = (Get-ReferenceDigest $encoded)
         & $Exe --decompress $encoded $decoded
         if ($LASTEXITCODE -or (Get-FileHash $src).Hash -ne (Get-FileHash $decoded).Hash) { throw "Reconstruction mismatch for $label" }
         if ($bits -eq 8 -and !$shift) {
             $archive = [IO.File]::ReadAllBytes($encoded)
-            $opening = 31+$archive[14]+8+3  # Four luma pairs and two chroma pairs
+            $opening = 31+$archive[14]+8+3+8720  # Four luma pairs and two chroma pairs
             foreach ($badCommand in 8,133,136) {
                 $archive[$opening] = $badCommand
                 [IO.File]::WriteAllBytes($bad,$archive)
@@ -401,12 +432,13 @@ try {
     $encoded = Join-Path $dir 'known.vheng'
     $decoded = Join-Path $dir 'known-restored.yuv'
     & $Exe --compress $src $encoded 32x24 gray16le 30
-    if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $encoded).Hash -ne '882d2f986f59be090e956ee42db8e93c0b32721e255a5dce598b8670bbb5f06b') { throw 'A02 archive mismatch' }
+    if ($LASTEXITCODE -or (Get-ReferenceDigest $encoded) -ne '9D9223C5554207FCC20765DDDCE463D3E0717A0E19F7967D08E7C45588BE469C') { throw 'Depth archive mismatch' }
     & $Exe --decompress $encoded $decoded
-    if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $decoded).Hash -ne (Get-FileHash -LiteralPath $src).Hash) { throw 'A02 demo reconstruction mismatch' }
-    & (Join-Path $PSScriptRoot 'format50_422.ps1') -Exe $Exe -Directory $dir -Sensors:$Sensors
+    if ($LASTEXITCODE -or (Get-FileHash -LiteralPath $decoded).Hash -ne (Get-FileHash -LiteralPath $src).Hash) { throw 'Depth demo reconstruction mismatch' }
+    & (Join-Path $PSScriptRoot 'format80_422.ps1') -Exe $Exe -Directory $dir -Sensors:$Sensors
     # Always run the structural and reconstruction checks before comparing the six complete archives.
-    $pins = Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'regional-archives.csv')
+    $referencePath=Join-Path $PSScriptRoot 'regional166.csv'
+    $pins = Import-Csv -LiteralPath $referencePath
     $mismatches = foreach ($label in $regionalDigests.Keys) {
         $pin = @($pins | Where-Object { $_.Name -eq $label })
         if ($pin.Count -ne 1 -or $pin[0].SHA256 -ne $regionalDigests[$label]) {
@@ -414,11 +446,12 @@ try {
         }
     }
     if ($mismatches) { throw ("Regional archive digests require review:`n" + ($mismatches -join "`n")) }
-    Write-Output 'Format 50 passed all native sample comparisons.'
+    Write-Output 'Format 80 passed all native sample comparisons.'
 } finally {
     Get-ChildItem -LiteralPath $dir -File | Remove-Item
     [IO.Directory]::Delete($dir)
 }
+
 
 
 

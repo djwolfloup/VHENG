@@ -5,7 +5,7 @@
 #include <type_traits>
 #include <vector>
 
-namespace spatial50 {
+namespace spatial70 {
 // Only for planes and payloads with a complete producer before the first read.
 // Start each scalar lifetime without clearing the value. Explicit construction
 // (copies, push_back, resize(n, value)) retains normal vector semantics.
@@ -17,4 +17,4 @@ template <class T> struct OverwriteAllocator : std::allocator<T> {
 };
 template <class T> using OverwriteBuffer = std::vector<T, OverwriteAllocator<T>>;
 using InputBytes = OverwriteBuffer<uint8_t>;
-} // namespace spatial50
+} // namespace spatial70

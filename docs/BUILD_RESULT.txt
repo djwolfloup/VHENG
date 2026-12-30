@@ -1,5 +1,13 @@
-VHENG Format 50 RC7 · Windows x64
-Build.ps1 · C++20 · -O3 · NDEBUG · VHENG_SENSORS=0
-Executable SHA-256 2f37825fcc90b27c7b869ce8bdfd97efde49b44a6cadb991fdd98619c8ab5054
-57 inputs × 3 RC7 round trips. All 171 decoded hashes match their inputs. One archive hash per input.
-See evidence/runs.csv and 8K-RUNS.csv for separate records.
+VHENG Format 80 RC8
+Windows x64, MSYS2 UCRT64 GCC 15.2.0, C++20
+Build.ps1 -CompileChecks passed. Sensors disabled.
+Build.ps1 -Sensors -CompileChecks passed separately.
+Tested release executable SHA-256 4c6af33b324340bfb2cc3ca75013db5abc032353dd4e2a0f0573c73ac3151dee
+49-frame gray16le archive SHA-256 f71725e87364be0dd977b780b7fed51512fbe254cfeadce48519f2e3a9fc322f
+Restored raw SHA-256 5b528e42e53eb8c90178c0df68639ed28511be0722821af35b6c598a66e0566e
+78bf9a78b8acbc09d756f9d96b360f9f0a984e6b7c8ffa2201d9100751be14cb  avcodec-62.dll
+888b3be95dc50d852795d6da621d01c32774042b461555b8040cd30c499f5732  avformat-62.dll
+bf5360f353bffbcc4c965d840bfc58f1dea0cb195102e7915cedfd66435e483f  avutil-60.dll
+ea19d1a74e9bd0484187e3f6b3a56df5bd2b1393d29367d5921e311ada88154c  swresample-6.dll
+c456845abbd2d41ba213a37587773af2378e16a66d8cc1cdcd7d1c6dbad9b177  universal.bin
+b895be2840ab5ef3921746ecaa8050963fc3ea63727150a45e6035272e626a93  wider.bin

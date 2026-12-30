@@ -1,4 +1,4 @@
-# Run by format50_roundtrip.ps1 inside its own temporary directory.
+# Run by format80_roundtrip.ps1 inside its own temporary directory.
 param([Parameter(Mandatory=$true)][string]$Exe,
       [Parameter(Mandatory=$true)][string]$Directory, [switch]$Sensors)
 $ErrorActionPreference = 'Stop'
@@ -66,20 +66,21 @@ for ($i=0; $i -lt 97; ++$i) {
 }
 $a = Test-Vheng422RoundTrip 'byte-422' 'yuv422p' $eight
 $b = Test-Vheng422RoundTrip 'shift-422' 'yuv422p10le' $words
-if ([Text.Encoding]::ASCII.GetString($a,0,5) -ne 'A108X' -or [Text.Encoding]::ASCII.GetString($b,0,5) -ne 'A110X') {
+if ([Text.Encoding]::ASCII.GetString($a,0,5) -ne 'V1166' -or [Text.Encoding]::ASCII.GetString($b,0,5) -ne 'T1166') {
     throw 'Incorrect 4:2:2 signature'
 }
-# The storage byte is the only body difference for a group of exact multiples of four.
+# Native bytes use 111B. Shifted ten-bit groups keep 114 Combined.
+# Check both complete archives independently and inspect every group flag.
 $at = 31 + $a[14]
 $bt = 31 + $b[14]
 foreach ($group in 0,1,2) {
     $length = [int][BitConverter]::ToUInt64($a,$at)
-    if ([BitConverter]::ToUInt64($b,$bt) -ne ($length+1) -or $b[$bt+8] -ne 2 -or
-        [Convert]::ToBase64String($a,$at+8,$length) -cne [Convert]::ToBase64String($b,$bt+9,$length)) {
-        throw "Shifted and byte packets disagree in group $group"
+    $shifted = [int][BitConverter]::ToUInt64($b,$bt)
+    if ($length -le 0 -or $shifted -le 1 -or $b[$bt+8] -ne 2) {
+        throw "Invalid shifted or byte group $group"
     }
     $at += 8+$length
-    $bt += 9+$length
+    $bt += 8+$shifted
 }
 if ($at -ne $a.Length -or $bt -ne $b.Length) { throw 'Wrong 4:2:2 group bounds' }
 
@@ -105,15 +106,12 @@ foreach ($case in @(@('yvyu422',2),@('y210be',4))) {
 
 # The 33-pixel luma plane has an interior tile, a one-column tail and a three-row
 # bottom edge. Pin the compact video zero model archives.
-foreach ($case in @(
-    @('byte-422.vheng', '827217BBC697F491D3ADD261BC78DB06C2DCA2AD49C9CCA0598F021C98A2A015'),
-    @('mixed-422.vheng', '30ED974F3CFDE6308E463F3F9911320045932799140BDFF90DC8DC3FD037A232'),
-    @('yvyu422.vheng', '9B040105B42DDD7300D3E08ABB9B4FC9BF3614AC86794BFFB04AE26C369977DA'),
-    @('y210be.vheng', '96BB4066E59F73DED58A721FD4F3979039D97D84A1EC06CA792DA455C30C2D4A')
-)) {
-    $file = Join-Path $Directory $case[0]
-    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $case[1]) {
-        throw "The 4:2:2 archive changed for $($case[0])"
+foreach ($case in 'byte-422.vheng','shift-422.vheng','mixed-422.vheng','yvyu422.vheng','y210be.vheng') {
+    $file = Join-Path $Directory $case
+    $pin=Join-Path $PSScriptRoot ($case+'.166.sha256')
+    $digest=(Get-ReferenceDigest $file)
+    if ($digest -ne (Get-Content $pin)) {
+        throw "The 4:2:2 archive changed for $($case)"
     }
 }
 

@@ -1,32 +1,23 @@
-# VHENG · Seven longer 1080p videos
+# Longer colour sequences
 
-**Format 50 RC7 · Windows x64 · 25 December 2026**
+These seven non-8K colour inputs each contain at least 386 frames. They are already included in the main report.
 
-Executable SHA-256 `2f37825fcc90b27c7b869ce8bdfd97efde49b44a6cadb991fdd98619c8ab5054`
+| Codec | MB | Encode s | Decode s | Decode CPU s |
+|---|---:|---:|---:|---:|
+| VHENG RC8 | 3,874.459 | 43.679 | 18.209 | 210.578 |
+| VHENG RC7 | 3,844.419 | 67.290 | 39.436 | 471.406 |
+| FFV1 Fast-32 | 3,930.325 | 23.021 | 24.370 | 360.391 |
+| x264 ultrafast | 5,001.952 | 7.597 | 8.849 | 117.688 |
+| x264 placebo | 4,132.867 | 822.836 | 41.567 | 304.953 |
 
-Seven 1080p 8-bit 4:2:0 recordings · 3,998 frames · 398 frames from Test Video 1 and six 600-frame UVG clips.
+| Input | Frames | RC8 MB | RC8 decode s | FFV1 decode s | Ultrafast decode s |
+|---|---:|---:|---:|---:|---:|
+| Beauty | 600 | 788.43 | 3.169 | 4.483 | 1.460 |
+| Bosphorus | 600 | 499.64 | 2.602 | 3.298 | 1.266 |
+| HoneyBee | 600 | 658.98 | 2.991 | 4.016 | 1.439 |
+| Jockey | 600 | 611.29 | 2.745 | 3.705 | 1.368 |
+| ReadySteadyGo | 600 | 564.00 | 2.675 | 3.633 | 1.325 |
+| TV1 | 398 | 203.40 | 1.337 | 1.785 | 0.692 |
+| YachtRide | 600 | 548.72 | 2.690 | 3.451 | 1.300 |
 
-RC7 produced the smallest file on all seven inputs. It saved 85.91 MB against Fast-32 and 322.88 MB against lossless x264. Fast-32 decoded the set in 24.37 seconds. RC7 needed 39.44 seconds, or 61.82% longer.
-
-
-|Codec|Archive MB|Encode s|Decode s|
-|---|---:|---:|---:|
-|VHENG RC7|3,844.419|67.290|39.436|
-|FFV1 Fast-32|3,930.325|23.021|24.370|
-|Lossless x264|4,167.297|102.658|26.818|
-
-
-
-|Input|Frames|RC7 MB|vs Fast-32¹|vs Lossless x264¹|RC7 s|Fast-32 s|Lossless x264 s|
-|---|---:|---:|---:|---:|---:|---:|---:|
-|Test Video 1|398|197.547|+6.86%|+6.26%|2.942|1.785|1.508|
-|Beauty|600|782.853|+1.35%|+6.57%|6.848|4.483|4.841|
-|Bosphorus|600|499.811|+2.48%|+8.37%|5.624|3.298|3.187|
-|HoneyBee|600|660.645|+2.29%|+6.18%|6.317|4.016|4.213|
-|Jockey|600|605.500|+1.00%|+8.53%|5.975|3.705|3.616|
-|ReadySteadyGo|600|556.477|+3.34%|+5.68%|5.970|3.633|3.357|
-|YachtRide|600|541.586|+1.29%|+12.23%|5.760|3.451|6.096|
-
-¹ Positive percentages mean fewer bytes with RC7. The last three columns show median decode seconds.
-
-Totals sum each input’s median. RC7 and Fast-32 have three fresh runs. Lossless x264 has five stored runs. Times include process startup and output. All restored hashes matched. [Measurements](VIDEO-386.csv) · [Protocol](BENCHMARKS.md)
+[Per-title data](VIDEO-386.csv) · [Methods](BENCHMARKS.md)

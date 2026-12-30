@@ -12,11 +12,11 @@ extern "C" {
 #include <fstream>
 #include <optional>
 
-namespace vheng50 {
+namespace vheng70 {
 
 struct Frame {
     // Only one container is populated, as selected by the stream layout.
-    std::vector<spatial50::Plane<8>> bytes;
+    std::vector<spatial70::Plane<8>> bytes;
     std::vector<NativePlane> words;
     int64_t pts, duration;
     std::array<uint32_t, 8> metadata;
@@ -36,7 +36,7 @@ class VideoSource {
         avformat_close_input(&format);
     }
     std::ifstream raw_stream;
-    spatial50::InputBytes scratch;
+    spatial70::InputBytes scratch;
     int64_t raw_count = 0, raw_position = 0;
     template <bool raw, class T> void load_planes(std::vector<OverwriteBuffer<T>>& data) {
         data.resize(layout->planes.size());
@@ -186,4 +186,4 @@ class VideoSource {
         return true;
     }
 };
-} // namespace vheng50
+} // namespace vheng70

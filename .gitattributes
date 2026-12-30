@@ -1,0 +1,3 @@
+tables/*.bin binary
+checks/*.yuv binary
+*.pdf binary

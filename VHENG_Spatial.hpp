@@ -11,7 +11,8 @@
 #error "VHENG_SENSORS must be 0 or 1"
 #endif
 
-namespace vheng50 {
+namespace vheng70 {
+inline constexpr unsigned archive_format = 80;
 
 struct RawInput {
     int width = 0, height = 0;
@@ -40,4 +41,4 @@ Result compress(const std::filesystem::path& input, const std::filesystem::path&
 Result decompress(const std::filesystem::path& input, const std::filesystem::path& output,
                   const std::atomic<bool>& cancel, FrameDisplay* display = nullptr);
 
-} // namespace vheng50
+} // namespace vheng70

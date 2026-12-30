@@ -9,7 +9,7 @@
 #include <span>
 #include <type_traits>
 
-namespace vheng50 {
+namespace vheng70 {
 // One physical row can contain equally spaced components, or two Y samples
 // per Cb/Cr pair. Offsets include any X channel retained by the layout.
 class PackedSamples {
@@ -132,7 +132,7 @@ class PackedSamples {
     template <int channels, bool paired = false, class T>
     void rows(const uint8_t* input, ptrdiff_t stride, int width, int height, T** dst, int shift) const {
 #if VHENG_X86_SIMD
-        if (spatial50::simd::has_avx2())
+        if (spatial70::simd::has_avx2())
             return avx2<channels, paired>(input, stride, width, height, dst, shift);
 #endif
         for (int row = 0; row < height; ++row) {
@@ -264,7 +264,7 @@ class PackedSamples {
     Writer<T> writer(size_t bytes, size_t count, int shift, bool shifted) const {
 #if VHENG_X86_SIMD
         const size_t minimum = count == 3 && !pairs ? triple_block : block;
-        if (bytes < minimum || !spatial50::simd::has_avx2()) return nullptr;
+        if (bytes < minimum || !spatial70::simd::has_avx2()) return nullptr;
         if constexpr (depth == 8) {
             if (shifted) return select_writer<Alignment::expand, T>(count);
         } else if (shift) {
@@ -283,7 +283,7 @@ class PackedSamples {
 
     template <class T>
     void extract(const uint8_t* input, ptrdiff_t stride, int bytes, int height, int shift,
-                 std::span<spatial50::OverwriteBuffer<T>> data) const {
+                 std::span<spatial70::OverwriteBuffer<T>> data) const {
         const int width = bytes / ((pairs ? 4 : data.size()) * sizeof(T));
         T* dst[4];
         for (size_t k = 0; k < data.size(); ++k) {
@@ -299,4 +299,4 @@ class PackedSamples {
         }
     }
 };
-} // namespace vheng50
+} // namespace vheng70

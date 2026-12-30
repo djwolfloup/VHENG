@@ -1,61 +1,38 @@
 # VHENG
 
-[![Windows build and exact reconstruction](https://github.com/djwolfloup/VHENG/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/djwolfloup/VHENG/actions/workflows/verify.yml)
+**Format 80 RC8** · Lossless video sample compression · Windows x64 · Pre-release
 
-**Lossless video and grayscale compression · Windows x64 · C++20 · Format 50 RC7**
+**46% less CPU time to decode than FFV1 Fast-32.** Across 55 non-8K inputs, VHENG used 366.42 CPU seconds versus 679.25 for FFV1. Across two 8K recordings, it used 48.07% less CPU time. Lower CPU demand could reduce energy use during repeated restoration. Electrical power and energy were not measured.
 
-VHENG compresses decoded video samples and grayscale sequences losslessly. It accepts video files through FFmpeg or raw frames with a declared layout. Decoding restores tightly packed image samples. Keep the original for audio, subtitles, container metadata and the original compressed stream.
+VHENG archives decoded video and grayscale samples and restores tightly packed raw frames. Keep the original file for audio, subtitles, container metadata, timing details and any calibration or clinical information.
 
-[Windows x64](https://github.com/djwolfloup/VHENG/releases/download/format50-rc7/VHENG-Format50-RC7-windows-x64.zip) · [Pre-release](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc7) · [Project site](https://djwolfloup.github.io/VHENG/) · [SHA-256](https://github.com/djwolfloup/VHENG/releases/download/format50-rc7/SHA256SUMS.txt)
+[Windows x64](https://github.com/djwolfloup/VHENG/releases/download/format80-rc8/VHENG-Format80-RC8-windows-x64.zip) · [Source + SDK](https://github.com/djwolfloup/VHENG/releases/download/format80-rc8/VHENG-Format80-RC8-source.zip) · [Offline manuals](https://github.com/djwolfloup/VHENG/releases/download/format80-rc8/VHENG-Format80-RC8-docs.zip) · [Benchmark data](https://github.com/djwolfloup/VHENG/releases/download/format80-rc8/VHENG-Format80-RC8-benchmarks.zip) · [SHA-256](https://github.com/djwolfloup/VHENG/releases/download/format80-rc8/SHA256SUMS.txt)
 
-On **55 non-8K inputs**, RC7 produced a smaller file than FFV1 Fast-32 every time. It used **5.08% fewer bytes** overall. Across 48 videos it used **12.55% fewer bytes** than lossless x264. Across seven grayscale sequences it used **2.61% fewer bytes** than JPEG XL at effort 9. The [two 8K recordings](docs/8K.md) are reported separately.
+**Compatibility.** Use Windows x64 with AVX2, BMI2 and POPCNT for this build. Keep the matching reader for every previous archive, including [Format 50 RC7](https://github.com/djwolfloup/VHENG/releases/tag/format50-rc7). RC8 writes and reads Format 80. To migrate, restore with the original reader, confirm the layout, encode a new archive and compare the two raw outputs before retiring anything.
 
-## Quick start
+## Try it
 
-Extract the Windows ZIP and keep the DLLs beside the executable. Use a new destination for each output.
+Extract the Windows package with the four DLLs beside VHENG.exe. Open PowerShell in that folder and use fresh filenames.
 
 ~~~powershell
+.\VHENG.exe --version
 .\VHENG.exe --compress input.mov capture.vheng
 .\VHENG.exe --info capture.vheng
 .\VHENG.exe --decompress capture.vheng capture.raw
 ~~~
 
-**Archive compatibility.** Format 50 alone does not establish compatibility. RC7 checks the stream signature and named pixel format. Keep the matching decoder for older archives and verify restored samples before migrating. Use a fresh destination for each command.
+The [operating guide](docs/BEGINNERS-GUIDE.md) includes a 49-frame example, expected output and a hash check. Keep the reported geometry and pixel format with the raw file.
 
-## Benchmark record
+## Results
 
-Use the median elapsed time and median complete archive bytes for each input and codec. Sum these medians over matching inputs before computing ratios. MB and GB are decimal. Timing includes application launch, file I/O and writing raw output. Preparation and SHA-256 verification are outside the timing interval. Shorter times are better.
+Across 55 non-8K inputs, summed median decode time fell from **89.82 s in RC7 to 42.04 s in RC8**. Archives grew 1.53% against RC7. Against FFV1 Fast-32, RC8 used 3.64% fewer bytes and 18.07% less decode time. Encoding took 2.51 times as long as FFV1. These measurements describe one Windows system.
 
-RC7 and FFV1 Fast-32 each have three new runs. Lossless x264 and JPEG XL each have five stored runs from earlier sessions. The main comparison excludes both 8K recordings. Different layouts of a title count as separate inputs.
+[Operating guide](docs/BEGINNERS-GUIDE.md) · [Benchmarks](docs/BENCHMARKS.md) · [8K results](docs/8K.md) · [Technical manual](docs/TECHNICAL-MANUAL.md) · [Archive format](docs/FORMAT_CURRENT.md) · [Layout inventory](docs/FORMAT80-UPDATE.md) · [Release notes](docs/RELEASE-NOTES.md)
 
+## Build and review
 
+Use the source package for the complete SDK. Run `.\Build.ps1 -CompileChecks` in PowerShell with MSYS2 UCRT64 GCC, zlib and nlohmann/json installed. The technical manual covers a repository checkout and the optional sensor build.
 
-|Codec|Archive MB|Encode s|Decode s|
-|---|---:|---:|---:|
-|VHENG RC7|6,608.518|183.722|89.823|
-|FFV1 Fast-32|6,962.513|46.495|51.315|
+Independent review is welcome. Please [report issues](https://github.com/djwolfloup/VHENG/issues) with the CPU, input layout, command and expected result. Remove sensitive details before sharing. [The author](https://github.com/djwolfloup) is available for hire in software development, data management and automation.
 
-
-
-All 171 RC7 runs and 171 Fast-32 runs matched the SHA-256 of their respective raw inputs. Both codecs produced one repeatable archive digest per input. The 285 reference runs also have matching restored hashes. These checks cover the 57 benchmark inputs. The format inventory is larger than the tested set.
-
-## Documentation
-
-- [Operating guide](docs/BEGINNERS-GUIDE.md) · [PDF](docs/BEGINNERS-GUIDE.pdf)
-- [Technical manual](docs/TECHNICAL-MANUAL.md) · [PDF](docs/TECHNICAL-MANUAL.pdf)
-- [Format and packet specification](docs/FORMAT_CURRENT.md) · [Supported layouts](docs/FORMAT50-UPDATE.md)
-- [Benchmarks](docs/BENCHMARKS.md) · [PDF](docs/BENCHMARKS.pdf) · [Median results](docs/evidence/summary.csv)
-- [Seven longer 1080p videos](docs/VIDEO-386.html) · [PDF](docs/VIDEO-386.pdf) · [CSV](docs/VIDEO-386.csv)
-- [8K supplement](docs/8K.md) · [PDF](docs/8K.pdf) · [Trials](docs/8K-RUNS.csv)
-- [Release notes](docs/RELEASE-NOTES.md) · [Project](docs/PROJECT.md) · [Build record](docs/BUILD_RESULT.txt)
-- [Evidence guide](docs/evidence/README.md) · [Raw input manifest](docs/evidence/inputs.csv) · [Third-party notices](docs/THIRD_PARTY.txt)
-
-## Build
-
-Use MSYS2 UCRT64 GCC with C++20, zlib development headers, nlohmann/json and the matching FFmpeg SDK. Place the matching DLLs alongside `Build.ps1`. Run `.\Build.ps1` to produce `build\review\VHENG.exe`. See the technical manual for deployment and verification.
-
-## Review and contact
-
-The ongoing priority is to **reduce decode time** while preserving compression and exact reconstruction. Independent review is welcome. Please [report issues or share reproduction results](https://github.com/djwolfloup/VHENG/issues) with the input format, hardware and commands used.
-
-[The author](https://github.com/djwolfloup) is available for hire in software development, data management and automation.
+[Release history](CHANGELOG.md) · [Third-party notices](THIRD_PARTY.txt)

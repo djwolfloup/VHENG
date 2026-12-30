@@ -1,39 +1,69 @@
 #pragma once
-#include "ValueContext.hpp"
+#include "Magnitude.hpp"
 
-namespace spatial50 {
+namespace spatial70 {
+struct LumaPrices {
+    std::array<uint8_t,magnitude_codec::keys/3> ids;
+    int cost[magnitude_codec::rows][256];
+    void prepare(unsigned level, const uint8_t* map, bool wide=false) {
+        std::copy_n(map, ids.size(), ids.begin());
+        for (unsigned j = 0; j < magnitude_codec::rows; ++j) {
+            const auto* row = magnitude_codec::weights(level, j, wide);
+            for (unsigned m = 1; m < 256; ++m) {
+                const double frequency = magnitude_codec::word(row + 4 * m);
+                cost[j][m] = int(std::lround(4096 * (magnitude_codec::precision - std::log2(frequency))));
+            }
+        }
+    }
+};
 
-template <unsigned depth> struct ValueModels : ValueState<depth> {
-    // Only video luma prices future tiles. Take independent copies before adaptation.
-    struct Pricing {
+struct TenPrices : LumaPrices {
+    // An escape costs the row's 255 entry plus one token and its raw low bits.
+    std::array<int,1024-255> extension;
+    int price_at(unsigned key, unsigned m) const {
+        const unsigned id=ids[key];
+        return m<255 ? cost[id][m] : cost[id][255]+extension[m-255];
+    }
+};
+
+template <unsigned depth> struct ValueModels : ValueState<depth, true> {
+    // Only generic word video uses separate sign price histories.
+    struct WordPrices {
         Quartet first;
         std::array<Probability, depth - 3> higher;
+    };
+    struct NoWordPrices {};
+    struct Pricing : std::conditional_t<depth==16,WordPrices,NoWordPrices> {
         std::array<Probability, depth - 1> sign, shared_sign;
 
-        Pricing(const Luma& luma, const MagnitudeBank<depth>& bank) : first(luma.spatial) {
+        Pricing(const Luma& luma,const MagnitudeBank<depth>& bank) {
+            if constexpr(depth==16)this->first=luma.spatial;
             for (unsigned e = 0; e < std::min(depth - 1, prior_orders); ++e) {
                 // Orientations 0 and 8 share the special prior. All others start alike.
+                if constexpr(depth==16)if(e>=2)this->higher[e-2]=bank.exponent[e][0];
                 sign[e] = bank.sign[e][1];
                 shared_sign[e] = bank.sign[e][0];
-                if (e >= 2) higher[e - 2] = bank.exponent[e][0];
             }
         }
     };
-    std::vector<Pricing> pricing;
+    struct NoPricing {};
+    [[no_unique_address]] std::conditional_t<depth==10,NoPricing,std::vector<Pricing>> pricing;
+    magnitude_codec::Collector collection{};std::vector<Probability> transmitted;
+    const std::conditional_t<depth==10,TenPrices,LumaPrices>* prices=nullptr;
 
-    explicit ValueModels(ModelUse use, bool price_next = false) : ValueState<depth>(use) {
+    explicit ValueModels(ModelUse use, bool price_next = false, unsigned palette_size = 0) : ValueState<depth, true>(use, palette_size) {
         if (!price_next) return;
-        // Pooled zero prices always use the ordinary priors, even for regional video.
-        if constexpr (depth < 16) this->zero.assign(luma_zero_priors.begin(), luma_zero_priors.end());
-        static const auto initial = [] {
-            const auto& banks = magnitude_priors<depth, true>();
-            std::vector<Pricing> rows;
-            rows.reserve(contexts);
-            for (unsigned ctx = 0; ctx < contexts; ++ctx)
-                rows.emplace_back(luma_priors[ctx], banks[ctx]);
-            return rows;
-        }();
-        pricing = initial;
+        if constexpr(depth==16) {
+            static const auto initial = [] {
+                const auto& banks = magnitude_priors<depth, true>();
+                std::vector<Pricing> rows;
+                rows.reserve(contexts);
+                for (unsigned ctx = 0; ctx < contexts; ++ctx)
+                    rows.emplace_back(luma_priors[ctx],banks[ctx]);
+                return rows;
+            }();
+            pricing = initial;
+        }
     }
 };
 
@@ -46,29 +76,4 @@ inline int price(const Probability& p, bool one) {
     return log[p.total] - log[one ? p.one() : p.zero];
 }
 
-template <bool first, bool priced = false, unsigned depth>
-void magnitude(entropy::Encoder& coder, ValueModels<depth>& model, unsigned ctx, unsigned order, unsigned limit,
-                   unsigned actual, bool temporal, bool busy, unsigned& e) {
-    auto& bank = model.banks[ctx];
-    e = 0;
-    while ((2u << e) <= limit) {
-        auto& p = magnitude_probability<first>(model, ctx, order, e, temporal, busy);
-        const bool more = coder.code(p, actual >= (2u << e), e < 2 ? 256 : 1024);
-        if constexpr (priced) {
-            auto& pool = model.pricing[ctx];
-            if (e == 0)
-                pool.first[std::min(order, 3u)].update(more, 256);
-            else if (e >= 2)
-                pool.higher[e - 2].update(more);
-        }
-        if (!more) break;
-        ++e;
-    }
-    unsigned m = 1u << e;
-    for (unsigned j = e; j--;) {
-        const unsigned n = 1u << j;
-        if (m + n <= limit && coder.code(bank.suffix[j], actual & n)) m += n;
-    }
-}
-
-} // namespace spatial50
+} // namespace spatial70

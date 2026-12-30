@@ -1,4 +1,5 @@
 Windows 11 · Intel Core i9-11900K · 8 physical cores · 16 logical processors
-ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
-VHENG.exe SHA-256 2f37825fcc90b27c7b869ce8bdfd97efde49b44a6cadb991fdd98619c8ab5054
-ffmpeg.exe SHA-256 3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf
+VHENG Format 80 RC8, ordinary build, GCC 15.2.0 UCRT64
+VHENG.exe SHA-256 4c6af33b324340bfb2cc3ca75013db5abc032353dd4e2a0f0573c73ac3151dee
+FFmpeg 9.1 · per-trial tool digests in runs.csv
+Different recording sessions. No energy meter.

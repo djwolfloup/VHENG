@@ -3,7 +3,7 @@
 #include "Simd.hpp"
 #include <bit>
 
-namespace spatial50::quarter {
+namespace spatial70::quarter {
 // Quarter-pixel displacements. Only the retained field is narrow.
 struct Offset {
     int x, y;
@@ -168,7 +168,81 @@ template <class T, bool write> struct Interpolate {
         return 0;
     }
 #endif
-    template <unsigned depth> static Kernel decoder_kernel() noexcept {
+#if VHENG_X86_SIMD
+    // 10-bit maximum: 16376 before rounding shift, 16368 per column
+    // across 16 rows. Widen the final sum before combining columns.
+    template<int rows>
+    __attribute__((target("avx2"))) static int score256(const T* src, Plane* dst, int w, Phase p, int limit) noexcept {
+        static_assert(!write && rows>=1 && 16%rows==0);
+        const auto x=_mm256_set1_epi16(p.x), y=_mm256_set1_epi16(p.y);
+        auto top=mix_row(load_row(src),load_row(src+1),x);
+        int cost=0;
+        for(int i=0;i<16*w;){
+            auto errors=_mm256_setzero_si256();
+            for(int j=0;j<rows;++j,i+=w){
+                auto b=src+i+w;
+                const auto bottom=mix_row(load_row(b),load_row(b+1),x);
+                const auto sum=_mm256_add_epi16(mix_row(top,bottom,y),_mm256_set1_epi16(8));
+                top=bottom;
+                const auto diff=_mm256_sub_epi16(load_row(dst+i),_mm256_srli_epi16(sum,4));
+                errors=_mm256_add_epi16(errors,_mm256_abs_epi16(diff));
+            }
+            cost+=simd::sum8(_mm256_madd_epi16(errors,_mm256_set1_epi16(1)));
+            if(cost>=limit)break;
+        }
+        return cost;
+    }
+    // One 512-bit register covers two successive rows of a 16-wide tile.
+    __attribute__((target("avx512f,avx512bw,avx512vl")))
+    static inline __m512i two_rows(const T* src,int w) noexcept {
+        return _mm512_inserti64x4(_mm512_castsi256_si512(load_row(src)),load_row(src+w),1);
+    }
+    __attribute__((target("avx512f,avx512bw,avx512vl")))
+    static inline __m512i mix_pair(__m512i a,__m512i b,__m512i phase) noexcept {
+        return _mm512_add_epi16(_mm512_slli_epi16(a,2),_mm512_mullo_epi16(_mm512_sub_epi16(b,a),phase));
+    }
+    template<int rows>
+    __attribute__((target("avx512f,avx512bw,avx512vl")))
+    static int score512(const T* src,Plane* dst,int w,Phase p,int limit) noexcept {
+        static_assert(!write && rows>=2 && rows%2==0 && 16%rows==0);
+        const auto x=_mm512_set1_epi16(p.x),y=_mm512_set1_epi16(p.y);
+        const auto first=mix_row(load_row(src),load_row(src+1),_mm256_set1_epi16(p.x));
+        auto last=_mm512_inserti64x4(_mm512_setzero_si512(),first,1);
+        int cost=0;
+        for(int i=0;i<16*w;){
+            auto errors=_mm512_setzero_si512();
+            for(int j=0;j<rows;j+=2,i+=2*w){
+                const auto* b=src+i+w;
+                const auto bottom=mix_pair(two_rows(b,w),two_rows(b+1,w),x);
+                const auto top=_mm512_maskz_alignr_epi32(0xffff,bottom,last,8);
+                last=bottom;
+                const auto sum=_mm512_add_epi16(mix_pair(top,bottom,y),_mm512_set1_epi16(8));
+                const auto diff=_mm512_sub_epi16(two_rows(dst+i,w),_mm512_srli_epi16(sum,4));
+                errors=_mm512_add_epi16(errors,_mm512_abs_epi16(diff));
+            }
+            cost+=_mm512_reduce_add_epi32(_mm512_madd_epi16(errors,_mm512_set1_epi16(1)));
+            if(cost>=limit)break;
+        }
+        return cost;
+    }
+
+#endif
+    template<unsigned depth> static Kernel candidate_kernel() noexcept {
+        static_assert(depth == 8 || depth == 10 || depth == 16);
+        static_assert(sizeof(T) == (depth == 8 ? 1 : 2));
+#if VHENG_X86_SIMD
+        // Video can also carry unrestricted words. Only bounded colour samples
+        // fit both the rounded interpolation and a whole column of signed differences.
+        if constexpr(depth == 8 || depth == 10){
+            static_assert(16 * ((1 << depth) - 1) + 8 <= INT16_MAX);
+            if(simd::path==simd::Path::avx512)return score512<16>;
+            if(simd::has_avx2())return score256<16>;
+        }
+#endif
+        return kernel();
+    }
+
+    template <unsigned depth> static Kernel publication_kernel() noexcept {
 #if VHENG_X86_SIMD
         if constexpr (depth == 8 || depth == 10) {
             static_assert(16 * ((1 << depth) - 1) + 8 <= INT16_MAX);
@@ -203,15 +277,24 @@ template <class T, bool write> struct Interpolate {
     }
 };
 
-template <class Policy, class T>
+template <unsigned depth, class Policy, class T>
 Field search(Shape s, const Bytes& map, const OverwriteBuffer<T>& previous, const OverwriteBuffer<T>& current, Policy seed,
-             MotionRows& pool) {
+             MotionRows& pool, T* image=nullptr) {
     using Score = Interpolate<T, false>;
-    const auto full = Score::kernel();
+    const auto full = Score::template candidate_kernel<depth>();
     Field field(s.tile_count());
+    const auto write=Interpolate<T,true>::template publication_kernel<depth>();
+
+#if VHENG_SENSORS
+    std::atomic<ULONG64> cycles{};
+#endif
     pool.run(s.rows, 1, [&](int first, int end) noexcept {
+
+#if VHENG_SENSORS
+        ULONG64 t;QueryThreadCycleTime(GetCurrentThread(),&t);
+#endif
         for (int i = first * s.cols; i < end * s.cols; ++i) {
-            if (!tile_bit(map, i)) continue;
+            if (!image && !tile_bit(map, i)) continue;
             const int x = i % s.cols * 16, y = i / s.cols * 16;
             auto best = seed.center(x + std::min(16, s.w - x) / 2, y + std::min(16, s.h - y) / 2);
             int score = Score::tile(full, s, previous.data(), current.data(), x, y, best, INT_MAX);
@@ -230,8 +313,17 @@ Field search(Shape s, const Bytes& map, const OverwriteBuffer<T>& previous, cons
                 }
             }
             field[i] = {int8_t(best.x), int8_t(best.y)};
+            if(image) Interpolate<T,true>::tile(write,s,previous.data(),image,x,y,best,0);
         }
+
+#if VHENG_SENSORS
+        ULONG64 last;QueryThreadCycleTime(GetCurrentThread(),&last);cycles.fetch_add(last-t,std::memory_order_relaxed);
+#endif
     });
+
+#if VHENG_SENSORS
+    if constexpr(depth==10)std::fprintf(stderr,"[frac131] %llu\n",cycles.load());
+#endif
     return field;
 }
 
@@ -283,21 +375,9 @@ template <int limit> struct Axis {
     }
 };
 template <class Policy> struct Packet {
-    Axis<Policy::limit_x> x;
-    Axis<Policy::limit_y> y;
-    // Five bytes of termination plus at most two byte shifts per decision.
-    static constexpr size_t max_per_tile = 2 * (decltype(x)::max_bits + decltype(y)::max_bits);
-    template <class T>
-    static Bytes encode(Policy seed, MotionRows& pool, const Bytes& map, Shape s,
-                        const OverwriteBuffer<T>& previous, const OverwriteBuffer<T>& current, OverwriteBuffer<T>& warped) {
-        auto field = search(s, map, previous, current, seed, pool);
-        Bytes bytes;
-        entropy::Encoder out(bytes);
+    template<class Coder,class Visit>
+    static void write_vectors(const Field& field, const Bytes& map, Shape s, Coder& out, Visit visit){
         Packet model{};
-        // Vector prediction reads only the field. Interpolate each selected
-        // tile from the immutable reference while its displacement is in hand.
-        const auto full = Interpolate<T, true>::kernel();
-        warped.clear();
         for (int i = 0; i < s.tile_count(); ++i)
             if (tile_bit(map, i)) {
                 const int col = i % s.cols;
@@ -305,8 +385,31 @@ template <class Policy> struct Packet {
                 const auto p = predict(i, col, s.cols, map, row, i >= s.cols ? row - s.cols : nullptr);
                 model.x.code(field[i].x - p.x, out);
                 model.y.code(field[i].y - p.y, out);
-                warp_tile(full, s, col, i / s.cols, field[i], previous, warped);
+                visit(i,col);
             }
+    }
+    static Bytes serialize(const Field& field,const Bytes& map,Shape s){
+        Bytes bytes;
+        entropy::Encoder out(bytes);
+        write_vectors(field,map,s,out,[](int,int){});
+        out.finish();
+        return bytes;
+    }
+    Axis<Policy::limit_x> x;
+    Axis<Policy::limit_y> y;
+    // Five bytes of termination plus at most two byte shifts per decision.
+    static constexpr size_t max_per_tile = 2 * (decltype(x)::max_bits + decltype(y)::max_bits);
+    template <unsigned depth, class T>
+    static Bytes encode(Policy seed, MotionRows& pool, const Bytes& map, Shape s,
+                        const OverwriteBuffer<T>& previous, const OverwriteBuffer<T>& current, OverwriteBuffer<T>& warped) {
+        auto field = search<depth>(s, map, previous, current, seed, pool);
+        Bytes bytes;
+        entropy::Encoder out(bytes);
+        const auto full=Interpolate<T,true>::template publication_kernel<depth>();
+        warped.clear();
+        write_vectors(field,map,s,out,[&](int i,int col){
+            warp_tile(full,s,col,i/s.cols,field[i],previous,warped);
+        });
         out.finish();
         return bytes;
     }
@@ -339,4 +442,4 @@ template <class Policy> struct Packet {
         in.finish();
     }
 };
-} // namespace spatial50::quarter
+} // namespace spatial70::quarter
